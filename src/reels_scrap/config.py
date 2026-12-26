@@ -172,12 +172,16 @@ class AuthCfg(BaseModel):
       - cookies_from_browser: pull IG login cookies live from a logged-in browser
         profile (e.g. "firefox"). Easiest; browser must be logged into Instagram.
       - cookies_file: path to an exported Netscape cookies.txt.
+      - instaloader_session: your username, after `reels-scrap login <username>`.
+        The tool's own session, so a browser logout or a cookie rotation does not
+        end it, and it lives outside the repo. Wins over cookies_file.
     Cookies are session credentials — treat as secret (gitignored).
     """
 
     cookies_from_browser: str = ""   # firefox | chrome | brave | edge | ...
     cookies_file: str = ""           # path to cookies.txt
     browser_profile: str = ""        # optional named browser profile
+    instaloader_session: str = ""    # IG username whose instaloader session to load
 
     @model_validator(mode="after")
     def _check(self):
@@ -188,7 +192,7 @@ class AuthCfg(BaseModel):
 
     @property
     def enabled(self) -> bool:
-        return bool(self.cookies_from_browser or self.cookies_file)
+        return bool(self.cookies_from_browser or self.cookies_file or self.instaloader_session)
 
 
 class Config(BaseModel):
