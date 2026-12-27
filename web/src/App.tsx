@@ -1,11 +1,13 @@
 /** The app shell and the route table. Sidebar, header, the one scroll container
  *  (`main`) and the phone bottom bar are here; the shell parts live in
- *  `components/shell/`. The new design has new addresses; every old page keeps its
- *  old address and is never redirected (owner decision 2026-12-28; `nav.ts` CLASSIC).
+ *  `components/shell/`. The 13 pages of the earlier design are archived (owner decision
+ *  2026-12-28): each old address redirects to its new place, and the page itself opens
+ *  at `/archive/<name>` from Settings > Archived pages (`nav.ts` ARCHIVED).
  *  Add a page: a `<Route>` below and an entry in `nav.ts`. */
 import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Header } from "@/components/shell/Header";
+import { ARCHIVED, redirectFor } from "@/components/shell/nav";
 import { BottomBar, Sidebar } from "@/components/shell/Sidebar";
 import { Toaster } from "@/components/ui/toaster";
 import { CommandPalette } from "@/components/library/CommandPalette";
@@ -17,25 +19,33 @@ const LibraryPage = lazy(() => import("./views/library/LibraryPage"));
 const ResearchPage = lazy(() => import("./views/research/ResearchPage"));
 const DiscoverArea = lazy(() => import("./views/discover/DiscoverArea"));
 const SettingsArea = lazy(() => import("./views/settings/SettingsArea"));
-const HomePage = lazy(() => import("./views/HomePage"));
 const SettingsPage = lazy(() => import("./views/SettingsPage"));
 const NotFound = lazy(() => import("./views/SettingsPage").then((m) => ({ default: m.NotFound })));
-const SearchPage = lazy(() => import("./views/SearchPage"));
-const KnowledgePage = lazy(() => import("./views/KnowledgePage"));
-const ReelsPage = lazy(() => import("./views/ReelsPage"));
-const ReaderPage = lazy(() => import("./views/ReaderPage"));
-const TablePage = lazy(() => import("./views/TablePage"));
-const KanbanPage = lazy(() => import("./views/KanbanPage"));
-const TagsPage = lazy(() => import("./views/TagsPage"));
-const SourcesPage = lazy(() => import("./views/SourcesPage"));
-const SyncPage = lazy(() => import("./views/SyncPage"));
-const ComparePage = lazy(() => import("./views/ComparePage"));
-const DiscoverPage = lazy(() => import("./views/DiscoverPage"));
-const ResearchChat = lazy(() => import("./views/ResearchChat"));
+// the 13 archived pages (nav.ts ARCHIVED), each at /archive/<name>
+const ARCHIVE: Record<string, ReturnType<typeof lazy>> = {
+  home: lazy(() => import("./views/archive/HomePage")),
+  reels: lazy(() => import("./views/archive/ReelsPage")),
+  reader: lazy(() => import("./views/archive/ReaderPage")),
+  tags: lazy(() => import("./views/archive/TagsPage")),
+  table: lazy(() => import("./views/archive/TablePage")),
+  board: lazy(() => import("./views/archive/KanbanPage")),
+  search: lazy(() => import("./views/archive/SearchPage")),
+  research: lazy(() => import("./views/archive/ResearchChat")),
+  knowledge: lazy(() => import("./views/archive/KnowledgePage")),
+  discover: lazy(() => import("./views/archive/DiscoverPage")),
+  sources: lazy(() => import("./views/archive/SourcesPage")),
+  sync: lazy(() => import("./views/archive/SyncPage")),
+  compare: lazy(() => import("./views/archive/ComparePage")),
+};
 const loading = <EmptyState kind="loading" className="p-8">Loading</EmptyState>;
 
 // dev only: the parts gallery. vite build sets DEV false, so the route and its chunk are dropped
 const DevParts = import.meta.env.DEV ? lazy(() => import("./views/DevParts")) : null;
+
+function Redirect({ from }: { from: string }) {
+  const { search } = useLocation();
+  return <Navigate to={redirectFor(from, search)} replace />;
+}
 
 export default function App() {
   return (
@@ -54,21 +64,11 @@ export default function App() {
             <Route path="/discover/:tab" element={<DiscoverArea />} />
             <Route path="/settings/:tab" element={<SettingsArea />} />
             <Route path="/settings/:tab/:id" element={<SettingsArea />} />
-            {/* classic pages: every old page at its old address, for good (nav.ts CLASSIC) */}
-            <Route path="/home" element={<HomePage />} />
             <Route path="/settings" element={<SettingsPage />} />
-            <Route path="/search" element={<SearchPage />} />
-            <Route path="/knowledge" element={<KnowledgePage />} />
-            <Route path="/reels" element={<ReelsPage />} />
-            <Route path="/reader" element={<ReaderPage />} />
-            <Route path="/table" element={<TablePage />} />
-            <Route path="/board" element={<KanbanPage />} />
-            <Route path="/tags" element={<TagsPage />} />
-            <Route path="/sources" element={<SourcesPage />} />
-            <Route path="/sync" element={<SyncPage />} />
-            <Route path="/compare" element={<ComparePage />} />
-            <Route path="/discover" element={<DiscoverPage />} />
-            <Route path="/research" element={<ResearchChat />} />
+            {/* the old addresses redirect to the new places (nav.ts redirectFor, UI_PLAN Q4) */}
+            {ARCHIVED.map((a) => <Route key={a.old} path={a.old} element={<Redirect from={a.old} />} />)}
+            {/* the back door: Settings > Archived pages */}
+            {ARCHIVED.map((a) => { const Page = ARCHIVE[a.name]; return <Route key={a.to} path={a.to} element={<Page />} />; })}
             {DevParts && <Route path="/dev/parts" element={<DevParts />} />}
             <Route path="*" element={<NotFound />} />
           </Routes>

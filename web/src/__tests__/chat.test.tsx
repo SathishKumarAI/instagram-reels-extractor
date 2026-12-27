@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import ResearchChat from "../views/ResearchChat";
+import ResearchChat from "../views/archive/ResearchChat";
 import { fmtNum } from "../lib/utils";
 
 describe("ResearchChat", () => {

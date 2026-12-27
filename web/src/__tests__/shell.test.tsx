@@ -1,60 +1,91 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
-import { CLASSIC, NAV, titleFor } from "../components/shell/nav";
+import { ARCHIVED, NAV, redirectFor, titleFor } from "../components/shell/nav";
 
-// each old page draws a marker, so the test sees which component the route mounted
-const OLD: [string, string][] = [
-  ["/home", "HomePage"], ["/reels", "ReelsPage"], ["/table", "TablePage"], ["/board", "KanbanPage"],
-  ["/reader", "ReaderPage"], ["/tags", "TagsPage"], ["/search", "SearchPage"], ["/research", "ResearchChat"],
-  ["/knowledge", "KnowledgePage"], ["/discover", "DiscoverPage"], ["/sources", "SourcesPage"],
-  ["/sync", "SyncPage"], ["/compare", "ComparePage"],
+// each archived page draws a marker, so the test sees which component a route mounted.
+// [old address, archived name, component, new place (UI_PLAN Q4)]
+const OLD: [string, string, string, string][] = [
+  ["/home", "home", "HomePage", "/"], ["/reels", "reels", "ReelsPage", "/library"],
+  ["/table", "table", "TablePage", "/library?view=table"], ["/board", "board", "KanbanPage", "/library?view=board"],
+  ["/reader", "reader", "ReaderPage", "/library?view=reader"], ["/tags", "tags", "TagsPage", "/library?manage=tags"],
+  ["/search", "search", "SearchPage", "/library?in=text"], ["/research", "research", "ResearchChat", "/research/ask"],
+  ["/knowledge", "knowledge", "KnowledgePage", "/research/knowledge"], ["/discover", "discover", "DiscoverPage", "/discover/for-you"],
+  ["/sources", "sources", "SourcesPage", "/settings/import"], ["/sync", "sync", "SyncPage", "/settings/import"],
+  ["/compare", "compare", "ComparePage", "/settings/ai/compare"],
 ];
-vi.mock("../views/HomePage", () => ({ default: () => <p>old page HomePage</p> }));
-vi.mock("../views/ReelsPage", () => ({ default: () => <p>old page ReelsPage</p> }));
-vi.mock("../views/TablePage", () => ({ default: () => <p>old page TablePage</p> }));
-vi.mock("../views/KanbanPage", () => ({ default: () => <p>old page KanbanPage</p> }));
-vi.mock("../views/ReaderPage", () => ({ default: () => <p>old page ReaderPage</p> }));
-vi.mock("../views/TagsPage", () => ({ default: () => <p>old page TagsPage</p> }));
-vi.mock("../views/SearchPage", () => ({ default: () => <p>old page SearchPage</p> }));
-vi.mock("../views/ResearchChat", () => ({ default: () => <p>old page ResearchChat</p> }));
-vi.mock("../views/KnowledgePage", () => ({ default: () => <p>old page KnowledgePage</p> }));
-vi.mock("../views/DiscoverPage", () => ({ default: () => <p>old page DiscoverPage</p> }));
-vi.mock("../views/SourcesPage", () => ({ default: () => <p>old page SourcesPage</p> }));
-vi.mock("../views/SyncPage", () => ({ default: () => <p>old page SyncPage</p> }));
-vi.mock("../views/ComparePage", () => ({ default: () => <p>old page ComparePage</p> }));
+// a new place that shows an archived page itself or its parts (Manage tags, Settings > Import, AI)
+const EMBEDS: Record<string, string[]> = { "/library?manage=tags": ["TagsPage"], "/settings/import": ["SourcesPage", "SyncPage"], "/settings/ai/compare": ["ComparePage"] };
+const marker = (name: string) => () => <p>old page {name}</p>;
+vi.mock("../views/archive/HomePage", () => ({ default: marker("HomePage") }));
+vi.mock("../views/archive/ReelsPage", () => ({ default: marker("ReelsPage") }));
+vi.mock("../views/archive/TablePage", () => ({ default: marker("TablePage") }));
+vi.mock("../views/archive/KanbanPage", () => ({ default: marker("KanbanPage") }));
+vi.mock("../views/archive/ReaderPage", () => ({ default: marker("ReaderPage"), Paper: () => null }));
+vi.mock("../views/archive/TagsPage", () => ({ default: marker("TagsPage") }));
+vi.mock("../views/archive/SearchPage", () => ({ default: marker("SearchPage") }));
+vi.mock("../views/archive/ResearchChat", () => ({ default: marker("ResearchChat") }));
+vi.mock("../views/archive/KnowledgePage", () => ({ default: marker("KnowledgePage") }));
+vi.mock("../views/archive/DiscoverPage", () => ({ default: marker("DiscoverPage") }));
+vi.mock("../views/archive/SourcesPage", () => ({ default: marker("SourcesPage"), ImportExport: () => null, QuickAddReel: () => null }));
+vi.mock("../views/archive/SyncPage", () => ({ default: marker("SyncPage") }));
+vi.mock("../views/archive/ComparePage", () => ({ default: marker("ComparePage") }));
 
 let where = "";
 function Probe() { const l = useLocation(); where = l.pathname + l.search; return null; }
 
 beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn(async () => new Response("[]", { headers: { "Content-Type": "application/json" } })));
+  Element.prototype.scrollIntoView ??= vi.fn(); // jsdom has neither; Settings > AI uses both
+  globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 });
 afterEach(() => vi.unstubAllGlobals());
 
 describe("shell", () => {
-  it.each(OLD)("old address %s still renders its old page %s, not redirected", async (path, page) => {
-    render(<MemoryRouter initialEntries={[`${path}?x=1`]}><App /><Probe /></MemoryRouter>);
-    expect(where).toBe(`${path}?x=1`);
-    expect(await screen.findByText(`old page ${page}`)).toBeDefined();
+  it.each(OLD)("old address %s redirects to its new place, not to the archived page", async (old, _name, _page, next) => {
+    render(<MemoryRouter initialEntries={[old]}><App /><Probe /></MemoryRouter>);
+    await waitFor(() => expect(where).toBe(next));
+    await waitFor(() => expect(screen.queryByText("Loading", { exact: true })).toBeNull());
+    for (const [, , page] of OLD) {
+      if (!(EMBEDS[next] ?? []).includes(page)) expect(screen.queryByText(`old page ${page}`)).toBeNull();
+    }
   });
 
-  it.each(OLD)("old page %s is 2 clicks away: Settings, then Classic pages", async (path, page) => {
-    render(<MemoryRouter initialEntries={["/discover"]}><App /><Probe /></MemoryRouter>);
+  it("a redirect keeps the query and renames the old open-reel keys to reel", () => {
+    expect(redirectFor("/reels", "?focus=A&genre=food")).toBe("/library?reel=A&genre=food");
+    expect(redirectFor("/reader", "?r=B")).toBe("/library?view=reader&reel=B");
+    expect(redirectFor("/table", "?r=C&view=grid")).toBe("/library?view=table&reel=C");
+    expect(redirectFor("/search", "?q=bread")).toBe("/library?in=text&q=bread");
+    expect(redirectFor("/home", "")).toBe("/");
+  });
+
+  it.each(OLD)("archived page for %s renders at /archive/%s", async (_old, name, page) => {
+    render(<MemoryRouter initialEntries={[`/archive/${name}?x=1`]}><App /><Probe /></MemoryRouter>);
+    expect(await screen.findByText(`old page ${page}`)).toBeDefined();
+    expect(where).toBe(`/archive/${name}?x=1`);
+  });
+
+  it.each(OLD)("archived page for %s is 2 clicks away: Settings, then Archived pages", async (_old, name, page) => {
+    render(<MemoryRouter initialEntries={["/discover/for-you"]}><App /><Probe /></MemoryRouter>);
     const bar = screen.getAllByRole("navigation", { name: "Main" })[1]; // the phone bottom bar
     fireEvent.click(within(bar).getByRole("link", { name: "Settings" }));
-    const list = (await screen.findByRole("heading", { name: "Classic pages" })).parentElement!;
-    fireEvent.click(within(list).getAllByRole("link").find((a) => a.getAttribute("href") === path)!);
-    expect(where).toBe(path);
+    const list = (await screen.findByRole("heading", { name: "Archived pages" })).parentElement!;
+    fireEvent.click(within(list).getAllByRole("link").find((a) => a.getAttribute("href") === `/archive/${name}`)!);
     expect(await screen.findByText(`old page ${page}`)).toBeDefined();
+    expect(where).toBe(`/archive/${name}`);
   });
 
-  it("lists all 13 old pages under Classic pages", () => {
-    expect(CLASSIC.map((c) => c.to).sort()).toEqual(OLD.map(([p]) => p).sort());
+  it("lists all 13 archived pages in Settings, each with its date and new place", async () => {
+    expect(ARCHIVED.map((a) => a.old).sort()).toEqual(OLD.map(([p]) => p).sort());
+    render(<MemoryRouter initialEntries={["/settings"]}><App /></MemoryRouter>);
+    const list = (await screen.findByRole("heading", { name: "Archived pages" })).parentElement!;
+    const links = within(list).getAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(links.filter((h) => h!.startsWith("/archive/"))).toHaveLength(13);
+    expect(within(list).getAllByText(/Archived 2026-12-28\. Use/)).toHaveLength(13);
   });
 
-  it("has the 5 menu items in the sidebar and the bottom bar, and marks the current one", () => {
+  it("has the 5 menu items in the sidebar and the bottom bar, marks the current one, and no old page", () => {
     render(<MemoryRouter initialEntries={["/discover/for-you"]}><App /></MemoryRouter>);
     const bars = screen.getAllByRole("navigation", { name: "Main" });
     expect(bars).toHaveLength(2);
@@ -62,18 +93,17 @@ describe("shell", () => {
       expect(within(bar).getAllByRole("link").map((a) => a.textContent)).toEqual(NAV.map((n) => n.label));
       expect(within(bar).getByRole("link", { current: "page" }).textContent).toBe("Discover");
     }
+    expect(document.querySelectorAll('a[href^="/archive/"]')).toHaveLength(0);
   });
 
-  it("titles a route by its menu item, a classic page as Classic, an unknown one as not found", () => {
+  it("titles a route by its menu item, an archived page as Archived, an unknown one as not found", () => {
     expect(titleFor("/")).toEqual({ label: "Home" });
     expect(titleFor("/library")).toEqual({ label: "Library" });
     expect(titleFor("/research/ask")).toEqual({ label: "Research" });
     expect(titleFor("/research/knowledge")).toEqual({ label: "Research" });
     expect(titleFor("/discover/instagram")).toEqual({ label: "Discover" });
-    // the bare old addresses are the classic pages, kept next to the new areas
-    expect(titleFor("/research")).toEqual({ group: "Classic", label: "Ask" });
-    expect(titleFor("/discover")).toEqual({ group: "Classic", label: "Discover" });
-    expect(titleFor("/sync")).toEqual({ group: "Classic", label: "Sync" });
+    expect(titleFor("/archive/research")).toEqual({ group: "Archived", label: "Ask" });
+    expect(titleFor("/archive/sync")).toEqual({ group: "Archived", label: "Sync" });
     expect(titleFor("/nope")).toEqual({ label: "Page not found" });
   });
 

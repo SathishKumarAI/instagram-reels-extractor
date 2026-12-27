@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Archive, ArchiveRestore, Star } from "lucide-react";
-import { COLUMNS as COLS, columnOf, type Column as ColKey } from "./library/board";
+import { COLUMNS as COLS, columnOf, type Column as ColKey } from "../library/board";
 
 export default function KanbanPage() {
   const [reels, setReels] = useState<ReelSummary[]>([]);

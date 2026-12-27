@@ -2,7 +2,7 @@
  *  totals, per model, per category), the Compare models runs from
  *  `GET /api/compare/scoreboard`, and each reel's tokens from `GET /api/reels`, with
  *  Details opening `/settings/usage/<id>`. Since U4.2 the cost of the classic Overview
- *  lives here (and stays on the classic `/home`). Today and This month, cost by day and
+ *  lives here (and stays on the archived `/archive/home`). Today and This month, cost by day and
  *  by task, the graphics card and export wait for dated cost records (G22, G24). */
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";

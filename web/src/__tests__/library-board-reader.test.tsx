@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import { answer } from "@/lib/sample/shim";
 import { reels } from "@/lib/sample/reels";
 import LibraryPage from "@/views/library/LibraryPage";
-import KanbanPage from "@/views/KanbanPage";
+import KanbanPage from "@/views/archive/KanbanPage";
 import { COLUMNS, columnOf, flagsFor } from "@/views/library/board";
 
 let where = "";

@@ -2,8 +2,8 @@
  *  window. Owns the wiring: the list (`useReels`), the address (`useLibraryFilters`),
  *  the filter options, the top actions (Manage tags, Hide thumbnails, Add a reel),
  *  Export, Sort, Group by category, Card details, and the `/` key. Each view draws the
- *  list it is given. The classic Reels, Table, Board, Reader, Tags and Search pages
- *  stay at their own addresses (owner decision 2026-12-28). */
+ *  list it is given. The old Reels, Table, Board, Reader, Tags and Search addresses
+ *  redirect here; the pages are archived (`nav.ts` ARCHIVED, owner 2026-12-28). */
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Download, Eye, EyeOff, KanbanSquare, LayoutGrid, Plus, ScrollText, Star, Table2 } from "lucide-react";
@@ -19,7 +19,7 @@ import { TextDialog } from "@/components/ui/text-dialog";
 import { FilterBar, type Filter } from "@/components/library/FilterBar";
 import { SearchHits } from "@/components/library/SearchHits";
 import { ReelWindow, typing, type Flag } from "@/components/reel/ReelWindow";
-import TagsPage from "../TagsPage";
+import TagsPage from "../archive/TagsPage";
 import { applyFilters, isFiltered, modelOf, PERIODS, SORTS, STATUSES, type LibFilters, type Sort } from "./filters";
 import { byCategory, GridView, type Details } from "./GridView";
 import { SavedSearches } from "./SavedSearches";

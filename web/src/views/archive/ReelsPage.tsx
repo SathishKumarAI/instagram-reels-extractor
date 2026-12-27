@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
 import { ConfirmDialog, TextDialog } from "@/components/ui/text-dialog";
-import { DEFAULTS, filtersToView, viewToFilters } from "./library/filters";
+import { DEFAULTS, filtersToView, viewToFilters } from "../library/filters";
 import { CollectionChip } from "@/components/TagChip";
 import { ModelBadge } from "@/components/ModelBadge";
 import { HandTagChip } from "@/components/HandTags";

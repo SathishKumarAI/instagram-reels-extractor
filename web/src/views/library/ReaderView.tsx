@@ -10,7 +10,7 @@ import type { ReelSummary } from "@/lib/api";
 import { READER_SIZE, READER_SIZES, useDeviceSetting } from "@/lib/device";
 import { cn } from "@/lib/utils";
 import { Button, IconButton } from "@/components/ui/button";
-import { Paper } from "../ReaderPage";
+import { Paper } from "../archive/ReaderPage";
 import type { LibFilters } from "./filters";
 
 const SIZES = READER_SIZES;

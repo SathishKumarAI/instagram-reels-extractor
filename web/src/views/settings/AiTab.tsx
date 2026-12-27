@@ -4,15 +4,15 @@
  *  models, which is the classic Compare page itself. Where AI runs, a model per role,
  *  work hours and the outside service are written in config.yaml and no request
  *  changes them, so they are "Coming soon" (G28, G25) and none is drawn as chosen. */
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import { Cloud, Cpu } from "lucide-react";
 import { api, type Health } from "@/lib/api";
 import { useProfiles } from "@/components/ModelSelect";
 import { Button } from "@/components/ui/button";
 import { RadioCard } from "@/components/ui/controls";
 import { EmptyState } from "@/components/ui/empty-state";
-import ComparePage from "../ComparePage";
+import ComparePage from "../archive/ComparePage";
 import { Row, Section, Soon, SoonButton } from "./parts";
 
 const WHERE = [
@@ -59,6 +59,24 @@ export function HealthChecks({ only }: { only?: string[] }) {
 
 export default function AiTab() {
   const profiles = useProfiles();
+  // `/settings/ai/compare` (where `/compare` redirects): open on the Compare models card
+  const { id } = useParams();
+  useEffect(() => {
+    if (id !== "compare") return;
+    const card = document.getElementById("set-compare-models");
+    if (!card) return;
+    card.scrollIntoView();
+    // the model list and health checks above load later and push the card down: follow
+    // it while the page settles (3 s), unless the owner scrolls first
+    const follow = new ResizeObserver(() => card.scrollIntoView());
+    follow.observe(card.closest("div.space-y-6") ?? card);
+    const stop = () => follow.disconnect();
+    const timer = setTimeout(stop, 3000);
+    window.addEventListener("wheel", stop, { once: true });
+    window.addEventListener("keydown", stop, { once: true });
+    window.addEventListener("touchstart", stop, { once: true });
+    return () => { stop(); clearTimeout(timer); window.removeEventListener("wheel", stop); window.removeEventListener("keydown", stop); window.removeEventListener("touchstart", stop); };
+  }, [id]);
   return (
     <div className="space-y-6">
       <Section title="Where AI runs">
@@ -104,8 +122,7 @@ export default function AiTab() {
         <Row title="Monthly limit"><Soon why="the server has no spending limit yet (G30)." /></Row>
       </Section>
 
-      <Section title="Compare models" text="Same reel, same frames, two models; a batch and the scoreboard."
-        actions={<Link to="/compare" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline underline-offset-4">Open the classic Compare page</Link>}>
+      <Section title="Compare models" text="Same reel, same frames, two models; a batch and the scoreboard. The archived Compare page is in Settings.">
         <ComparePage embedded />
       </Section>
     </div>

@@ -145,7 +145,7 @@ function Body({ reel, similar, tab, onTab, onOpen, onTags, onFilter, passage, id
   const unprocessed = !reel.backend && !reel.summary && reel.facts.length === 0;
   const aiActions = <>
     <RerunButton id={reel.id} backend={reel.tokens?.backend ?? reel.backend} onDone={() => { forgetReel(reel.id); toast("Run again finished. The new version is kept as a variant."); }} />
-    <Link to="/compare" className="inline-flex min-h-11 items-center rounded-lg border border-surface1 px-3.5 text-sm font-semibold text-text hover:bg-surface0">Compare models</Link>
+    <Link to="/settings/ai/compare" className="inline-flex min-h-11 items-center rounded-lg border border-surface1 px-3.5 text-sm font-semibold text-text hover:bg-surface0">Compare models</Link>
   </>;
   return (
     <div className="min-h-0 flex-1 overflow-y-auto md:flex md:overflow-hidden">

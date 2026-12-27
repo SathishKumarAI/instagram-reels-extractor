@@ -13,4 +13,4 @@ The reel window (`docs/ui-kit/REEL_WINDOW.md`), ported from the UI kit onto our 
 | The window opened outside the Library (Research sources, Discover cards) | `ReelWindowHost.tsx` |
 
 The caller owns the list order and the flags: it passes `order`, `summary` and `onFlag`.
-The classic `/reels` page keeps the old drawer (`views/ReelDrawer.tsx`).
+The archived Reels page (`/archive/reels`) keeps the old drawer (`views/archive/ReelDrawer.tsx`).

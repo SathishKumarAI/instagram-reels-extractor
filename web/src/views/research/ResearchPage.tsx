@@ -1,6 +1,6 @@
 /** The Research area: tabs Ask, Compare, Build, Knowledge at `/research/<tab>`. Loaded
- *  on first visit (React.lazy in `App.tsx`). The classic Ask and Knowledge pages stay
- *  at `/research` and `/knowledge`; the header links each to its tab (`nav.ts`). */
+ *  on first visit (React.lazy in `App.tsx`). `/research` and `/knowledge` redirect to
+ *  the Ask and Knowledge tabs; the old pages are archived (`nav.ts` ARCHIVED). */
 import { Navigate, useParams } from "react-router-dom";
 import { AreaTabs } from "@/components/shell/AreaTabs";
 import AskView from "./AskView";

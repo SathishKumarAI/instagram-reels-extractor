@@ -23,7 +23,7 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 // every page is lazy (App.tsx): each route must get past the shared Loading line
-const LAZY = [...ROUTES, "/research/ask", "/research/knowledge", "/discover/for-you", "/settings/usage", "/settings/appearance"];
+const LAZY = [...ROUTES, ...ROUTES.slice(7).map((p) => `/archive${p}`), "/research/ask", "/research/knowledge", "/discover/for-you", "/settings/usage", "/settings/appearance"];
 describe("lazy routes", () => {
   it.each(LAZY)("%s loads its page, not stuck on Loading", async (path) => {
     render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);

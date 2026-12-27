@@ -157,29 +157,32 @@ each. Copy on the one reel page was pressed by hand: it reads "Copied".
 |---|---|
 | Account and plan (after-account) | Not built (owner Q15): there is no hosted mode; the API binds 127.0.0.1 and has no sign-in |
 
-## Old addresses
+## Archived pages
 
-Owner decision 2026-12-28, "a combination of both: old pages + new design": **no old address
-redirects**. Every old page keeps its address for good, is listed under Settings > Classic pages
-(2 clicks from any page, 1 from the desktop sidebar link) and in the palette. Where a new place
-exists the header links the two both ways ("Try the new ...", "Open the classic ... page").
+Owner decision 2026-12-28, later the same day as "old pages + new design": **archive the 13
+old pages, keep a back door.** Each old address redirects to its new place (UI_PLAN Q4), with
+the query kept and `focus` (Reels) or `r` (Reader, Table, Board) renamed to `reel`. The pages
+moved with `git mv` to `web/src/views/archive/` and open at `/archive/<name>`, lazy-loaded,
+from Settings > Archived pages (2 clicks from any page). The menu, the palette and the header
+no longer link to them; an archived page's header links to its new place ("Use Library instead").
 
-| Old address | Renders | New place (header link) | What the new place does not do yet |
+| Old address | Redirects to | Archived page | Still does what its new place does not (checked in the code, U5) |
 |---|---|---|---|
-| `/home` | Overview | `/` Home | Cost is on Settings > Usage since U4.2; the classic Overview still shows it |
-| `/reels` | Reels with the old drawer | `/library` | Grid selection checkboxes (Table has them) |
-| `/table` | Table | `/library?view=table` | Show more: replaced by virtual rows |
-| `/board` | Board, now with a Read column (COD-747) | `/library?view=board` | Category moves (G5) |
-| `/reader` | Reader | `/library?view=reader` | Add a note beside the text; the note is in the reel window |
-| `/tags` | Tags | `/library?manage=tags` (the same page in a side panel) | none |
-| `/search` | Search | `/library?in=text` | none: the same hit list |
-| `/research` | Ask | `/research/ask` | Save, rate, scope (G13, G14, G11); the thread is kept only while Ask is open |
-| `/knowledge` | Knowledge | `/research/knowledge?kind=topics` | none: the same topics, facts and reels |
-| `/discover` | Discover | `/discover/instagram` shows this same page; the menu opens `/discover/for-you` | Try it list (G21) |
-| `/sources`, `/sync` | Sources, Sync | `/settings/import` (back: Sources from the header, Sync from Sync details) | Import preview, history, own files (G26); automatic sync |
-| `/compare` | Compare models | `/settings/ai`, the same page in the Compare models card | none |
+| `/home` | `/` | `/archive/home` | The library numbers and the AI cost on one page; the new design puts cost in Settings > Usage |
+| `/reels` | `/library` | `/archive/reels` | Up and Down arrows move to the next reel; the reel window uses Left, Right, J and K |
+| `/table` | `/library?view=table` | `/archive/table` | Nothing found |
+| `/board` | `/library?view=board` | `/archive/board` | Nothing found. It has no category moves either: no request moves a reel to a category (G5) |
+| `/reader` | `/library?view=reader` | `/archive/reader` | Nothing found. It has no note beside the text either; the note is in the reel window |
+| `/tags` | `/library?manage=tags` | `/archive/tags` | Nothing: Manage tags is this page in a side panel |
+| `/search` | `/library?in=text` | `/archive/search` | Nothing: the same hit list (`SearchHits`) |
+| `/research` | `/research/ask` | `/archive/research` | Nothing found |
+| `/knowledge` | `/research/knowledge` | `/archive/knowledge` | Nothing found: the same topics, facts and reels |
+| `/discover` | `/discover/for-you` | `/archive/discover` | Nothing: Discover > From Instagram is this page |
+| `/sources`, `/sync` | `/settings/import` | `/archive/sources`, `/archive/sync` | Nothing: Import shows these pages' own parts |
+| `/compare` | `/settings/ai/compare` (the AI tab, scrolled to Compare models) | `/archive/compare` | Nothing: the Compare models card is this page |
 
-No old page component was deleted. `views/ReelDrawer.tsx` stays: the classic `/reels` uses it.
+No view file was deleted. Links inside the archived pages still name the old addresses, so
+they go through the redirect to the new place.
 
 ## Bugs
 
