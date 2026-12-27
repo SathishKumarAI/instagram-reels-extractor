@@ -40,7 +40,7 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urlparse
 
-from .collections import Manifest, parse_collection_url, save_manifest, slugify
+from .collections import Manifest, parse_collection_url, slugify
 from .config import Config
 from .deadletter import REASON_CHARS, failed_entries
 from .observability import log
@@ -256,6 +256,7 @@ def poll_text_source(
     cfg: Config,
     src: Source,
     build_docs: bool = True,
+    rebuild_docs: bool = False,
     run_date: str | None = None,
     dead: set[str] | None = None,
 ) -> SourceResult:
@@ -264,7 +265,7 @@ def poll_text_source(
     No yt-dlp, no frame vision — records carry their own text and route to
     `extract.text_summary`. Shares the reel dedup / manifest / dead-letter shape.
     """
-    from .docs import build_collection_doc
+    from .docs import save_collection
     from .extract import extract_all
     from .ingest.feeds import fetch_feed_records
 
@@ -299,10 +300,7 @@ def poll_text_source(
         slug=src.slug, title=src.name.replace("-", " ").title(), id="",
         url=src.url, reel_ids=all_ids, updated=run_date or date.today().isoformat(),
     )
-    save_manifest(cfg.output_dir, m)
-    if build_docs:
-        doc, _ = build_collection_doc(cfg, m)
-        res.doc = str(doc)
+    res.doc = str(save_collection(cfg, m, build_docs, rebuild_docs or res.ingested > 0) or "")
     return res
 
 
@@ -313,6 +311,7 @@ def poll_source(
     config_path: str,
     browser: str = "chrome",
     build_docs: bool = True,
+    rebuild_docs: bool = False,
     run_date: str | None = None,
     dead: set[str] | None = None,
 ) -> SourceResult:
@@ -327,10 +326,10 @@ def poll_source(
 
     # text sources take a wholly different path (no download / no frame vision)
     if src.type in TEXT_TYPES:
-        return poll_text_source(cfg, src, build_docs=build_docs,
+        return poll_text_source(cfg, src, build_docs=build_docs, rebuild_docs=rebuild_docs,
                                 run_date=run_date, dead=dead)
 
-    from .docs import build_collection_doc
+    from .docs import save_collection
     from .pipeline import run_pipeline
 
     dead = dead or set()
@@ -379,7 +378,7 @@ def poll_source(
                 res.failed[i] = {"reason": why, "url": u}
         res.failed_ids = list(res.failed)
 
-    # refresh membership manifest (full current list) + doc, even if nothing new
+    # refresh membership manifest (full current list); the doc only if it would change
     cid = ""
     try:
         _slug, cid = parse_collection_url(src.url)
@@ -393,10 +392,7 @@ def poll_source(
         reel_ids=all_ids,
         updated=run_date or date.today().isoformat(),
     )
-    save_manifest(cfg.output_dir, m)
-    if build_docs:
-        doc, _ = build_collection_doc(cfg, m)
-        res.doc = str(doc)
+    res.doc = str(save_collection(cfg, m, build_docs, rebuild_docs or res.ingested > 0) or "")
     return res
 
 
@@ -426,12 +422,14 @@ def poll_all(
     run_date: str | None = None,
     retry_failed: bool = False,
     only: list[str] | None = None,
+    rebuild_docs: bool = False,
 ) -> list[SourceResult]:
     """Sync every enabled source, then rebuild the master index. Records state.
 
     `retry_failed` clears each source's dead-letter set so previously-failed ids
     (e.g. transient rate-limits) are attempted again this run.
     `only` limits the run to sources whose name is in the list (still must be enabled).
+    `rebuild_docs` re-renders every collection doc, changed or not.
     """
     from .docs import build_master_index
 
@@ -458,8 +456,8 @@ def poll_all(
         dismissed = set(prev.get("dismissed", []))
         dead = (set() if retry_failed else set(prev.get("failed_ids", []))) | dismissed
 
-        res = poll_source(cfg, src, config_path, browser=browser,
-                          build_docs=build_docs, run_date=run_date, dead=dead)
+        res = poll_source(cfg, src, config_path, browser=browser, build_docs=build_docs,
+                          rebuild_docs=rebuild_docs, run_date=run_date, dead=dead)
         results.append(res)
 
         seen = set(prev.get("cumulative_seen", []))

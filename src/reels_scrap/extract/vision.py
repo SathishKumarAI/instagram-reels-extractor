@@ -194,13 +194,13 @@ def _via_api(reel: Reel, cfg: Config, items) -> tuple[dict, dict]:
     client = anthropic.Anthropic(api_key=api_key)
     msg = client.messages.create(
         model=cfg.extract.vision_model,
-        max_tokens=900,
+        max_tokens=8000,  # 900 cut the JSON mid-summary (audit 2026-09-08 #1)
         messages=[{"role": "user", "content": content}],
     )
     # API backend: no CLI overhead → input is just prompt+images (~15-20x fewer than cli)
     i, o = int(msg.usage.input_tokens), int(msg.usage.output_tokens)
     pin, pout = 3.0, 15.0  # sonnet $/M (approx)
-    tokens = {"input": i, "cache_read": 0, "cache_creation": 0, "output": o,
+    tokens = {"input": i, "cache_read": 0, "cache_creation": 0, "output": o, "model": msg.model,
               "cost_usd": round(i / 1e6 * pin + o / 1e6 * pout, 4)}
     return _parse_json("".join(b.text for b in msg.content if b.type == "text")), tokens
 
