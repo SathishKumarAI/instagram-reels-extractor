@@ -42,7 +42,7 @@ def _items(tmp_path):
 
 def test_the_model_that_ran_wins_over_the_configured_one(tmp_path, monkeypatch):
     _cli_returns(ENVELOPE, monkeypatch)
-    cfg = Config.load("config-claude.yaml")
+    cfg = Config.load("config.yaml")
     cfg.extract.vision_model = "claude-sonnet-4-6"      # what config wishes for
     monkeypatch.setattr(vision, "_frames_with_time", lambda r, c: _items(tmp_path))
 
@@ -56,7 +56,7 @@ def test_the_model_that_ran_wins_over_the_configured_one(tmp_path, monkeypatch):
 def test_an_older_cli_without_modelusage_keeps_the_configured_name(tmp_path, monkeypatch):
     env = {k: v for k, v in ENVELOPE.items() if k != "modelUsage"}
     _cli_returns(env, monkeypatch)
-    cfg = Config.load("config-claude.yaml")
+    cfg = Config.load("config.yaml")
     cfg.extract.vision_model = "claude-sonnet-4-6"
     monkeypatch.setattr(vision, "_frames_with_time", lambda r, c: _items(tmp_path))
 
@@ -100,7 +100,7 @@ def test_api_backend_asks_for_8000_tokens_and_records_the_model_that_answered(
     """900 tokens cut the JSON mid-summary (audit #1); the record named the alias asked
     for, not the model that ran, so exports priced it by the wrong family (audit #15)."""
     sent = _stub_anthropic(monkeypatch)
-    cfg = Config.load("config-claude.yaml")
+    cfg = Config.load("config.yaml")
     cfg.extract.vision_backend = "api"
     cfg.extract.vision_model = "claude-sonnet-4-6"
     monkeypatch.setattr(vision, "_frames_with_time", lambda r, c: _items(tmp_path))

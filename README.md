@@ -401,11 +401,12 @@ template — without paying for vision again. Full table with examples:
 
 | File | Vision | Transcript | For |
 |---|---|---|---|
-| `config.yaml` | Claude CLI | on (large-v3) | the default full run |
+| `config.yaml` | Claude CLI, `claude-haiku-5-5` | on (large-v3) | the default full run |
 | `config-local.yaml` | **local GPU, strict** (no fallback) | on | free, zero egress |
-| `config-claude.yaml` | Claude, 4 frames at 512px | off | fastest cloud pass, no CPU work |
-| `config-deep.yaml` | `auto` (API if key, else CLI) | on | CPU box, no GPU |
-| `config-fast.yaml` | off | off | caption-only first pass, lean env |
+
+The old `config-claude.yaml`, `config-deep.yaml` and `config-fast.yaml` modes are
+archived in [configs/archive/](configs/archive/README.md). Copy one back to the repo
+root to use it again.
 
 ## When something goes wrong
 
