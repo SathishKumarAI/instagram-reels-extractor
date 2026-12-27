@@ -32,11 +32,11 @@ Known only from the menu and Overview page. U0 must add everything inside each p
 | Starred reels | Library filter and item panel | E3 | PLANNED | different: Status filter and card button; not in the reel drawer, `ReelsPage.tsx` |
 | Knowledge | Research > Knowledge | R6 | PLANNED | present: `KnowledgePage.tsx` |
 | Discover | Discover | E6 | PLANNED | present: `DiscoverPage.tsx` |
-| Sources | Settings > Import | E7 | PLANNED | present: `SourcesPage.tsx` |
+| Sources | Settings > Import | E7 | PLANNED | present: `SourcesPage.tsx`; since U4.1 also in Settings > Import, `views/settings/ImportTab.tsx` |
 | Sync | Settings > Import, private edition only, off by default | E7 | PLANNED | present: own page, and a Sync now card on Sources too, `SyncPage.tsx`, `SourcesPage.tsx` |
-| Compare, which compares AI models | Settings > AI > Compare models. Research > Compare is a new, different feature | R6 | PLANNED | present: `ComparePage.tsx` |
+| Compare, which compares AI models | Settings > AI > Compare models. Research > Compare is a new, different feature | R6 | PLANNED | present: `ComparePage.tsx`; since U4.1 also in Settings > AI, `views/settings/AiTab.tsx` |
 | Research | Research > Ask | R5 | PLANNED | present: nav label is "Ask", `ResearchChat.tsx` |
-| Themes: Catppuccin dark and light, Databricks dark and light, System | Settings > Appearance, with the new light and dark as defaults | E1, E4 | PLANNED | present: select in the header bar, not the sidebar, `shell/Header.tsx`, `lib/theme.ts` |
+| Themes: Catppuccin dark and light, Databricks dark and light, System | Settings > Appearance, with the new light and dark as defaults | E1, E4 | PLANNED | present: 7 radio cards in Settings > Appearance since U4.1 (the header select is gone), `views/settings/AppearanceTab.tsx`, `lib/theme.ts` |
 | Old page addresses | Redirects | E2 | PLANNED | missing: only `/` goes to `/home`; no page has moved yet, `App.tsx` |
 
 ## 1b. Found in the code on December 27

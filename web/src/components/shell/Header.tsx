@@ -1,38 +1,16 @@
 /** The bar above every page: Back (not on Home), the page title, the link between a
- *  classic page and its new place (both ways), the version chip and the theme select.
+ *  classic page and its new place (both ways) and the version chip. The theme is in
+ *  Settings > Appearance since U4.1 (L21).
  *  Below 768 px the menu is the bottom bar (`Sidebar.tsx` BottomBar), so there is no
  *  menu button or drawer here. Does not own the links or the title map (`nav.ts`). */
-import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, Palette } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { WhatsNew } from "@/components/WhatsNew";
-import { Select } from "@/components/ui/select";
-import { THEME_OPTIONS, type ThemeMode, loadTheme, saveTheme } from "@/lib/theme";
 import { classicAt, classicFor, titleFor } from "./nav";
 
 const SWITCH = "block min-h-11 min-w-0 max-w-[45%] shrink truncate rounded-md px-2 leading-[2.75rem] text-sm font-semibold text-accent underline underline-offset-4 hover:bg-surface0";
 
 const ICON_BTN = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-1.5 text-subtext transition-colors hover:bg-surface0 hover:text-text";
-
-function ThemeSelect() {
-  const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
-  return (
-    <label className="flex items-center gap-1.5 text-xs text-muted">
-      <Palette size={14} aria-hidden />
-      <span className="sr-only sm:not-sr-only">Theme</span>
-      <Select
-        aria-label="Theme"
-        value={theme}
-        onChange={(e) => { const t = e.target.value as ThemeMode; setTheme(t); saveTheme(t); }}
-        className="max-w-[8.5rem] sm:max-w-none"
-      >
-        {THEME_OPTIONS.map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
-        ))}
-      </Select>
-    </label>
-  );
-}
 
 export function Header() {
   const navigate = useNavigate();
@@ -68,7 +46,6 @@ export function Header() {
       {next && <Link to={next.to} className={SWITCH}>Try the new {next.label}</Link>}
       {classic && <Link to={classic.to} className={SWITCH}>Open the classic {classic.label} page</Link>}
       <WhatsNew />
-      <ThemeSelect />
     </header>
   );
 }

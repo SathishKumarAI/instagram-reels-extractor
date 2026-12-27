@@ -2,7 +2,7 @@
 
 What each step of the kit built, what stays where it was, and what is still missing. U5 completes
 this file; U2 starts it (2026-12-28, branch `feat/ui-kit-u2`); U3 adds to it (branch
-`feat/ui-kit-u3`). All checks used sample mode (`VITE_SAMPLE=1`), never the real library.
+`feat/ui-kit-u3`); U4 adds Settings, Usage and dialogs (branch `feat/ui-kit-u4`). All checks used sample mode (`VITE_SAMPLE=1`), never the real library.
 
 ## U2: menu, Home, Library, reel window, palette
 
@@ -77,6 +77,40 @@ Bug found and fixed: the find-in-transcript mark (U2.2) drew `text-crust` on `bg
 fails AA in the light themes. Now `text-text` on a yellow wash with a yellow underline
 (`components/reel/ReelTabs.tsx`); the cited passage uses it too.
 
+## U4: Settings, Usage and dialogs
+
+Branch `feat/ui-kit-u4`, 2026-12-27.
+
+| Increment | Built | Acceptance, measured |
+|---|---|---|
+| U4.1 | Settings at `/settings/import`, `/ai`, `/rules`, `/storage`, `/privacy`, `/appearance` (loaded on first visit). `/settings` shows the same tab row and Classic pages. Import is made of the classic Sources and Sync pages' own parts (`QuickAddReel`, `ImportExport`, `SourcesPage` with `backend` set, `SyncPage` with `model` set); AI shows the model list, a local AI check from `GET /api/health` and the classic Compare page itself. Appearance: 7 themes, Card details, Reader text size. The theme select left the header (L21) | Plan rows 152 to 172: 21 of 21 present (`settings.test.tsx`, one assertion per row); in the browser every Import and AI button was pressed once in sample mode. Theme: chosen with a real click, the page reloaded, `data-theme` and the checked card were still `kit-dark`. The rendered `main` of `/sources`, `/sync`, `/compare` and `/home` is byte-identical before and after the change |
+
+### Privacy settings and the server
+
+Owner rule: a setting that affects privacy must be enforced by the server. None of these is
+yet, so each shows "Coming soon" with the reason and no switch at all, neither on nor off
+(`settings.test.tsx` counts 0 switches on the Privacy tab).
+
+| Setting | Server-enforced | Shown as |
+|---|---|---|
+| Hide thumbnails when the app opens | No (G29) | Coming soon; per-device Hide thumbnails on Home, Library, Discover is named |
+| Lock after 10 minutes | No (G29) | Coming soon; the tab says the server answers only 127.0.0.1 |
+| Use an outside AI service | No (G29) | Coming soon; the tab says the model of each run decides what leaves |
+| Allow video frames | No (G29) | Coming soon |
+| Where AI runs (AI tab) | No (G28) | 3 cards, none chosen, all disabled, with the reason |
+
+### Checks after U4.1
+
+`measure-ui.js` on the 7 Settings addresses and the classic `/sources`, `/sync`, `/compare`
+x 7 themes x 1440 and 375 px (a same-origin frame of that width, transitions off, 120 ms
+after each theme): 140 runs, 0 faults. Typed text in fields: 112 checks, 0 under 4.5:1. `ui_selfcheck.js` on the 7 addresses: `[]` each.
+
+### Waiting
+
+| Page | Why |
+|---|---|
+| Account and plan (after-account) | Not built (owner Q15): there is no hosted mode; the API binds 127.0.0.1 and has no sign-in |
+
 ## Old addresses
 
 Owner decision 2026-12-28, "a combination of both: old pages + new design": **no old address
@@ -96,8 +130,8 @@ exists the header links the two both ways ("Try the new ...", "Open the classic 
 | `/research` | Ask | `/research/ask` | Save, rate, scope (G13, G14, G11); the thread is kept only while Ask is open |
 | `/knowledge` | Knowledge | `/research/knowledge?kind=topics` | none: the same topics, facts and reels |
 | `/discover` | Discover | `/discover/instagram` shows this same page; the menu opens `/discover/for-you` | Try it list (G21) |
-| `/sources`, `/sync` | Sources, Sync | none yet | Settings > Import (U4.1) |
-| `/compare` | Compare models | none yet | Settings > AI > Compare models (U4.1) |
+| `/sources`, `/sync` | Sources, Sync | `/settings/import` (back: Sources from the header, Sync from Sync details) | Import preview, history, own files (G26); automatic sync |
+| `/compare` | Compare models | `/settings/ai`, the same page in the Compare models card | none |
 
 No old page component was deleted. `views/ReelDrawer.tsx` stays: the classic `/reels` uses it.
 
@@ -111,6 +145,8 @@ No old page component was deleted. `views/ReelDrawer.tsx` stays: the classic `/r
 | COD-745 | Overview category rows opened the reels unfiltered | U2.6, new Home and classic `/home` (and `/reels` reads `?genre=`) |
 | new | `text-base` is a colour here (`base`), not a size: the Home search and the palette field drew typed text white on white | U2.7; `class-names.test.ts` now fails on it |
 | new | Two open dialogs both closed on one Escape | U2.2, `dialog.tsx` keeps a stack |
+| COD-748 | A source's own Sync always ran on `claude-cli`, whatever model was chosen | U4.1, classic `/sources` and Settings > Import (`settings.test.tsx` fails without the fix) |
+| new | Sample mode's sync status claimed 60 new reels after a "sync" that ran nothing | U4.1, `lib/sample/shim.ts` (sample only) |
 | COD-750, not fixed | `measure-ui.js` does not measure the text inside an input, so it missed the white-on-white bug | filed in Backlog |
 
 ## Differences from the pictures
@@ -127,7 +163,9 @@ No old page component was deleted. `views/ReelDrawer.tsx` stays: the classic `/r
 | after-reel-window: Play from 0:12 | A time on each key fact; a button only when a video is saved | Sample reels have no video, so the button was not tried |
 | after-home: Continue | "Coming soon" card | G2 |
 | after-phone-library: Grid view, Select | The view switch and the Table's checkboxes | One switch for all widths |
-| Header at 390 px | Title, the classic link, version and theme share one row; the title truncates | U4 moves the theme to Settings |
+| Header at 390 px | Title, the classic link, version and theme share one row; the title truncates | Since U4.1 the theme is in Settings > Appearance, so the row has room |
+| after-import: Paste links box, Check links | One link and Add (the classic Quick-add card) | `POST /api/ingest` takes one URL (G26) |
+| after-import, after-ai-settings: card titles | The classic cards keep their titles (Quick-add one reel, Import saved reels) | They are the classic parts themselves, so the two places cannot drift |
 
 ## Inventory lines not ticked (U2 sections)
 

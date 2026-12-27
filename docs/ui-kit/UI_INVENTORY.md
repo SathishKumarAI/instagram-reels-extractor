@@ -8,7 +8,7 @@ Example names, dates and numbers are invented. Repeated controls are listed once
 Added to the kit text. A line is ticked only after the control was tried in the browser in sample
 mode (U2, 2026-12-28: Home, Library views, reel window, phone Library; 172 lines. U3.1: Ask,
 Compare, Build, Knowledge, the Ask messages, phone Ask; 35 lines. U3.2: Discover, phone
-Discover; 6 lines). The unticked
+Discover; 6 lines. U4.1: AI settings, Appearance; 8 lines). The unticked
 lines of those sections and why are in [UI_REPORT.md](UI_REPORT.md). Pictures are in
 `docs/archive/ui_0.1/mockups/` (local only, not in git).
 What the app has today for each section, after PLAN-2027-02 U1 to U4 and U8:
@@ -386,7 +386,7 @@ Picture: `docs/archive/ui_0.1/mockups/after-ai-settings.png`
 **Cards and sections:** Settings; Your graphics card is ready; When background work runs
 
 **Buttons**
-- [ ] Check again
+- [x] Check again
 - [ ] Test with a sample question
 - [ ] Get another model
 
@@ -510,13 +510,13 @@ Picture: `docs/archive/ui_0.1/mockups/after-appearance.png`
 **Cards and sections:** Settings
 
 **Fields and switches**
-- [ ] Light
-- [ ] Dark
-- [ ] Same as this computer
-- [ ] Catppuccin light
-- [ ] Catppuccin dark
-- [ ] Databricks light
-- [ ] Databricks dark
+- [x] Light
+- [x] Dark
+- [x] Same as this computer
+- [x] Catppuccin light
+- [x] Catppuccin dark
+- [x] Databricks light
+- [x] Databricks dark
 
 **Links:** Import; AI; Rules; Storage; Privacy; Usage; Appearance
 

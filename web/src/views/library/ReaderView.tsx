@@ -7,14 +7,13 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Minus, Plus, Star } from "lucide-react";
 import { toast } from "sonner";
 import type { ReelSummary } from "@/lib/api";
-import { useDeviceSetting } from "@/lib/device";
+import { READER_SIZE, READER_SIZES, useDeviceSetting } from "@/lib/device";
 import { cn } from "@/lib/utils";
 import { Button, IconButton } from "@/components/ui/button";
 import { Paper } from "../ReaderPage";
 import type { LibFilters } from "./filters";
 
-// never under 1: the paper already has 12 px labels, the floor
-const SIZES = ["1", "1.1", "1.2", "1.35"] as const;
+const SIZES = READER_SIZES;
 const PAGE = 200;
 const day = (s: string | null) => (s ? new Date(s).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
 
@@ -22,7 +21,7 @@ export function ReaderView({ reels, selected, onSelect, onFlag, onFilter }: {
   reels: ReelSummary[]; selected: string | null; onSelect: (id: string) => void;
   onFlag: (id: string, key: "starred", v: boolean) => Promise<unknown>; onFilter: (p: Partial<LibFilters>) => void;
 }) {
-  const [size, setSize] = useDeviceSetting("reels-reader-size", "1", SIZES);
+  const [size, setSize] = useDeviceSetting(READER_SIZE, "1", SIZES);
   const [limit, setLimit] = useState(PAGE);
   const i = reels.findIndex((r) => r.id === selected);
   const current = i >= 0 ? reels[i] : undefined;

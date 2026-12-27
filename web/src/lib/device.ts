@@ -13,3 +13,12 @@ export function useDeviceSetting<T extends string>(key: string, initial: T, allo
 }
 
 export const HIDE_THUMBS = "reels-hide-thumbnails";
+
+/** Card details in the Library grid (Q10); also chosen in Settings > Appearance. */
+export const CARD_DETAILS = "reels-card-details";
+export const DETAILS = ["simple", "full"] as const;
+export type Details = (typeof DETAILS)[number];
+
+/** Reader text size, a zoom factor; never under 1: the paper already has 12 px labels, the floor. */
+export const READER_SIZE = "reels-reader-size";
+export const READER_SIZES = ["1", "1.1", "1.2", "1.35"] as const;

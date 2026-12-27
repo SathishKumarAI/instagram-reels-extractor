@@ -18,9 +18,9 @@ export const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
   { value: "latte", label: "Catppuccin light" },
   { value: "databricks-dark", label: "Databricks dark" },
   { value: "databricks-light", label: "Databricks light" },
-  { value: "system", label: "System" },
-  { value: "kit-light", label: "Kit light" },
-  { value: "kit-dark", label: "Kit dark" },
+  { value: "system", label: "Same as this computer" },
+  { value: "kit-light", label: "Light" },
+  { value: "kit-dark", label: "Dark" },
 ];
 
 function prefersLight(): boolean {

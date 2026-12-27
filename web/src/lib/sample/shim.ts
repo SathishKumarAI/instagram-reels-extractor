@@ -162,7 +162,8 @@ const ROUTES: [string, RegExp, Handler][] = [
   ["POST", /^\/api\/sources$/, (_m, b) => { const s = { name: b.name || `source-${sources.length + 1}`, url: b.url, type: b.type, enabled: true, limit: 0, last_run: null, reels: null }; sources.push(s); return s; }],
   ["POST", /^\/api\/sources\/([^/]+)\/toggle$/, (m) => { const s = sources.find((x) => x.name === decodeURIComponent(m[1])); if (!s) throw new HttpError(404, "no source"); s.enabled = !s.enabled; return s; }],
   ["GET", /^\/api\/sync\/status$/, () => ({
-    running: false, backend: "local", ingested: reels.length, sources: sources.length, error: "", live: false, log_age_sec: null,
+    // ingested 0: sample mode never syncs, so a finished "sync" must not claim new reels
+    running: false, backend: "local", ingested: 0, sources: sources.length, error: "", live: false, log_age_sec: null,
     stages: ["fetch", "download", "vision", "index"], stage: "", progress: {},
     log: ["sample mode: no sync has run", "sample mode: this log is invented"],
     source_state: sources.map((s) => ({ name: s.name, last_run: s.last_run ?? null, runs: 3, current: s.reels ?? 0, new: 0, ingested: s.reels ?? 0, failed: 1, error: "" })),
@@ -185,7 +186,13 @@ const ROUTES: [string, RegExp, Handler][] = [
   ["POST", /^\/api\/compare\/(batch|cancel)$/, () => ({ ...idle, errors: [OFF] })],
   ["POST", /^\/api\/ingest$/, (_m, b) => ({ accepted: b.url, note: OFF })],
   ["POST", /^\/api\/import-export$/, () => ({ found: 0, note: OFF })],
-  ["GET", /^\/api\/(health|report)$/, () => ({ ok: true, sample: true })],
+  ["GET", /^\/api\/health$/, () => ({ ok: false, reels: reels.length, checks: {
+    disk: { ok: true, free_gb: 212.4 },
+    search_index: { ok: false, indexed: reels.length - 2, not_indexed: 2, age_hours: 5.5 },
+    cookies: { ok: true, age_days: 3.1, path: "cookies.txt" },
+    local_vision: { ok: false, url: "http://127.0.0.1:11434/v1", error: "sample mode: nothing is running" },
+  } })],
+  ["GET", /^\/api\/report$/, () => ({ ok: true, sample: true })],
 ];
 
 const json = (body: unknown, status = 200) =>
