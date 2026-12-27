@@ -8,7 +8,8 @@ Example names, dates and numbers are invented. Repeated controls are listed once
 Added to the kit text. A line is ticked only after the control was tried in the browser in sample
 mode (U2, 2026-12-28: Home, Library views, reel window, phone Library; 172 lines. U3.1: Ask,
 Compare, Build, Knowledge, the Ask messages, phone Ask; 35 lines. U3.2: Discover, phone
-Discover; 6 lines. U4.1: AI settings, Appearance; 8 lines. U4.2: Usage, one reel, Dialogs; 20 lines). The unticked
+Discover; 6 lines. U4.1: AI settings, Appearance; 8 lines. U4.2: Usage, one reel, Dialogs; 20 lines. U5: every line tried again, 35 more ticked; 276 of
+481 now, the other 205 counted by reason in UI_REPORT.md). The unticked
 lines of those sections and why are in [UI_REPORT.md](UI_REPORT.md). Pictures are in
 `docs/archive/ui_0.1/mockups/` (local only, not in git).
 What the app has today for each section, after PLAN-2027-02 U1 to U4 and U8:
@@ -177,7 +178,7 @@ Picture: `docs/archive/ui_0.1/mockups/after-reader.png`
 - [x] Next
 - [x] Open original
 - [ ] Add a note
-- [ ] Star
+- [x] Star
 - [ ] Ask about this reel
 
 **Fields and switches**
@@ -550,12 +551,12 @@ Picture: `docs/archive/ui_0.1/mockups/after-dialogs.png`
 - [ ] Upload files
 - [x] Cancel
 - [ ] Check links
-- [ ] Save search
-- [ ] Rename
-- [ ] Merge
-- [ ] Delete
-- [ ] Done
-- [ ] Merge tags
+- [x] Save search
+- [x] Rename
+- [x] Merge
+- [x] Delete
+- [x] Done
+- [x] Merge tags
 - [ ] Create collection
 - [ ] New collection
 - [ ] Add 3 reels
@@ -573,8 +574,8 @@ Picture: `docs/archive/ui_0.1/mockups/after-dialogs.png`
 
 **Fields and switches**
 - [ ] Links box
-- [ ] Search or jump to
-- [ ] Name
+- [x] Search or jump to
+- [x] Name
 - [ ] Find a tag
 - [x] Model
 - [ ] Start from
@@ -594,10 +595,10 @@ Picture: `docs/archive/ui_0.1/mockups/after-states.png`
 **Buttons**
 - [x] Add a reel
 - [ ] Try sample reels
-- [ ] Clear filters
+- [x] Clear filters
 - [x] Try again
 - [x] Show details
-- [ ] Undo
+- [x] Undo
 - [x] Stop
 - [x] Open closest reel
 - [x] Search all reels
@@ -606,7 +607,7 @@ Picture: `docs/archive/ui_0.1/mockups/after-states.png`
 - [x] Choose a smaller model
 - [ ] Change limit
 - [ ] Use local AI
-- [ ] Save now
+- [x] Save now
 - [ ] Copy text
 - [ ] Keep mine
 - [ ] Keep the other
@@ -625,11 +626,11 @@ Picture: `docs/archive/ui_0.1/mockups/after-phone-home.png`
 **Cards and sections:** What are you looking for?; Continue; Recently added
 
 **Buttons**
-- [ ] Hide thumbnails
-- [ ] Add a reel
+- [x] Hide thumbnails
+- [x] Add a reel
 
 **Fields and switches**
-- [ ] Search your library
+- [x] Search your library
 
 **Links:** Starting tomatoes indoors; Lighting a small desk; No-knead bread; Fixing a slipped bike chain
 
@@ -639,11 +640,11 @@ Picture: `docs/archive/ui_0.1/mockups/after-phone-library.png`
 **Cards and sections:** Library
 
 **Buttons**
-- [ ] Hide thumbnails
-- [ ] Add a reel
+- [x] Hide thumbnails
+- [x] Add a reel
 - [x] Filters
-- [ ] Grid view
-- [ ] Select
+- [x] Grid view
+- [x] Select
 
 **Fields and switches**
 - [x] Search library
@@ -656,14 +657,14 @@ Picture: `docs/archive/ui_0.1/mockups/after-phone-reel.png`
 **Cards and sections:** Starting tomatoes indoors; Summary; Key points; Transcript; Related reels
 
 **Buttons**
-- [ ] Star this reel
+- [x] Star this reel
 - [ ] Transcript line, such as 0:12
 - [ ] Open original
 - [ ] Export
 - [ ] Delete
 
 **Fields and switches**
-- [ ] My note
+- [x] My note
 
 **Links:** Back; How this was made; Repotting a houseplant; Planting out, step by step
 
@@ -694,7 +695,7 @@ Picture: `docs/archive/ui_0.1/mockups/after-phone-discover.png`
 
 **Buttons**
 - [x] Surprise me
-- [ ] Try it list
+- [x] Try it list
 - [x] Not interested
 
 **Links:** Watercolour hills; Reading a floor plan; Repotting a houseplant; No-knead bread
@@ -755,7 +756,7 @@ Picture: `docs/archive/ui_0.1/mockups/after-reel-window-transcript.png`
 - [x] Key facts
 - [x] Text and caption
 - [x] AI details
-- [ ] Copy transcript
+- [x] Copy transcript
 - [ ] Play from 0:12
 - [x] Remove tag
 - [x] Add tag
@@ -786,7 +787,7 @@ Picture: `docs/archive/ui_0.1/mockups/after-reel-window-facts.png`
 - [x] Text and caption
 - [x] AI details
 - [ ] Play from 0:12
-- [ ] Copy facts
+- [x] Copy facts
 - [x] Remove tag
 - [x] Add tag
 - [ ] Add to collection
@@ -814,8 +815,8 @@ Picture: `docs/archive/ui_0.1/mockups/after-reel-window-text.png`
 - [x] Key facts
 - [x] Text and caption
 - [x] AI details
-- [ ] Copy on-screen text
-- [ ] Copy caption
+- [x] Copy on-screen text
+- [x] Copy caption
 - [x] Remove tag
 - [x] Add tag
 - [ ] Add to collection
@@ -869,16 +870,16 @@ Picture: `docs/archive/ui_0.1/mockups/after-phone-reel-window.png`
 
 **Buttons**
 - [ ] Play
-- [ ] Summary
-- [ ] Transcript
-- [ ] Key facts
-- [ ] Text and caption
-- [ ] AI details
+- [x] Summary
+- [x] Transcript
+- [x] Key facts
+- [x] Text and caption
+- [x] AI details
 - [ ] Play from 0:12
-- [ ] Copy summary
-- [ ] Remove tag
-- [ ] Add tag
+- [x] Copy summary
+- [x] Remove tag
+- [x] Add tag
 - [ ] Add to collection
 
 **Fields**
-- [ ] My note
+- [x] My note

@@ -11,6 +11,7 @@ named for the failure it catches.
 | UI parts (buttons, dialogs, empty states, kit parts) | `primitives`, `dialog`, `text-dialog`, `empty-state`, `kit-parts`, `kit-parts-2` |
 | Home, Library views, the palette | `home`, `library`, `library-table`, `library-board-reader`, `palette` |
 | The reel window, hand tags | `reel-window.test.tsx`, `handtags.test.tsx` |
+| Re-run on the other model: a failed model in a 200 reply | `variant-actions.test.tsx` |
 | Research: reply meaning, citation numbers, the passage, Stop, history | `research.test.tsx` |
 | Discover: Surprise me, For you groups, Not interested, the harvest's routes | `discover.test.tsx` |
 | The archived Ask page | `chat.test.tsx` |

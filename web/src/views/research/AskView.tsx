@@ -51,6 +51,8 @@ export default function AskView() {
   const busy = turns.some((t) => t.phase === "searching" || t.phase === "writing");
 
   const write = (key: number, total: number) => {
+    // a JS timer, so the CSS reduced-motion rule (index.css) cannot stop it: show it all at once
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { update(key, { shown: total, phase: "done" }); return; }
     let shown = 0;
     const id = window.setInterval(() => {
       shown += WORDS_PER_TICK;

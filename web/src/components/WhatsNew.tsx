@@ -19,7 +19,7 @@ export function WhatsNew() {
       <button
         onClick={() => setOpen(true)}
         disabled={!log}
-        className="inline-flex shrink-0 items-center gap-1 rounded-md bg-surface0 px-1.5 py-0.5 text-xs text-subtext hover:text-text disabled:cursor-default"
+        className="inline-flex shrink-0 items-center gap-1 rounded-md bg-surface0 px-1.5 py-0.5 text-sm text-subtext hover:text-text disabled:cursor-default"
         aria-label={`Version ${info.version}${log ? ", what's new" : ""}`}
       >
         <Sparkles size={11} /> v{info.version}
@@ -31,7 +31,7 @@ export function WhatsNew() {
             <div className="mb-3 flex items-start justify-between gap-3">
               <div>
                 <h2 id="whatsnew-title" className="text-lg font-semibold text-text">What's new in v{log.version}</h2>
-                {log.date && <div className="text-xs text-muted">{log.date}</div>}
+                {log.date && <div className="text-sm text-muted">{log.date}</div>}
               </div>
               <button onClick={() => setOpen(false)} aria-label="Close"
                 className="rounded-md p-1 text-subtext hover:bg-surface0 hover:text-text">
@@ -46,16 +46,16 @@ export function WhatsNew() {
                   <tbody>
                     {s.rows.map((r, i) => (
                       <tr key={i} className="border-t border-surface0 align-top">
-                        <td className="w-1/4 py-1.5 pr-3 text-xs font-medium text-subtext">{r[0]}</td>
-                        <td className="py-1.5 text-xs text-text">{r.slice(1).join(" · ")}</td>
+                        <td className="w-1/4 py-1.5 pr-3 text-sm font-medium text-subtext">{r[0]}</td>
+                        <td className="py-1.5 text-sm text-text">{r.slice(1).join(" · ")}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                {s.text.map((p, i) => <p key={i} className="mt-1 text-xs text-muted">{p}</p>)}
+                {s.text.map((p, i) => <p key={i} className="mt-1 text-sm text-muted">{p}</p>)}
               </section>
             ))}
-            <p className="mt-4 text-xs text-muted">From CHANGELOG.md in the repo.</p>
+            <p className="mt-4 text-sm text-muted">From CHANGELOG.md in the repo.</p>
         </Dialog>
       )}
     </>

@@ -1,7 +1,8 @@
 // measure-ui.js: a browser snippet that measures the page now on screen.
 // Paste it into the devtools console or a javascript tool; it evaluates to a JSON
-// string. Owns: type size floor, WCAG AA contrast, unnamed controls, sideways
-// scroll. Does not own: layout, keyboard order, or anything off this page.
+// string. Owns: type size floor, WCAG AA contrast (text and the typed text of
+// fields), unnamed controls, sideways scroll. Does not own: layout, keyboard order,
+// or anything off this page.
 //
 // Contrast uses the composited background: it walks up the ancestors and blends
 // each background-color (with its alpha and the element opacity) down to the root.
@@ -84,6 +85,23 @@
     if (r < need) lowContrast.push({ ratio: +r.toFixed(2), need, fg: hex(fg), bg: hex(bg), px, el: label(el) });
   }
 
+  // typed text: a field's value is not a text node, so the loop above never sees it
+  // (COD-750: white-on-white typed text passed every run). Measure the field's own colour.
+  let fieldCount = 0;
+  for (const el of document.body.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),textarea,select")) {
+    if (!visible(el) || el.disabled) continue;
+    fieldCount++;
+    const cs = getComputedStyle(el);
+    const fg0 = parse(cs.color);
+    if (!fg0) continue;
+    const bg = bgOf(el);
+    const fg = over({ ...fg0, a: fg0.a * opacityOf(el) }, bg);
+    const r = ratio(fg, bg);
+    const px = parseFloat(cs.fontSize);
+    if (px < MIN_PX) small.push({ px, el: label(el) + " (field)" });
+    if (r < 4.5) lowContrast.push({ ratio: +r.toFixed(2), need: 4.5, fg: hex(fg), bg: hex(bg), px, el: label(el) + " (field)" });
+  }
+
   // group the failures so the sample shows each colour pair once
   const group = (list, key) => {
     const m = new Map();
@@ -116,15 +134,20 @@
   }
 
   const de = document.documentElement;
+  // `main` is the app's one scroll container, so a wide child scrolls it, not the document
+  // (U5: Usage at 375 px scrolled main to 513 px while the document stayed 375)
+  const main = document.querySelector("main");
+  const mainWide = !!main && main.scrollWidth > main.clientWidth + 1;
   return JSON.stringify({
     path: location.pathname,
     theme: de.getAttribute("data-theme") || "mocha",
     textElements: textCount,
+    fields: fieldCount,
     under12px: small.length,
     belowAA: lowContrast.length,
     interactive: interactive.length,
     unnamed: unnamed.length,
-    scroll: { scrollWidth: de.scrollWidth, clientWidth: de.clientWidth, sideways: de.scrollWidth > de.clientWidth },
+    scroll: { scrollWidth: de.scrollWidth, clientWidth: de.clientWidth, mainScrollWidth: main ? main.scrollWidth : null, sideways: de.scrollWidth > de.clientWidth || mainWide },
     samples: {
       under12px: group(small, (x) => x.px + x.el.replace(/ ".*/, "")),
       belowAA: group(lowContrast, (x) => x.fg + x.bg),

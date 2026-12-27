@@ -45,7 +45,8 @@ export function RadioCard({ name, value, checked, onChange, title, text, disable
 
 export function ViewSwitch<T extends string>({ label, views, value, onChange }: { label: string; views: { value: T; label: string; icon?: ReactNode }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex rounded-lg border border-surface1 bg-mantle p-0.5">
+    // flex-wrap: five choices (one reel's texts) are 385 px, wider than a 375 px screen's card
+    <div role="group" aria-label={label} className="inline-flex max-w-full flex-wrap rounded-lg border border-surface1 bg-mantle p-0.5">
       {views.map((v) => (
         <button key={v.value} type="button" aria-pressed={v.value === value} onClick={() => onChange(v.value)}
           className={cn("inline-flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-semibold", RING,

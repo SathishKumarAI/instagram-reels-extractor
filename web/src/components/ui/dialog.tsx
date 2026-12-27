@@ -4,8 +4,12 @@
  *  focus returns to the opener on close. Does not own the look: each caller passes
  *  its own backdrop and panel classes. Dialogs stack: only the top one hears keys,
  *  so Escape in a confirm opened over the reel window closes the confirm only.
- *  Used by the reel window, the palette, sheets, text dialogs and WhatsNew. */
+ *  Used by the reel window, the palette, sheets, text dialogs and WhatsNew.
+ *  Rendered into `#root` (a portal), so the caller's layout cannot move it: the Library's
+ *  `space-y-5` gave the fixed backdrop a 20 px top margin (U5). Not `body`: `#root` is a
+ *  stacking context (index.css, z-index 1), and a dialog outside it covered the toasts. */
 import { useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),video[controls],[tabindex]:not([tabindex="-1"])';
@@ -53,7 +57,7 @@ export function Dialog({ label, labelledBy, onClose, className, panelClassName, 
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return (
+  return createPortal(
     <div className={className} onClick={() => closeRef.current()}>
       <div
         ref={panel}
@@ -67,6 +71,7 @@ export function Dialog({ label, labelledBy, onClose, className, panelClassName, 
       >
         {children}
       </div>
-    </div>
+    </div>,
+    document.getElementById("root") ?? document.body,
   );
 }
