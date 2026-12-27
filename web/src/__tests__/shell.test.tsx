@@ -1,25 +1,80 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
-import { Header } from "../components/shell/Header";
-import { titleFor } from "../components/shell/nav";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter, useLocation } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import App from "../App";
+import { CLASSIC, NAV, titleFor } from "../components/shell/nav";
+
+// each old page draws a marker, so the test sees which component the route mounted
+const OLD: [string, string][] = [
+  ["/home", "HomePage"], ["/reels", "ReelsPage"], ["/table", "TablePage"], ["/board", "KanbanPage"],
+  ["/reader", "ReaderPage"], ["/tags", "TagsPage"], ["/search", "SearchPage"], ["/research", "ResearchChat"],
+  ["/knowledge", "KnowledgePage"], ["/discover", "DiscoverPage"], ["/sources", "SourcesPage"],
+  ["/sync", "SyncPage"], ["/compare", "ComparePage"],
+];
+vi.mock("../views/HomePage", () => ({ default: () => <p>old page HomePage</p> }));
+vi.mock("../views/ReelsPage", () => ({ default: () => <p>old page ReelsPage</p> }));
+vi.mock("../views/TablePage", () => ({ default: () => <p>old page TablePage</p> }));
+vi.mock("../views/KanbanPage", () => ({ default: () => <p>old page KanbanPage</p> }));
+vi.mock("../views/ReaderPage", () => ({ default: () => <p>old page ReaderPage</p> }));
+vi.mock("../views/TagsPage", () => ({ default: () => <p>old page TagsPage</p> }));
+vi.mock("../views/SearchPage", () => ({ default: () => <p>old page SearchPage</p> }));
+vi.mock("../views/ResearchChat", () => ({ default: () => <p>old page ResearchChat</p> }));
+vi.mock("../views/KnowledgePage", () => ({ default: () => <p>old page KnowledgePage</p> }));
+vi.mock("../views/DiscoverPage", () => ({ default: () => <p>old page DiscoverPage</p> }));
+vi.mock("../views/SourcesPage", () => ({ default: () => <p>old page SourcesPage</p> }));
+vi.mock("../views/SyncPage", () => ({ default: () => <p>old page SyncPage</p> }));
+vi.mock("../views/ComparePage", () => ({ default: () => <p>old page ComparePage</p> }));
+
+let where = "";
+function Probe() { const l = useLocation(); where = l.pathname + l.search; return null; }
+
+beforeEach(() => {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response("[]", { headers: { "Content-Type": "application/json" } })));
+});
+afterEach(() => vi.unstubAllGlobals());
 
 describe("shell", () => {
-  it("drawer opens as a dialog, Escape closes it and focus returns to the menu button", () => {
-    render(<MemoryRouter initialEntries={["/reels"]}><Header /></MemoryRouter>);
-    const menu = screen.getByLabelText("Open navigation");
-    fireEvent.click(menu);
-    expect(screen.getByRole("dialog", { name: "Navigation" })).toBeDefined();
-    expect(screen.getByLabelText("Ask")).toBeDefined();
-    act(() => { fireEvent.keyDown(window, { key: "Escape" }); });
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(document.activeElement).toBe(menu);
+  it.each(OLD)("old address %s still renders its old page %s, not redirected", (path, page) => {
+    render(<MemoryRouter initialEntries={[`${path}?x=1`]}><App /><Probe /></MemoryRouter>);
+    expect(where).toBe(`${path}?x=1`);
+    expect(screen.getByText(`old page ${page}`)).toBeDefined();
   });
 
-  it("titles a route by its group, and Home and unknown paths as Overview", () => {
-    expect(titleFor("/research")).toEqual({ group: "Research", label: "Ask" });
-    expect(titleFor("/table")).toEqual({ group: "Library", label: "Table" });
-    expect(titleFor("/home")).toEqual({ label: "Overview" });
-    expect(titleFor("/nope")).toEqual({ label: "Overview" });
+  it.each(OLD)("old page %s is 2 clicks away: Settings, then Classic pages", (path, page) => {
+    render(<MemoryRouter initialEntries={["/discover"]}><App /><Probe /></MemoryRouter>);
+    const bar = screen.getAllByRole("navigation", { name: "Main" })[1]; // the phone bottom bar
+    fireEvent.click(within(bar).getByRole("link", { name: "Settings" }));
+    const list = screen.getByRole("heading", { name: "Classic pages" }).parentElement!;
+    fireEvent.click(within(list).getAllByRole("link").find((a) => a.getAttribute("href") === path)!);
+    expect(where).toBe(path);
+    expect(screen.getByText(`old page ${page}`)).toBeDefined();
+  });
+
+  it("lists all 13 old pages under Classic pages", () => {
+    expect(CLASSIC.map((c) => c.to).sort()).toEqual(OLD.map(([p]) => p).sort());
+  });
+
+  it("has the 5 menu items in the sidebar and the bottom bar, and marks the current one", () => {
+    render(<MemoryRouter initialEntries={["/discover"]}><App /></MemoryRouter>);
+    const bars = screen.getAllByRole("navigation", { name: "Main" });
+    expect(bars).toHaveLength(2);
+    for (const bar of bars) {
+      expect(within(bar).getAllByRole("link").map((a) => a.textContent)).toEqual(NAV.map((n) => n.label));
+      expect(within(bar).getByRole("link", { current: "page" }).textContent).toBe("Discover");
+    }
+  });
+
+  it("titles a route by its menu item, a classic page as Classic, an unknown one as not found", () => {
+    expect(titleFor("/")).toEqual({ label: "Home" });
+    expect(titleFor("/library")).toEqual({ label: "Library" });
+    expect(titleFor("/research")).toEqual({ label: "Research" });
+    expect(titleFor("/sync")).toEqual({ group: "Classic", label: "Sync" });
+    expect(titleFor("/nope")).toEqual({ label: "Page not found" });
+  });
+
+  it("shows a not-found page with a way home for an unknown address", () => {
+    render(<MemoryRouter initialEntries={["/nope"]}><App /></MemoryRouter>);
+    expect(screen.getByText("There is no page at this address.")).toBeDefined();
+    expect(screen.getByRole("link", { name: "Go to Home" }).getAttribute("href")).toBe("/");
   });
 });

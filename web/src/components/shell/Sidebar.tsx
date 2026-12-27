@@ -1,75 +1,58 @@
-/** The grouped navigation, drawn two ways.
- *  `rail`: fixed at the left from 768 px up; icons only up to 1024 px, labels above.
- *  `drawer`: the same links inside the off-canvas dialog the header opens below 768 px.
- *  Owns the link list and the logo link to Overview. Does not own the drawer's open
- *  state or its dialog behaviour (`Header.tsx`), or the group list (`nav.ts`). */
-import { NavLink } from "react-router-dom";
+/** The menu, drawn two ways from `nav.ts` NAV.
+ *  `Sidebar`: fixed at the left from 768 px up; icons only up to 1024 px, labels, a
+ *  "Classic pages" link and the "Private edition" footer above. `BottomBar`: the same 5 items at the bottom of
+ *  the screen below 768 px (it replaced the menu drawer). Owns the links and the
+ *  brand; does not own the item list (`nav.ts`) or the routes (`App.tsx`). */
+import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { HOME, NAV_GROUPS } from "./nav";
+import { NAV, activeFor } from "./nav";
 
-type Variant = "rail" | "drawer";
+const RING = "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent";
 
-// Rail text shows only above 1024 px; the drawer always shows it. Literal class
-// strings, so Tailwind can find them.
-const TEXT = { rail: "hidden min-[1025px]:block", drawer: "block" };
-const LABEL = { rail: "hidden min-[1025px]:inline", drawer: "" };
-const LOGO_ICON = { rail: "min-[1025px]:hidden", drawer: "hidden" };
-
-export function SidebarNav({ variant }: { variant: Variant }) {
-  const Logo = HOME.icon;
-  return (
-    <>
-      <NavLink
-        to={HOME.to}
-        aria-label="Reels Research: Overview"
-        title="Overview"
-        className={({ isActive }) =>
-          cn(
-            "mb-4 flex items-center gap-3 rounded-lg px-3 py-2",
-            isActive ? "bg-mauve/15 text-accent" : "text-text hover:bg-surface0",
-          )
-        }
-      >
-        <Logo size={18} className={LOGO_ICON[variant]} />
-        <span className={TEXT[variant]}>
-          <span className="block text-lg font-bold text-text">Reels Research</span>
-          <span className="block text-xs text-muted">local knowledge base</span>
-        </span>
-      </NavLink>
-      <nav aria-label="Main" className="flex flex-col gap-3 overflow-y-auto">
-        {NAV_GROUPS.map((g) => (
-          <div key={g.title} className="flex flex-col gap-1 border-t border-surface0 pt-2 first:border-t-0 first:pt-0">
-            <div className={cn("px-3 text-xs font-medium uppercase tracking-wide text-muted", TEXT[variant])}>
-              {g.title}
-            </div>
-            {g.items.map(({ to, label, icon: Icon }) => (
-              <NavLink
-                key={to}
-                to={to}
-                aria-label={label}
-                title={label}
-                className={({ isActive }) =>
-                  cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
-                    isActive ? "bg-mauve/15 text-accent" : "text-subtext hover:bg-surface0 hover:text-text",
-                  )
-                }
-              >
-                <Icon size={18} className="shrink-0" />
-                <span className={LABEL[variant]}>{label}</span>
-              </NavLink>
-            ))}
-          </div>
-        ))}
-      </nav>
-    </>
-  );
+function useActive() {
+  return activeFor(useLocation().pathname)?.to;
 }
 
 export function Sidebar() {
+  const active = useActive();
   return (
-    <aside className="hidden w-16 shrink-0 flex-col border-r border-surface0 bg-mantle p-2 md:flex min-[1025px]:w-56 min-[1025px]:p-3">
-      <SidebarNav variant="rail" />
+    <aside className="hidden w-16 shrink-0 flex-col border-r border-surface0 bg-mantle p-2 md:flex min-[1025px]:w-60 min-[1025px]:p-4">
+      <Link to="/" aria-label="Reels Research: Home" className={cn("mb-6 flex min-h-11 items-center rounded-lg px-2 text-text", RING)}>
+        <span className="hidden text-lg font-bold min-[1025px]:block">Reels Research</span>
+        <span aria-hidden className="text-lg font-bold min-[1025px]:hidden">R</span>
+      </Link>
+      <nav aria-label="Main" className="flex flex-col gap-1">
+        {NAV.map(({ to, label, icon: Icon }) => (
+          <Link key={to} to={to} aria-label={label} title={label} aria-current={active === to ? "page" : undefined}
+            className={cn("flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold transition-colors motion-reduce:transition-none", RING,
+              active === to ? "bg-surface0 text-accent" : "text-text hover:bg-surface0")}>
+            <Icon size={20} aria-hidden className="shrink-0" />
+            <span className="hidden min-[1025px]:inline">{label}</span>
+          </Link>
+        ))}
+      </nav>
+      <Link to="/settings#classic" className={cn("mt-4 hidden min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-subtext underline underline-offset-4 hover:bg-surface0 hover:text-text min-[1025px]:flex", RING)}>
+        Classic pages
+      </Link>
+      <p className="mt-auto hidden px-2 text-sm text-subtext min-[1025px]:block">
+        Private edition. Your library is stored on this computer.
+      </p>
     </aside>
+  );
+}
+
+export function BottomBar() {
+  const active = useActive();
+  return (
+    <nav aria-label="Main" className="flex shrink-0 border-t border-surface0 bg-mantle md:hidden">
+      {NAV.map(({ to, label, icon: Icon }) => (
+        <Link key={to} to={to} aria-current={active === to ? "page" : undefined}
+          className={cn("flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold", RING,
+            active === to ? "text-accent" : "text-subtext hover:text-text")}>
+          <Icon size={20} aria-hidden />
+          <span className="truncate">{label}</span>
+        </Link>
+      ))}
+    </nav>
   );
 }

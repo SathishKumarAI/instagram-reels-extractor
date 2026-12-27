@@ -1,10 +1,13 @@
-/** The app shell and the route table. Sidebar, header and the one scroll
- *  container (`main`) are here; the shell parts live in `components/shell/`.
- *  Add a page: a `<Route>` below and an entry in `components/shell/nav.ts`. */
+/** The app shell and the route table. Sidebar, header, the one scroll container
+ *  (`main`) and the phone bottom bar are here; the shell parts live in
+ *  `components/shell/`. The new design has new addresses; every old page keeps its
+ *  old address and is never redirected (owner decision 2026-12-28; `nav.ts` CLASSIC).
+ *  Add a page: a `<Route>` below and an entry in `nav.ts`. */
 import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { Header } from "@/components/shell/Header";
-import { Sidebar } from "@/components/shell/Sidebar";
+import { BottomBar, Sidebar } from "@/components/shell/Sidebar";
+import { Toaster } from "@/components/ui/toaster";
 import HomePage from "./views/HomePage";
 import KanbanPage from "./views/KanbanPage";
 import KnowledgePage from "./views/KnowledgePage";
@@ -15,6 +18,7 @@ import SearchPage from "./views/SearchPage";
 import SourcesPage from "./views/SourcesPage";
 import ComparePage from "./views/ComparePage";
 import DiscoverPage from "./views/DiscoverPage";
+import SettingsPage, { NotFound } from "./views/SettingsPage";
 import SyncPage from "./views/SyncPage";
 import TablePage from "./views/TablePage";
 import TagsPage from "./views/TagsPage";
@@ -31,8 +35,12 @@ export default function App() {
         {/* the only scroll container: pages must not scroll the document */}
         <main className="relative min-h-0 flex-1 overflow-y-auto">
           <Routes>
-            <Route path="/" element={<Navigate to="/home" replace />} />
+            {/* the new design */}
+            <Route path="/" element={<HomePage />} />
+            <Route path="/library" element={<ReelsPage />} />
+            {/* classic pages: every old page at its old address, for good (nav.ts CLASSIC) */}
             <Route path="/home" element={<HomePage />} />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/knowledge" element={<KnowledgePage />} />
             <Route path="/reels" element={<ReelsPage />} />
@@ -46,9 +54,12 @@ export default function App() {
             <Route path="/discover" element={<DiscoverPage />} />
             <Route path="/research" element={<ResearchChat />} />
             {DevParts && <Route path="/dev/parts" element={<Suspense fallback={null}><DevParts /></Suspense>} />}
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
+        <BottomBar />
       </div>
+      <Toaster />
     </div>
   );
 }
