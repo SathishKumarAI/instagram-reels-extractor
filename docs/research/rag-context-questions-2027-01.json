@@ -1,0 +1,22 @@
+[
+  {"id": "F1", "kind": "factual", "q": "What is the Model Context Protocol (MCP) and what does it let an AI assistant do?"},
+  {"id": "F2", "kind": "factual", "q": "What exercises do the reels suggest for knee rehab after an ACL injury?"},
+  {"id": "F3", "kind": "factual", "q": "What is retrieval-augmented generation (RAG), and what steps does a RAG pipeline have?"},
+  {"id": "F4", "kind": "factual", "q": "What do the reels say about how long a resume should be?"},
+  {"id": "F5", "kind": "factual", "q": "What is a plyometric exercise, and which ones are shown?"},
+  {"id": "F6", "kind": "factual", "q": "How should a student write a cold email to a professor for a PhD position?"},
+  {"id": "F7", "kind": "factual", "q": "What is the pickleball kitchen, and what rules apply to it?"},
+  {"id": "F8", "kind": "factual", "q": "What does the CLAUDE.md file do in Claude Code?"},
+  {"id": "W1", "kind": "which", "q": "Which reels recommend open-source tools to self-host instead of paid services?"},
+  {"id": "W2", "kind": "which", "q": "Which reels recommend books about habits or self-improvement?"},
+  {"id": "W3", "kind": "which", "q": "Which reels give tips for getting an internship?"},
+  {"id": "W4", "kind": "which", "q": "Which reels show a forearm or grip-strength workout?"},
+  {"id": "W5", "kind": "which", "q": "Which reels recommend anime to watch?"},
+  {"id": "W6", "kind": "which", "q": "Which reels show an AI tool that designs or builds a website UI?"},
+  {"id": "S1", "kind": "synthesis", "q": "What advice do the reels share about prompting AI coding agents well?"},
+  {"id": "S2", "kind": "synthesis", "q": "Summarise the job-search advice in the archive: what do most reels agree on?"},
+  {"id": "S3", "kind": "synthesis", "q": "Compare the core workouts in the archive: which muscle groups do they target and how?"},
+  {"id": "S4", "kind": "synthesis", "q": "What themes recur in the motivation and mindset reels?"},
+  {"id": "S5", "kind": "synthesis", "q": "What does the archive say about using LinkedIn for networking and personal branding?"},
+  {"id": "S6", "kind": "synthesis", "q": "What trade-offs between no-code tools and writing code do the reels mention?"}
+]

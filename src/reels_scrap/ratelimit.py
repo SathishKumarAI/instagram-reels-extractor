@@ -16,9 +16,17 @@ import time
 from collections.abc import Callable
 from typing import TypeVar
 
+from pydantic import ValidationError
+
 from .observability import log
 
 T = TypeVar("T")
+
+# Errors that a second attempt cannot fix: a missing binary or file, a record that
+# fails its schema, a payload without the key the code reads. Retrying them cost
+# ~15 s of backoff per reel (790 "ffmpeg not found" retries in one run.log).
+# Network errors and timeouts are not here: they do recover.
+DETERMINISTIC: tuple[type[BaseException], ...] = (FileNotFoundError, ValidationError, KeyError)
 
 _VISION_SEM: threading.Semaphore | None = None
 _VISION_LIMIT = 0
@@ -48,12 +56,13 @@ def with_retry(
 
     `fatal` names the exceptions that waiting cannot fix (a contended GPU, say) —
     they are re-raised on the first occurrence instead of costing another attempt.
+    `DETERMINISTIC` errors are always fatal.
     """
     last: Exception | None = None
     for i in range(1, attempts + 1):
         try:
             return fn()
-        except fatal:
+        except (*fatal, *DETERMINISTIC):
             raise
         except Exception as e:
             last = e

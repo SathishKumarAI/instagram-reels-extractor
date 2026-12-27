@@ -110,6 +110,30 @@ def test_build_collection_doc_and_index(cfg: Config):
     assert "front-end.html" in index.read_text(encoding="utf-8")
 
 
+def test_master_index_reads_only_the_first_3_records_that_load(cfg: Config, monkeypatch):
+    """A card shows up to 3 thumbnails: reading the whole manifest to keep 3 is waste.
+    A missing record must not cost a slot, or a card loses a thumbnail."""
+    from reels_scrap.collections import save_manifest
+
+    for rid in ("DDD", "EEE"):
+        (cfg.data_dir / f"{rid}.jpg").write_bytes(b"jpg-" + rid.encode())
+        r = _reel(rid, "product", thumbnail_path=f"{rid}.jpg")
+        (cfg.data_dir / f"{rid}.json").write_text(json.dumps(r), encoding="utf-8")
+    (cfg.data_dir / "AAA.jpg").write_bytes(b"jpg-AAA")
+    a = _reel("AAA", "product", thumbnail_path="AAA.jpg")
+    (cfg.data_dir / "AAA.json").write_text(json.dumps(a), encoding="utf-8")
+    save_manifest(cfg.output_dir, Manifest(
+        slug="c", title="C", reel_ids=["GHOST", "AAA", "BBB", "CCC", "DDD", "EEE"]))
+
+    reads = []
+    real = docs._load_record
+    monkeypatch.setattr(docs, "_load_record", lambda d, i: reads.append(i) or real(d, i))
+    html = docs.build_master_index(cfg).read_text(encoding="utf-8")
+
+    assert reads == ["GHOST", "AAA", "BBB", "CCC"]   # stops after 3 that loaded
+    assert html.count("data:image") == 1             # AAA only; DDD is the 5th id, not shown
+
+
 def test_build_collection_doc_skips_missing_reels(cfg: Config):
     m = Manifest(slug="c", title="C", reel_ids=["AAA", "GHOST", "BBB"])
     _, n = docs.build_collection_doc(cfg, m)

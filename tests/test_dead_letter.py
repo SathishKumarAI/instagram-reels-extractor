@@ -19,7 +19,7 @@ def _poll_with(monkeypatch, cfg, tmp_path, result_for):
     """Run poll_all over one source with poll_source stubbed; returns the dead set it was given."""
     given = {}
 
-    def fake_poll(cfg, src, config_path, browser, build_docs, run_date, dead):
+    def fake_poll(cfg, src, config_path, browser, build_docs, rebuild_docs, run_date, dead):
         given["dead"] = set(dead)
         return result_for(src)
 

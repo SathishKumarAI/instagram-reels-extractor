@@ -194,13 +194,13 @@ def _via_api(reel: Reel, cfg: Config, items) -> tuple[dict, dict]:
     client = anthropic.Anthropic(api_key=api_key)
     msg = client.messages.create(
         model=cfg.extract.vision_model,
-        max_tokens=900,
+        max_tokens=8000,  # 900 cut the JSON mid-summary (audit 2026-09-08 #1)
         messages=[{"role": "user", "content": content}],
     )
     # API backend: no CLI overhead → input is just prompt+images (~15-20x fewer than cli)
     i, o = int(msg.usage.input_tokens), int(msg.usage.output_tokens)
     pin, pout = 3.0, 15.0  # sonnet $/M (approx)
-    tokens = {"input": i, "cache_read": 0, "cache_creation": 0, "output": o,
+    tokens = {"input": i, "cache_read": 0, "cache_creation": 0, "output": o, "model": msg.model,
               "cost_usd": round(i / 1e6 * pin + o / 1e6 * pout, 4)}
     return _parse_json("".join(b.text for b in msg.content if b.type == "text")), tokens
 
@@ -307,6 +307,8 @@ def _run_local(reel: Reel, cfg: Config, items) -> tuple[dict, dict, str]:
     """Try the local endpoint up to vision_max_retries; on total failure either
     fall back to claude-cli (vision_local_fallback=true) or re-raise. Returns
     (data, tokens, backend_used)."""
+    from ..ratelimit import DETERMINISTIC
+
     e = cfg.extract
     last: Exception | None = None
     for attempt in range(1, e.vision_max_retries + 1):
@@ -316,6 +318,10 @@ def _run_local(reel: Reel, cfg: Config, items) -> tuple[dict, dict, str]:
             run = _via_local_2pass if e.vision_local_two_pass else _via_local
             data, tokens = run(reel, cfg, items)
             return data, tokens, "local"
+        except DETERMINISTIC as ex:
+            last = ex       # another attempt fails the same way: go to the fallback now
+            log.warning("%s: local vision failed, not retrying: %r", reel.id, ex)
+            break
         except Exception as ex:
             last = ex
             log.warning("%s: local vision attempt %d/%d failed: %s",

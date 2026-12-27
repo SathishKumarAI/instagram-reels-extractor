@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import json
 import logging
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from logging.handlers import RotatingFileHandler
@@ -32,12 +35,23 @@ def setup_logging(output_dir: Path, level: int = logging.INFO) -> Path:
     return logfile
 
 
+@contextmanager
+def timed(seconds: dict[str, float], stage: str) -> Iterator[None]:
+    """Store the wall seconds of the block in seconds[stage], also when it raises."""
+    t0 = time.perf_counter()
+    try:
+        yield
+    finally:
+        seconds[stage] = round(time.perf_counter() - t0, 3)
+
+
 @dataclass
 class ReelOutcome:
     id: str
     url: str = ""
     stages: dict[str, str] = field(default_factory=dict)  # stage -> ok|skip|error
     errors: dict[str, str] = field(default_factory=dict)  # stage -> message
+    seconds: dict[str, float] = field(default_factory=dict)  # stage -> wall seconds
 
     def mark(self, stage: str, status: str, error: str | None = None):
         self.stages[stage] = status
@@ -72,7 +86,8 @@ class RunReport:
             "source_type": self.source_type,
             "summary": self.summary(),
             "reels": {
-                rid: {"url": o.url, "stages": o.stages, "errors": o.errors}
+                rid: {"url": o.url, "stages": o.stages, "errors": o.errors,
+                      "seconds": o.seconds}
                 for rid, o in self.reels.items()
             },
         }

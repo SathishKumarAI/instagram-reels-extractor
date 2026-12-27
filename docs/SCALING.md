@@ -47,7 +47,7 @@ Re-running `reels-scrap run` resumes only incomplete stages: each reel's per-ree
 
 ### 5. Retry + provenance
 
-Vision gets per-call retry with backoff; every failure is recorded in `output/logs/run_report.json` (the provenance manifest). You can see exactly which reel failed which stage, and how many attempts it took — no silent data loss.
+Vision gets per-call retry with backoff; every failure is recorded in `output/logs/run_report.json` (the provenance manifest). You can see exactly which reel failed which stage, and how many attempts it took: no silent data loss. Each reel row also has `seconds`, the wall time of each stage. Errors that a retry cannot fix (`FileNotFoundError`, pydantic `ValidationError`, `KeyError`) are not retried: see `ratelimit.DETERMINISTIC`.
 
 ## Tuning table
 

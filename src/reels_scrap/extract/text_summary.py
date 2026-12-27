@@ -77,11 +77,11 @@ def _via_api(prompt: str, cfg: Config) -> tuple[dict, dict]:
         raise RuntimeError("ANTHROPIC_API_KEY not set; use vision_backend=claude-cli")
     import anthropic
     msg = anthropic.Anthropic(api_key=key).messages.create(
-        model=cfg.extract.vision_model, max_tokens=900,
+        model=cfg.extract.vision_model, max_tokens=8000,  # 900 cut the JSON (audit 09-08 #1)
         messages=[{"role": "user", "content": prompt}],
     )
     i, o = int(msg.usage.input_tokens), int(msg.usage.output_tokens)
-    tokens = {"input": i, "cache_read": 0, "cache_creation": 0, "output": o,
+    tokens = {"input": i, "cache_read": 0, "cache_creation": 0, "output": o, "model": msg.model,
               "cost_usd": round(i / 1e6 * 3.0 + o / 1e6 * 15.0, 4)}
     return _parse_json("".join(b.text for b in msg.content if b.type == "text")), tokens
 
@@ -150,7 +150,9 @@ def add_text_summary(reel: Reel, cfg: Config) -> Reel:
     _apply(reel, data)
     tokens = dict(tokens or {})
     tokens["backend"] = used
-    tokens["model"] = cfg.extract.vision_local.model if used == "local" else cfg.extract.vision_model
+    if not tokens.get("model"):   # the model the API answered with beats the one asked for
+        tokens["model"] = (cfg.extract.vision_local.model if used == "local"
+                           else cfg.extract.vision_model)
     reel.tokens = tokens
     log.info("%s: [text/%s] genre=%s, %d facts, %d tags", reel.id, used,
              reel.genre, len(reel.facts), len(reel.tags))

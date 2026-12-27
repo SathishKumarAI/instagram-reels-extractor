@@ -113,3 +113,41 @@ def test_retry_failed_reattempts_dead(cfg, tmp_path, monkeypatch):
     assert r.new == 1 and r.ingested == 1
     state = json.loads((cfg.output_dir / "sources_state.json").read_text(encoding="utf-8"))
     assert state["phd"]["failed_ids"] == []  # cleared
+
+
+def test_no_op_sync_does_not_rewrite_the_collection_doc(cfg, tmp_path, monkeypatch):
+    """A nightly sync with nothing new rewrote every collection doc (~100 MB, audit #13)."""
+    import os
+
+    from reels_scrap import docs
+
+    real_build = docs.build_collection_doc
+    reg = tmp_path / "sources.json"
+    add_source("https://www.instagram.com/u/saved/phd/10000000000000001/", path=reg)
+    for rid in ("AAA", "BBB"):
+        (cfg.data_dir / f"{rid}.json").write_text(json.dumps({"id": rid}), encoding="utf-8")
+    _wire(monkeypatch, cfg, enumerate_ids=["AAA", "BBB"], lands=set())
+    builds = []
+    monkeypatch.setattr(docs, "build_collection_doc",
+                        lambda c, m: builds.append(m.slug) or real_build(c, m))
+
+    def sync(**kw):
+        return poll_all(cfg, "config.yaml", sources_file=reg, run_date="2026-07-02", **kw)[0]
+
+    doc = Path(sync().doc)
+    assert builds == ["phd"] and doc.exists()           # first run renders it
+    before = doc.stat().st_mtime_ns
+    assert Path(sync().doc) == doc                       # no-op run: same path reported ...
+    assert doc.stat().st_mtime_ns == before and builds == ["phd"]   # ... and not rewritten
+
+    sync(rebuild_docs=True)                              # the flag forces it
+    assert len(builds) == 2
+    later = doc.stat().st_mtime + 10                     # a repair pass re-saved a record
+    os.utime(cfg.data_dir / "AAA.json", (later, later))
+    sync()
+    assert len(builds) == 3
+    _wire(monkeypatch, cfg, enumerate_ids=["AAA", "BBB", "CCC"], lands={"CCC"})
+    monkeypatch.setattr(docs, "build_collection_doc",
+                        lambda c, m: builds.append(m.slug) or real_build(c, m))
+    os.utime(cfg.data_dir / "AAA.json", (before / 1e9, before / 1e9))
+    assert sync().ingested == 1 and len(builds) == 4     # new member: rebuilt
