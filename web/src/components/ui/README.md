@@ -9,6 +9,7 @@ The page primitives. A page composes these; it does not restyle them.
 | The line shown for nothing, loading or an error | `empty-state.tsx` |
 | One headline number in a card | `stat-tile.tsx` |
 | Modal behaviour: focus trap, Escape, focus return | `dialog.tsx` |
+| Ask for a line of text, or a yes or no before an action that cannot be undone (never the browser prompt) | `text-dialog.tsx` |
 | Card, badge, button, text input | `card.tsx`, `badge.tsx`, `button.tsx`, `input.tsx` |
 
 Rule: callers pass layout classes only (width, flex, spacing). Do not pass padding or
