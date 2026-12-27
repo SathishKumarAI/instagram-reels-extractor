@@ -5,6 +5,7 @@ import { CollectionLegend, TagChip } from "@/components/TagChip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
+import { ConfirmDialog, TextDialog } from "@/components/ui/text-dialog";
 
 type Sort = "count" | "alpha";
 
@@ -14,6 +15,8 @@ export default function TagsPage() {
   const [msg, setMsg] = useState("");
   const [filter, setFilter] = useState("");        // collection filter, "" = all
   const [sort, setSort] = useState<Sort>("count");
+  const [editing, setEditing] = useState<string | null>(null);              // tag in the rename dialog
+  const [pending, setPending] = useState<{ from: string; to: string } | null>(null); // awaits confirm
   const nav = useNavigate();
 
   const load = () => api.tags().then(setTags).catch(() => setTags([]));
@@ -33,16 +36,54 @@ export default function TagsPage() {
     );
   }, [tags, filter, sort]);
 
-  const onTag = async (t: string) => {
+  const onTag = (t: string) => {
     if (!edit) { nav(`/reels?tag=${encodeURIComponent(t)}`); return; }
-    const to = prompt(`Rename / merge "#${t}" → (empty = delete):`, t);
-    if (to === null) return;
-    const r = await api.renameTag(t, to).catch(() => null);
-    if (r) { setMsg(`#${t} → ${to || "(deleted)"} · ${r.reels_updated} reels`); load(); }
+    setEditing(t);
   };
+
+  const send = async (from: string, to: string) => {
+    setPending(null);
+    const r = await api.renameTag(from, to).catch(() => null);
+    if (r) { setMsg(`#${from} → ${to || "(deleted)"} · ${r.reels_updated} reels`); load(); }
+  };
+
+  // the API trims and lowercases too; doing it here lets us spot a merge before sending
+  const onRename = (from: string, raw: string) => {
+    setEditing(null);
+    const to = raw.trim().toLowerCase();
+    if (to === from) return;
+    // a delete or a merge rewrites every reel that has the tag and cannot be undone: ask first
+    if (!to || tags.some((x) => x.tag === to)) setPending({ from, to });
+    else send(from, to);
+  };
+  const reelsWith = (t: string) => tags.find((x) => x.tag === t)?.count ?? 0;
 
   return (
     <div className="p-6">
+      {editing && (
+        <TextDialog
+          title={`Rename #${editing}`}
+          label="New name (an existing tag merges, empty deletes)"
+          initial={editing}
+          allowEmpty
+          onSave={(v) => onRename(editing, v)}
+          onCancel={() => setEditing(null)}
+        />
+      )}
+      {pending && (
+        <ConfirmDialog
+          title={pending.to ? `Merge #${pending.from} into #${pending.to}?` : `Delete #${pending.from}?`}
+          confirmLabel={pending.to ? "Merge" : "Delete"}
+          onConfirm={() => send(pending.from, pending.to)}
+          onCancel={() => setPending(null)}
+        >
+          This changes {reelsWith(pending.from)} reels.{" "}
+          {pending.to
+            ? `#${pending.from} is removed from each and #${pending.to} is added where it is missing.`
+            : `#${pending.from} is removed from each of them.`}{" "}
+          It cannot be undone.
+        </ConfirmDialog>
+      )}
       {/* orient */}
       <PageHeader
         subtitle={<>
@@ -54,7 +95,7 @@ export default function TagsPage() {
           <button
             onClick={() => setEdit((e) => !e)}
             className={`rounded-md px-3 py-1 text-sm ${
-              edit ? "bg-mauve text-crust" : "bg-surface0 text-subtext hover:text-text"
+              edit ? "bg-accent text-crust" : "bg-surface0 text-subtext hover:text-text"
             }`}
           >
             {edit ? "Done" : "Edit tags"}

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
+import { TextDialog } from "@/components/ui/text-dialog";
 import { CollectionChip } from "@/components/TagChip";
 import { ModelBadge } from "@/components/ModelBadge";
 import { HandTagChip } from "@/components/HandTags";
@@ -82,8 +83,10 @@ export default function ReelsPage() {
     api.annotate(id, { [key]: val }).catch(() => {});
   };
 
-  const saveCurrentView = () => {
-    const name = prompt("Save this filter as a view named:");
+  const [naming, setNaming] = useState(false);   // the save-view dialog is open
+  const saveCurrentView = (raw: string) => {
+    setNaming(false);
+    const name = raw.trim();
     if (!name) return;
     api.saveView(name, { genre, account, collection, model, tag: tag ?? "", hand_tag: handTag, status, sort }).then(setViews).catch(() => {});
   };
@@ -271,7 +274,10 @@ export default function ReelsPage() {
             {v.name}
           </button>
         ))}
-        <Button variant="ghost" size="sm" onClick={saveCurrentView}>+ Save view</Button>
+        <Button variant="ghost" size="sm" onClick={() => setNaming(true)}>+ Save view</Button>
+        {naming && (
+          <TextDialog title="Save view" label="Name for this filter" onSave={saveCurrentView} onCancel={() => setNaming(false)} />
+        )}
         <span className="mx-1 text-muted">·</span>
         <span className="text-muted">Export{expQ ? " (filtered)" : ""}:</span>
         <a href={`/api/export.csv${expQ}`} download><Button variant="ghost" size="sm"><Download size={13} /> CSV</Button></a>
