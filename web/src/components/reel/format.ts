@@ -38,3 +38,21 @@ export function splitMatches(text: string, query: string): { text: string; hit: 
   const pattern = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
   return text.split(pattern).map((part, i) => ({ text: part, hit: i % 2 === 1 })).filter((p) => p.text);
 }
+
+const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+/** True when `text` holds the cited `passage` (or the passage holds all of `text`). A
+ *  citation snippet is cut at 300 characters, so only its first 120 must match. */
+export function holdsPassage(text: string, passage: string): boolean {
+  const [t, p] = [norm(text), norm(passage)];
+  return !!t && !!p && (t.includes(p.slice(0, 120)) || p.includes(t));
+}
+
+/** Where a cited passage is in a reel: the tab the window opens on, and the fact it marks (-1 for none). */
+export function passageAt(r: Pick<WindowReel, "facts" | "summary" | "transcript_text" | "caption" | "ocr_text">, passage: string):
+  { tab: "Summary" | "Transcript" | "Key facts" | "Text and caption"; fact: number } {
+  const fact = r.facts.findIndex((f) => holdsPassage(f.text, passage));
+  if (fact >= 0) return { tab: "Key facts", fact };
+  if (holdsPassage(r.transcript_text, passage)) return { tab: "Transcript", fact: -1 };
+  if (holdsPassage(r.caption, passage) || holdsPassage(r.ocr_text.join("\n"), passage)) return { tab: "Text and caption", fact: -1 };
+  return { tab: "Summary", fact: -1 };
+}

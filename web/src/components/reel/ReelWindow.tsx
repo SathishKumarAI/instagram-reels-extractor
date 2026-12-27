@@ -3,7 +3,8 @@
  *  Radix Dialog). Owns: the top bar (previous, next, star, archive, read, copy all, PDF,
  *  open original, close), the keys (Left, Right, J, K, S, 1 to 5; Esc is the Dialog's)
  *  and the messages. Does not own the list order or the flags: the caller passes
- *  `order` and `onFlag`, so Previous and Next follow the Library's filters and sort. */
+ *  `order` and `onFlag`, so Previous and Next follow the Library's filters and sort.
+ *  `passage` (Research sources): the window opens on the tab that holds it, marked. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Archive, ArchiveRestore, ChevronLeft, ChevronRight, Copy, ExternalLink, FileText, Heart, MessageCircle, Star, X } from "lucide-react";
@@ -14,7 +15,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RerunButton } from "@/components/VariantActions";
-import { clock, day, safeUrl, toMarkdown } from "./format";
+import { clock, day, passageAt, safeUrl, toMarkdown } from "./format";
 import { ReelSidePanel, type FilterKind } from "./ReelSidePanel";
 import { ReelTabs, TAB_NAMES, type TabName } from "./ReelTabs";
 import { forgetReel, useReelDetail } from "./useReelDetail";
@@ -33,6 +34,8 @@ export interface ReelWindowProps {
   onFlag: (id: string, flag: Flag, value: boolean) => Promise<unknown>;
   onTags: (id: string, tags: string[]) => void;
   onFilter?: (kind: FilterKind, value: string) => void;
+  /** a cited passage of reel `id`: open on its tab and mark it */
+  passage?: string;
 }
 
 export const typing = (el: EventTarget | null) => el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
@@ -53,6 +56,9 @@ export function ReelWindow(props: ReelWindowProps) {
   const next = i >= 0 && i < order.length - 1 ? order[i + 1] : undefined;
   const { reel: detail, error, similar, retry } = useReelDetail(id, [prev, next]);
   const [tab, setTab] = useState<TabName>("Summary");
+  // once, when the cited reel arrives: show the tab that holds the passage
+  const cited = props.passage && detail?.id === id ? detail : undefined;
+  useEffect(() => { if (cited) setTab(passageAt(cited, props.passage!).tab); }, [cited, props.passage]);
   // the list's flags win: they are the ones the grid and the board show
   const reel: ReelDetail | undefined = detail && (summary ? { ...detail, starred: summary.starred, read: summary.read, archived: summary.archived, hand_tags: summary.hand_tags } : detail);
   const heading = reel ? reel.title || "Untitled reel" : error ? "Reel could not be opened" : "Loading reel";
@@ -121,7 +127,7 @@ function Actions({ reel, flip }: { reel: ReelDetail; flip: (f: Flag) => void }) 
   </>;
 }
 
-function Body({ reel, similar, tab, onTab, onOpen, onTags, onFilter }: ReelWindowProps & { reel: ReelDetail; similar: SearchHit[]; tab: TabName; onTab: (t: TabName) => void }) {
+function Body({ reel, similar, tab, onTab, onOpen, onTags, onFilter, passage, id }: ReelWindowProps & { reel: ReelDetail; similar: SearchHit[]; tab: TabName; onTab: (t: TabName) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [videoFailed, setVideoFailed] = useState(false);
   const copy = useCopy();
@@ -160,7 +166,7 @@ function Body({ reel, similar, tab, onTab, onOpen, onTags, onFilter }: ReelWindo
             <h2 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-text [overflow-wrap:anywhere]">{reel.title || "Untitled reel"}</h2></div>
           {unprocessed && <EmptyState title="Not processed yet" actions={<Button variant="plain" onClick={() => toast("Process now is coming soon: there is no request for one reel yet. Run a sync from Sources.")}>Process now (coming soon)</Button>}>
             No model has read this reel yet.</EmptyState>}
-          <ReelTabs reel={reel} tab={tab} onTab={onTab} onSeek={playable ? seek : undefined} onCopy={copy} aiActions={aiActions} />
+          <ReelTabs reel={reel} tab={tab} onTab={onTab} onSeek={playable ? seek : undefined} onCopy={copy} aiActions={aiActions} passage={reel.id === id ? passage : undefined} />
         </section>
         <aside aria-label="Your notes and tags" className="border-t border-surface0 p-4 md:p-6 min-[1100px]:w-[300px] min-[1100px]:shrink-0 min-[1100px]:overflow-y-auto min-[1100px]:border-l min-[1100px]:border-t-0">
           <ReelSidePanel reel={reel} similar={similar} note={note} onOpen={onOpen} onFilter={onFilter} onTags={(tags) => onTags(reel.id, tags)} />

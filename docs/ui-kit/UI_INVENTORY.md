@@ -6,7 +6,9 @@ Example names, dates and numbers are invented. Repeated controls are listed once
 ## State in this repo, 2026-12-28
 
 Added to the kit text. A line is ticked only after the control was tried in the browser in sample
-mode (U2, 2026-12-28: Home, Library views, reel window, phone Library; 172 lines). The unticked
+mode (U2, 2026-12-28: Home, Library views, reel window, phone Library; 172 lines. U3.1: Ask,
+Compare, Build, Knowledge, the Ask messages, phone Ask; 35 lines. U3.2: Discover, phone
+Discover; 6 lines). The unticked
 lines of those sections and why are in [UI_REPORT.md](UI_REPORT.md). Pictures are in
 `docs/archive/ui_0.1/mockups/` (local only, not in git).
 What the app has today for each section, after PLAN-2027-02 U1 to U4 and U8:
@@ -221,18 +223,18 @@ Picture: `docs/archive/ui_0.1/mockups/after-ask.png`
 **Cards and sections:** Research; When can I move tomato seedlings outside?; Sources
 
 **Buttons**
-- [ ] Open source 1
+- [x] Open source 1
 - [ ] Save as note
-- [ ] Copy with sources
-- [ ] Export
+- [x] Copy with sources
+- [x] Export
 - [ ] Helpful
 - [ ] Wrong
 - [ ] Search in
-- [ ] Ask
-- [ ] Open at 0:41
+- [x] Ask
+- [x] Open at 0:41
 
 **Fields and switches**
-- [ ] Ask another question
+- [x] Ask another question
 
 **Links:** Ask; Compare; Build; Knowledge
 
@@ -242,9 +244,9 @@ Picture: `docs/archive/ui_0.1/mockups/after-compare.png`
 **Cards and sections:** Research; Reels to compare; What to compare; Result
 
 **Buttons**
-- [ ] Remove
-- [ ] Choose reels
-- [ ] Add column
+- [x] Remove
+- [x] Choose reels
+- [x] Add column
 - [ ] Suggest columns
 - [ ] Compare 3 reels
 - [ ] Export CSV
@@ -264,24 +266,24 @@ Picture: `docs/archive/ui_0.1/mockups/after-build.png`
 **Cards and sections:** Research; From these reels; Outline
 
 **Buttons**
-- [ ] Collection: Gardening
-- [ ] Choose reels
+- [x] Collection: Gardening
+- [x] Choose reels
 - [ ] Read
-- [ ] Move down
-- [ ] Remove
+- [x] Move down
+- [x] Remove
 - [ ] Stop
-- [ ] Move up
-- [ ] Add section
+- [x] Move up
+- [x] Add section
 - [ ] New outline
-- [ ] Preview
+- [x] Preview
 - [ ] Export Markdown
 - [ ] Write the rest
 
 **Fields and switches**
-- [ ] Guide
-- [ ] Checklist
-- [ ] Brief
-- [ ] Section title
+- [x] Guide
+- [x] Checklist
+- [x] Brief
+- [x] Section title
 
 **Links:** Ask; Compare; Build; Knowledge
 
@@ -292,10 +294,10 @@ Picture: `docs/archive/ui_0.1/mockups/after-knowledge.png`
 
 **Buttons**
 - [ ] Rename topics
-- [ ] Open
+- [x] Open
 
 **Fields and switches**
-- [ ] Search saved answers, guides and notes
+- [x] Search saved answers, guides and notes
 
 **Links:** Ask; Compare; Build; Knowledge; All; Answers; Guides; Notes; Things mentioned; All topics; Gardening; Cooking; Home office; Repairs
 
@@ -325,10 +327,10 @@ Picture: `docs/archive/ui_0.1/mockups/after-discover.png`
 **Cards and sections:** Discover; Forgotten; Like what you saved lately; Needs a note
 
 **Buttons**
-- [ ] Hide thumbnails
-- [ ] Surprise me
-- [ ] Not interested
-- [ ] Write a note
+- [x] Hide thumbnails
+- [x] Surprise me
+- [x] Not interested
+- [x] Write a note
 
 **Links:** For you; Try it list; Watercolour hills; Reading a floor plan; Lighting a small desk; Fixing a slipped bike chain; Repotting a houseplant; Starting tomatoes indoors; Keyboard shortcuts worth learning; No-knead bread
 
@@ -590,18 +592,18 @@ Picture: `docs/archive/ui_0.1/mockups/after-states.png`
 **Cards and sections:** Messages and empty screens; Loading reels; Save your first reel; No reels match; Reels could not be loaded; You are offline; Reading 6 passages from 4 reels; Not in your library; The local AI is not running; The model is too big for your card; You have used 80% of your limit; Monthly limit reached; Note not saved; This note changed on another device; Locked; Sign in, hosted version only
 
 **Buttons**
-- [ ] Add a reel
+- [x] Add a reel
 - [ ] Try sample reels
 - [ ] Clear filters
-- [ ] Try again
-- [ ] Show details
+- [x] Try again
+- [x] Show details
 - [ ] Undo
-- [ ] Stop
-- [ ] Open closest reel
-- [ ] Search all reels
-- [ ] Check again
-- [ ] Open AI settings
-- [ ] Choose a smaller model
+- [x] Stop
+- [x] Open closest reel
+- [x] Search all reels
+- [x] Check again
+- [x] Open AI settings
+- [x] Choose a smaller model
 - [ ] Change limit
 - [ ] Use local AI
 - [ ] Save now
@@ -671,17 +673,17 @@ Picture: `docs/archive/ui_0.1/mockups/after-phone-ask.png`
 **Cards and sections:** Research; When can I move tomato seedlings outside?
 
 **Buttons**
-- [ ] Open source 1
-- [ ] Show 2 sources
+- [x] Open source 1
+- [x] Show 2 sources
 - [ ] Save as note
 - [ ] Copy
 - [ ] Helpful
 - [ ] Wrong
 - [ ] In: Gardening
-- [ ] Ask
+- [x] Ask
 
 **Fields and switches**
-- [ ] Ask another question
+- [x] Ask another question
 
 **Links:** Ask; Compare; Build; Knowledge
 
@@ -691,9 +693,9 @@ Picture: `docs/archive/ui_0.1/mockups/after-phone-discover.png`
 **Cards and sections:** Discover; Forgotten; Like what you saved lately
 
 **Buttons**
-- [ ] Surprise me
+- [x] Surprise me
 - [ ] Try it list
-- [ ] Not interested
+- [x] Not interested
 
 **Links:** Watercolour hills; Reading a floor plan; Repotting a houseplant; No-knead bread
 
