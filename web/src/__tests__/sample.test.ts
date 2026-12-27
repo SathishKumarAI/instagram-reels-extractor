@@ -57,6 +57,9 @@ describe("sample mode", () => {
       // the dev-only parts gallery (views/DevParts.tsx, DEV_PARTS_MARKER) and its route
       expect(js).not.toContain("reels-dev-parts");
       expect(js).not.toContain("/dev/parts");
+      // pages load on first visit (App.tsx lazy routes): the entry chunk stays under 300 kB (was 586 kB)
+      const entry = files.find((f) => /^index-.*\.js$/.test(f))!;
+      expect(readFileSync(path.join(out, "assets", entry)).length).toBeLessThan(300_000);
     } finally {
       process.env.NODE_ENV = env.NODE_ENV;
       if (env.VITE_SAMPLE === undefined) delete process.env.VITE_SAMPLE; else process.env.VITE_SAMPLE = env.VITE_SAMPLE;

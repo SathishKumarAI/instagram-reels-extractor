@@ -34,20 +34,20 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("shell", () => {
-  it.each(OLD)("old address %s still renders its old page %s, not redirected", (path, page) => {
+  it.each(OLD)("old address %s still renders its old page %s, not redirected", async (path, page) => {
     render(<MemoryRouter initialEntries={[`${path}?x=1`]}><App /><Probe /></MemoryRouter>);
     expect(where).toBe(`${path}?x=1`);
-    expect(screen.getByText(`old page ${page}`)).toBeDefined();
+    expect(await screen.findByText(`old page ${page}`)).toBeDefined();
   });
 
-  it.each(OLD)("old page %s is 2 clicks away: Settings, then Classic pages", (path, page) => {
+  it.each(OLD)("old page %s is 2 clicks away: Settings, then Classic pages", async (path, page) => {
     render(<MemoryRouter initialEntries={["/discover"]}><App /><Probe /></MemoryRouter>);
     const bar = screen.getAllByRole("navigation", { name: "Main" })[1]; // the phone bottom bar
     fireEvent.click(within(bar).getByRole("link", { name: "Settings" }));
-    const list = screen.getByRole("heading", { name: "Classic pages" }).parentElement!;
+    const list = (await screen.findByRole("heading", { name: "Classic pages" })).parentElement!;
     fireEvent.click(within(list).getAllByRole("link").find((a) => a.getAttribute("href") === path)!);
     expect(where).toBe(path);
-    expect(screen.getByText(`old page ${page}`)).toBeDefined();
+    expect(await screen.findByText(`old page ${page}`)).toBeDefined();
   });
 
   it("lists all 13 old pages under Classic pages", () => {
@@ -77,9 +77,9 @@ describe("shell", () => {
     expect(titleFor("/nope")).toEqual({ label: "Page not found" });
   });
 
-  it("shows a not-found page with a way home for an unknown address", () => {
+  it("shows a not-found page with a way home for an unknown address", async () => {
     render(<MemoryRouter initialEntries={["/nope"]}><App /></MemoryRouter>);
-    expect(screen.getByText("There is no page at this address.")).toBeDefined();
+    expect(await screen.findByText("There is no page at this address.")).toBeDefined();
     expect(screen.getByRole("link", { name: "Go to Home" }).getAttribute("href")).toBe("/");
   });
 });
