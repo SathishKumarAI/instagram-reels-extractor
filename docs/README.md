@@ -38,6 +38,8 @@
 | [SCALING.md](SCALING.md) | How ~100 reels/hour is reached around a vision stage that throttles past 2 parallel calls |
 | [OPTIMIZATION.md](OPTIMIZATION.md) | Where the vision cost goes (frames, tokens) and which knobs actually move it |
 | [PRD.md](PRD.md) | The product intent: a private, searchable knowledge base you own |
+| [PLAN-2027-02.md](PLAN-2027-02.md) | The current plan: UI redesign, backend speed, ML quality; measured findings, packages in waves |
+| [prompts/README.md](prompts/README.md) | One build prompt per package, and the rules every build agent follows |
 | [PLAN-2027-01.md](PLAN-2027-01.md) | The current build plan: J8, J6, E2, Epic M leftovers, in order, with measured reasons |
 | [features/README.md](features/README.md) | One spec per planned feature: problem, behaviour, design, files, verification |
 | [sessions/](sessions/) | One log per working session: outcome, decisions, findings, next |
