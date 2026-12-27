@@ -50,7 +50,7 @@ def _enumerate_profile(username: str, limit: int, browser: str = "chrome") -> li
             break
         if attempt < 2:
             wait = 30 * (attempt + 1)
-            log.warning("profile %s rate-limited (429) — waiting %ds", username, wait)
+            log.warning("profile %s rate-limited (429): waiting %ds", username, wait)
             time.sleep(wait)
     if r.status_code == 429:
         raise RateLimited(f"profile lookup rate-limited (429) for {username!r}")
