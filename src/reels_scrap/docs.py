@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 from datetime import date
+from itertools import islice
 from pathlib import Path
 
 from .collections import (
@@ -69,7 +70,10 @@ def build_master_index(cfg: Config) -> Path:
     cards = []
     for m in list_manifests(cfg.output_dir):
         thumbs = []
-        for rec in load_records(cfg.data_dir, m.reel_ids)[:3]:
+        # the first 3 records that load, read lazily: loading all of them to keep 3
+        # was 727 reads for 54 records (audit 2026-09-08 #11)
+        loaded = (r for r in (_load_record(cfg.data_dir, i) for i in m.reel_ids) if r)
+        for rec in islice(loaded, 3):
             uri = data_uri(cfg.data_dir / (rec.get("thumbnail_path") or "")) if rec.get("thumbnail_path") else None
             if uri:
                 thumbs.append(uri)
