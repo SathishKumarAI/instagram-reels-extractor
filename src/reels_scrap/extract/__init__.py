@@ -4,14 +4,16 @@ from __future__ import annotations
 
 from ..config import Config
 from ..models import Reel
-from ..observability import log
+from ..observability import log, timed
 
 
-def extract_all(reel: Reel, cfg: Config) -> dict[str, str]:
+def extract_all(reel: Reel, cfg: Config, seconds: dict[str, float] | None = None) -> dict[str, str]:
     """Run each enabled extractor on one reel. Independent + guarded.
 
     Returns {stage: error_message} for stages that failed (empty = all ok).
+    `seconds`, when given, gets {stage: wall seconds} for each stage that ran.
     """
+    seconds = {} if seconds is None else seconds
     e = cfg.extract
     errors: dict[str, str] = {}
     # caption/metadata already populated at ingest; nothing to do if only caption.
@@ -23,7 +25,8 @@ def extract_all(reel: Reel, cfg: Config) -> dict[str, str]:
         try:
             from .transcript import add_transcript
 
-            add_transcript(reel, cfg)
+            with timed(seconds, "transcript"):
+                add_transcript(reel, cfg)
         except Exception as ex:
             log.error("transcript failed %s: %s", reel.id, ex)
             errors["transcript"] = str(ex)
@@ -32,7 +35,8 @@ def extract_all(reel: Reel, cfg: Config) -> dict[str, str]:
         try:
             from .ocr import add_ocr
 
-            add_ocr(reel, cfg)
+            with timed(seconds, "ocr"):
+                add_ocr(reel, cfg)
         except Exception as ex:
             log.error("ocr failed %s: %s", reel.id, ex)
             errors["ocr"] = str(ex)
@@ -44,7 +48,7 @@ def extract_all(reel: Reel, cfg: Config) -> dict[str, str]:
             from ..ratelimit import vision_semaphore, with_retry
             from .text_summary import add_text_summary
 
-            with vision_semaphore(e.vision_concurrency):
+            with vision_semaphore(e.vision_concurrency), timed(seconds, "vision"):
                 with_retry(lambda: add_text_summary(reel, cfg),
                            attempts=e.vision_max_retries, backoff=e.vision_retry_backoff,
                            label=f"text {reel.id}")
@@ -64,7 +68,7 @@ def extract_all(reel: Reel, cfg: Config) -> dict[str, str]:
             # multiplied that to 9 attempts per reel.
             local = _resolve_backend(e.vision_backend) == "local"
             sem = vision_semaphore(e.vision_concurrency)
-            with sem:
+            with sem, timed(seconds, "vision"):  # after the semaphore: queueing is not work
                 with_retry(
                     lambda: add_summary(reel, cfg),
                     attempts=1 if local else e.vision_max_retries,

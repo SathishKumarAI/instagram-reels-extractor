@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from .config import Config
 from .models import Reel
-from .observability import RunReport, log, new_report, setup_logging
+from .observability import RunReport, log, new_report, setup_logging, timed
 
 # progress(stage: str, current: int, total: int, message: str)
 ProgressCB = Callable[[str, int, int, str], None]
@@ -22,28 +22,31 @@ def _noop(stage: str, current: int, total: int, message: str) -> None:
     pass
 
 
-def _process_one(reel: Reel, cfg: Config) -> tuple[str, dict, str | None]:
+def _process_one(reel: Reel, cfg: Config) -> tuple[str, dict, str | None, dict]:
     """Extract + structure + PDF for one reel. Runs in a worker thread.
 
-    Returns (reel_id, extract_errors, pdf_error). No shared mutable state besides
-    thread-safe model caches; each reel writes only its own files.
+    Returns (reel_id, extract_errors, pdf_error, stage_seconds). No shared mutable
+    state besides thread-safe model caches; each reel writes only its own files.
     """
     from .extract import extract_all
     from .structure import render_markdown
 
-    errs = extract_all(reel, cfg)
-    render_markdown(reel, cfg)
+    secs: dict[str, float] = {}
+    errs = extract_all(reel, cfg, secs)
+    with timed(secs, "markdown"):
+        render_markdown(reel, cfg)
     pdf_err = None
     if cfg.output.pdf:
         from .render.pdf import render_pdf
 
         try:
-            render_pdf(reel, cfg)
-            render_markdown(reel, cfg)  # re-render so PDF link appears
+            with timed(secs, "pdf"):
+                render_pdf(reel, cfg)
+                render_markdown(reel, cfg)  # re-render so PDF link appears
         except Exception as e:
             log.error("pdf failed %s: %s", reel.id, e)
             pdf_err = str(e)
-    return reel.id, errs, pdf_err
+    return reel.id, errs, pdf_err, secs
 
 
 def _prewarm(cfg: Config) -> None:
@@ -58,8 +61,10 @@ def _prewarm(cfg: Config) -> None:
         _get_reader()
 
 
-def _record(report: RunReport, cfg: Config, reel_id: str, errs: dict, pdf_err: str | None):
+def _record(report: RunReport, cfg: Config, reel_id: str, errs: dict, pdf_err: str | None,
+            secs: dict[str, float]):
     o = report.reel(reel_id)
+    o.seconds.update(secs)
     for stage in ("transcript", "ocr", "vision"):
         if getattr(cfg.extract, stage):
             o.mark(stage, "error" if stage in errs else "ok", errs.get(stage))
@@ -111,15 +116,15 @@ def run_pipeline(
         with ThreadPoolExecutor(max_workers=workers) as ex:
             futures = {ex.submit(_process_one, r, cfg): r.id for r in reels}
             for fut in as_completed(futures):
-                rid, errs, pdf_err = fut.result()
-                _record(report, cfg, rid, errs, pdf_err)
+                rid, errs, pdf_err, secs = fut.result()
+                _record(report, cfg, rid, errs, pdf_err, secs)
                 done += 1
                 progress("process", done, n, f"done {rid} ({done}/{n})")
     else:
         for i, r in enumerate(reels, 1):
             progress("process", i, n, f"processing {r.id}")
-            rid, errs, pdf_err = _process_one(r, cfg)
-            _record(report, cfg, rid, errs, pdf_err)
+            rid, errs, pdf_err, secs = _process_one(r, cfg)
+            _record(report, cfg, rid, errs, pdf_err, secs)
 
     # reload reels from disk so they carry fields set inside worker threads
     reels = [Reel.load(cfg.data_dir / f"{rid}.json") for rid in by_id]
