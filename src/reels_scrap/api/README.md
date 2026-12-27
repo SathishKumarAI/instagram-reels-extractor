@@ -5,15 +5,18 @@ Read this table instead of the code.
 | Change | File |
 |---|---|
 | CORS, router order, serving `web/dist` | `app.py` |
-| Reels list/detail, annotations, saved views, tags, media | `routes/library.py` |
+| Reels list/detail, annotations (flags, note, hand `tags`), saved views, tags, media | `routes/library.py` |
+| Hand-tag cleaning rules (trim, lowercase, 40 chars, 20 per reel) | `../userstate.py` `clean_tags` |
 | Search, RAG chat, aggregated knowledge | `routes/qa.py` |
-| `/api/stats`, csv / md / xlsx export, token pricing | `routes/exports.py` |
+| `/api/stats` (totals, per genre, per model `by_model`), csv / md / xlsx export, token pricing | `routes/exports.py` |
 | Sources, starting a sync, Sync-tab status, single-URL ingest, data-export import, dead-letter list / retry / dismiss | `routes/sync.py` |
-| Variant diff, compare a reel, batch, scoreboard, model profiles | `routes/compare.py` |
+| Variant diff, compare a reel (409 on a busy GPU), promote a variant, batch, scoreboard, model profiles | `routes/compare.py` |
+| Which fields a promote swaps, and where the old record goes | `../promote.py` `PROMOTED_FIELDS` |
 | Discovery candidates and Save / No / Later | `routes/discover.py` |
 | `/api/health` checks (disk, index, cookies, local vision) | `routes/health.py` |
 | Response models the UI's types mirror | `schemas.py` |
 | Id guard, reel loading, hit shaping | `deps.py` |
+| Quality badge (thin / ok / rich) and its thresholds | `deps.py` `quality` |
 
 ## Rules that keep the table true
 

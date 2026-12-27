@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse
 
 from ...config import Config
 from ...models import Reel
-from ..deps import hits, load_reels, reel_or_404, safe_id, summary
+from ..deps import hits, load_reels, quality, reel_or_404, safe_id, summary
 from ..schemas import ReelSummary, SearchHit
 
 
@@ -35,6 +35,7 @@ def build(cfg: Config, config_path: str) -> APIRouter:
             s.starred, s.read, s.archived = (
                 bool(a.get("starred")), bool(a.get("read")), bool(a.get("archived")),
             )
+            s.hand_tags = list(a.get("tags") or [])
             out.append(s)
         return out
 
@@ -124,7 +125,9 @@ def build(cfg: Config, config_path: str) -> APIRouter:
         from ...collections import reels_by_collection
         from ...userstate import load_annotations
 
-        d = reel_or_404(cfg, reel_id).model_dump(mode="json")
+        r = reel_or_404(cfg, reel_id)
+        d = r.model_dump(mode="json")
+        d["quality"], d["quality_why"] = quality(r)
         # membership lives in the manifests, not on the record — the reader shows
         # the shelf a reel came from, so the detail response needs it too
         d["collections"] = reels_by_collection(cfg.output_dir).get(reel_id, [])

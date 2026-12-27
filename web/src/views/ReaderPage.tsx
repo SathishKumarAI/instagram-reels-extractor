@@ -4,6 +4,9 @@ import { api, type ReelDetail, type ReelSummary, type VariantsDiff } from "@/lib
 import { ExternalLink, Hash, Quote, Search } from "lucide-react";
 import { CollectionChip } from "@/components/TagChip";
 import { ModelBadge } from "@/components/ModelBadge";
+import { HandTags } from "@/components/HandTags";
+import { QualityBadge } from "@/components/QualityBadge";
+import { PromoteButton, RerunButton } from "@/components/VariantActions";
 
 // Text-only "thesis" reader: left = sortable/filterable index of reels
 // (heading + sub-heading), right = the reel's full text as a long-form paper.
@@ -155,11 +158,14 @@ export default function ReaderPage() {
 
 function Paper({ id }: { id: string }) {
   const [r, setR] = useState<ReelDetail | null>(null);
+  // bumped after a re-run or a promote, so the record and the diff re-fetch
+  const [rev, setRev] = useState(0);
   const navigate = useNavigate();
   useEffect(() => {
-    setR(null);
+    if (rev === 0) setR(null);
     api.reel(id).then(setR).catch(() => setR(null));
-  }, [id]);
+  }, [id, rev]);
+  const reload = () => setRev((n) => n + 1);
 
   if (!r) return <div className="p-16 text-center text-overlay0">Loading…</div>;
 
@@ -182,6 +188,8 @@ function Paper({ id }: { id: string }) {
             model={r.tokens?.model ?? r.model}
             showModel
           />
+          <QualityBadge quality={r.quality} why={r.quality_why} />
+          <RerunButton id={r.id} backend={r.tokens?.backend ?? r.backend} onDone={reload} />
           {(r.collections ?? []).map((c) => (
             <CollectionChip key={c} name={c} onClick={() => navigate(`/reels?collection=${encodeURIComponent(c)}`)} />
           ))}
@@ -197,6 +205,11 @@ function Paper({ id }: { id: string }) {
             ))}
           </div>
         )}
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 font-sans">
+          <span className="text-xs text-overlay0">Your tags</span>
+          <HandTags key={r.id} id={r.id} initial={r.annotation?.tags ?? []}
+            onPick={(t) => navigate(`/reels?hand_tag=${encodeURIComponent(t)}`)} />
+        </div>
       </header>
 
       {/* abstract = summary */}
@@ -260,7 +273,7 @@ function Paper({ id }: { id: string }) {
       )}
 
       {/* what a second model said about the same reel — from disk, not a new run */}
-      <ModelDiff key={r.id} id={r.id} />
+      <ModelDiff key={`${r.id}-${rev}`} id={r.id} onPromoted={reload} />
 
       {/* every link, consistently surfaced */}
       {links.length > 0 && (
@@ -282,7 +295,7 @@ function Paper({ id }: { id: string }) {
 
 // Inline local-vs-cloud diff. Reads stored variants only — the Compare tab is
 // where you pay to run a model; here you just see what the other arm already said.
-function ModelDiff({ id }: { id: string }) {
+function ModelDiff({ id, onPromoted }: { id: string; onPromoted: () => void }) {
   const [d, setD] = useState<VariantsDiff | null>(null);
   const [pair, setPair] = useState<{ a: string; b: string } | null>(null);
 
@@ -308,11 +321,13 @@ function ModelDiff({ id }: { id: string }) {
           {d.available.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
         <span>{meta(va)}</span>
+        <PromoteButton id={id} variant={d.a} onDone={onPromoted} />
         <span className="text-overlay0">vs</span>
         <select value={d.b} onChange={pick("b")} className={sel}>
           {d.available.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
         <span>{meta(vb)}</span>
+        <PromoteButton id={id} variant={d.b} onDone={onPromoted} />
         <span className="ml-auto">
           {shared.length} shared · {only_a.length} only {d.a} · {only_b.length} only {d.b}
         </span>

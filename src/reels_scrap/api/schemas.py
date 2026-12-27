@@ -32,10 +32,23 @@ class ReelSummary(BaseModel):
     starred: bool = False
     read: bool = False
     archived: bool = False
+    hand_tags: list[str] = []   # the owner's tags from annotations.json, never model output
+    quality: str = ""           # thin | ok | rich, from deps.quality
+    quality_why: str = ""       # the counts behind it, for the badge tooltip
 
 
 class CategoryStat(BaseModel):
     genre: str
+    reels: int
+    tokens_in: int
+    tokens_out: int
+    cost_usd: float = 0.0
+
+
+class ModelStat(BaseModel):
+    """One row per `tokens.model`. Cost is real when the CLI reported it, else estimated."""
+    model: str            # "(no provenance)" for records without tokens.model
+    backend: str = ""
     reels: int
     tokens_in: int
     tokens_out: int
@@ -49,6 +62,7 @@ class Stats(BaseModel):
     cost_usd: float = 0.0          # estimated (see note); 0 on subscription/claude-cli reality
     cost_note: str = ""
     categories: list[CategoryStat]
+    by_model: list[ModelStat] = []
     top_tags: list[list]  # [tag, count] pairs
 
 
@@ -69,4 +83,5 @@ class ChatRequest(BaseModel):
     history: list[dict] = []
 
 
-__all__ = ["Answer", "CategoryStat", "ChatRequest", "Knowledge", "ReelSummary", "SearchHit", "Stats"]
+__all__ = ["Answer", "CategoryStat", "ChatRequest", "Knowledge", "ModelStat", "ReelSummary",
+           "SearchHit", "Stats"]

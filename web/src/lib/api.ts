@@ -22,6 +22,12 @@ export interface ReelSummary {
   starred: boolean;
   read: boolean;
   archived: boolean;
+  /** the owner's hand tags (annotations.json), never model output */
+  hand_tags: string[];
+  /** thin | ok | rich, decided once in api/deps.py:quality */
+  quality: "thin" | "ok" | "rich" | "";
+  /** the counts behind it, for the badge tooltip */
+  quality_why: string;
 }
 
 export interface SavedView {
@@ -36,6 +42,15 @@ export interface CategoryStat {
   tokens_out: number;
   cost_usd: number;
 }
+/** One row per tokens.model. "(no provenance)" = records written before it existed. */
+export interface ModelStat {
+  model: string;
+  backend: string;
+  reels: number;
+  tokens_in: number;
+  tokens_out: number;
+  cost_usd: number;
+}
 export interface Stats {
   total_reels: number;
   tokens_in: number;
@@ -43,6 +58,7 @@ export interface Stats {
   cost_usd: number;
   cost_note: string;
   categories: CategoryStat[];
+  by_model: ModelStat[];
   top_tags: [string, number][];
 }
 
@@ -65,7 +81,7 @@ export interface ReelDetail extends ReelSummary {
   video_path: string | null;
   pdf_path: string | null;
   tokens: { input?: number; output?: number; backend?: string; model?: string };
-  annotation: { note?: string; starred?: boolean; read?: boolean; archived?: boolean };
+  annotation: { note?: string; starred?: boolean; read?: boolean; archived?: boolean; tags?: string[] };
 }
 
 export interface TopicReel {
@@ -364,12 +380,15 @@ export const api = {
     get<VariantsDiff>(`/api/reels/${id}/variants/diff?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`),
   compare: (id: string, backends: string[] = ["claude-cli", "local"]) =>
     post<CompareResult>(`/api/reels/${id}/compare`, { backends }),
+  // swaps a stored variant in as the record; the old record becomes a variant
+  promote: (id: string, variant: string) =>
+    post<{ reel_id: string; promoted: string; previous: string }>(`/api/reels/${id}/promote`, { variant }),
   scoreboard: () => get<Scoreboard>("/api/compare/scoreboard"),
   compareBatch: (n: number, backends: string[] = ["claude-cli", "local"]) =>
     post<BatchStatus>("/api/compare/batch", { n, backends, only_missing: true }),
   compareStatus: () => get<BatchStatus>("/api/compare/status"),
   compareCancel: () => post<BatchStatus>("/api/compare/cancel"),
-  annotate: (id: string, patch: Record<string, boolean | string>) =>
+  annotate: (id: string, patch: Record<string, boolean | string | string[]>) =>
     post(`/api/reels/${id}/annotate`, patch),
   ingestUrl: (url: string) => post<{ accepted: string; note: string }>("/api/ingest", { url }),
   // raw bytes, not multipart: the API reads the body as-is

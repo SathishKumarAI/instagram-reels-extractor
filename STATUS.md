@@ -44,6 +44,27 @@ Update this when you STOP working, not when you start.
   full reel documents, fused with dense by RRF, is the default. Live index, 200 queries
   per set: exact names recall@8 0.330 (dense) to 0.995 (hybrid); plain titles 0.820 to
   0.910; about 43 ms per query either way. `scripts/eval_search.py` reproduces it.
+- **2026-12-27, branch `feat/library-leftovers`:** M8 hand tags (COD-731). Stored as
+  `annotations[id].tags` via `annotate`, never on `Reel.tags`. Drawer and reader can
+  add and remove them (dashed outline chip); the Reels grid filters on one and saved
+  views keep it as `hand_tag`. `ReelDrawer` moved out of `ReelsPage.tsx` (584 lines)
+  into `views/ReelDrawer.tsx`.
+- **Same branch:** M10 cost per model (COD-732). `/api/stats` gained `by_model`, one row
+  per `tokens.model` (records without one group as `(no provenance)`), costed the same
+  way as the totals: real `cost_usd`, else the `PRICES` estimate, local = $0. Overview
+  lists the rows under the stat tiles.
+- **Same branch:** M11 quality badge (COD-733). `api/deps.py:quality` scores a record as
+  facts + non-empty structured keys (no summary is thin): <=7 thin, >=11 rich. Over the
+  live 755 records: 106 thin (14.0%), 403 ok, 246 rich. Badge on cards and in the
+  reader, counts in the tooltip. See `docs/research/QUALITY-BADGE-2027-01.md`.
+- **Same branch:** M12 re-run and promote (COD-734). `POST /api/reels/{id}/promote
+  {variant}` swaps `promote.py:PROMOTED_FIELDS` into the record and keeps the old
+  record as a variant (`<backend>-previous` when the key is taken); promote then
+  promote back is field for field equal (tested). `POST /compare` now applies the
+  sync GPU guard per arm and answers **409** with the reason; before, it had none.
+  Reader: "Re-run on <other model>" and "Use this version". Trap: a promote does not
+  re-render the record's markdown/PDF or rebuild the search index; run
+  `render-cmd` and `index` for that.
 - **Both of today's branches are merged to `main` and deleted** — PR **#16** (docs,
   COD-176) and PR **#17** (the session guard, COD-177), squashed as `fa9833e` and
   `583f2ad`. On `main`: **146 tests pass**, `ruff check src tests` clean,
