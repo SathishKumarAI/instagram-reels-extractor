@@ -89,16 +89,16 @@ export default function TablePage() {
 
   return (
     <div className="p-6">
-      <div className="mb-4 flex items-center justify-between gap-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-text">Table</h1>
           <p className="text-sm text-muted">{rows.length} of {reels.length} reels · click a header to sort</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <select
             value={genre}
             onChange={(e) => setGenre(e.target.value)}
-            className="rounded-md border border-surface0 bg-base px-2 py-2 text-sm text-text"
+            className="max-w-full rounded-md border border-surface0 bg-base px-2 py-2 text-sm text-text"
           >
             <option value="">All categories</option>
             {allGenres.map((g) => (
@@ -108,7 +108,7 @@ export default function TablePage() {
           <select
             value={account}
             onChange={(e) => setAccount(e.target.value)}
-            className="rounded-md border border-surface0 bg-base px-2 py-2 text-sm text-text"
+            className="max-w-full rounded-md border border-surface0 bg-base px-2 py-2 text-sm text-text"
           >
             <option value="">All accounts</option>
             {allAccounts.map((a) => (

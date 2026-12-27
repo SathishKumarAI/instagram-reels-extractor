@@ -39,7 +39,7 @@ const fmtDate = (s: string | null) =>
   s ? new Date(s).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
 
 const selCls =
-  "rounded-md border border-surface0 bg-base px-2 py-2 text-sm text-text";
+  "max-w-full rounded-md border border-surface0 bg-base px-2 py-2 text-sm text-text";
 
 export default function ReelsPage() {
   const [reels, setReels] = useState<ReelSummary[]>([]);
@@ -196,7 +196,7 @@ export default function ReelsPage() {
 
   return (
     <div className="p-6">
-      <div className="mb-4 flex items-center justify-between gap-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-text">Reels</h1>
           <p className="text-sm text-muted">
@@ -209,7 +209,7 @@ export default function ReelsPage() {
             )}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <select value={collection} onChange={(e) => setCollection(e.target.value)} className={selCls} title="Saved collection">
             <option value="">All collections</option>
             {allCollections.map((c) => (

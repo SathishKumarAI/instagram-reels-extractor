@@ -3,16 +3,17 @@
 One entry per tagged version. The reasoning behind each change is in its PR and
 commit body; the measurements are in `docs/research/` and `docs/BACKUP.md`.
 
-The sidebar's "What's new" draws the section for the running version, so a version
+The header's "What's new" draws the section for the running version, so a version
 bump needs its section here; `tests/test_changelog.py` fails without one.
 
 ## Unreleased
 
 | Change | Where |
 |---|---|
-| Sidebar shows the running version; its "What's new" dialog draws this file's section for that version | `GET /api/version`, `changelog.py`, `components/WhatsNew.tsx` |
+| The header shows the running version; its "What's new" dialog draws this file's section for that version | `GET /api/version`, `changelog.py`, `components/WhatsNew.tsx` |
 | FastAPI reported version 1.0; it now reports the package version | `api/app.py` |
 | All text is 12 px or larger and reaches WCAG AA in all 4 themes: `text-muted` replaces `text-overlay0`, hues as text read a per-theme ink, buttons fill with `accent` | `web/src/index.css`, `web/tailwind.config.js`, `web/scripts/measure-ui.js` |
+| Responsive shell from 390 px: nav in 4 groups (Library, Research, Ingest, Lab; Overview from the logo), icon rail at 1024 px and below, a menu drawer below 768 px, one header bar with Back, title, version and theme; `main` is the only scroll container, so no page scrolls sideways or scrolls the document | `web/src/components/shell/`, `web/src/App.tsx` |
 
 ## v0.1.0 (2026-12-28)
 

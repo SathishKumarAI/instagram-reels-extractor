@@ -167,7 +167,7 @@ export default function ComparePage() {
           <select
             value={reelId}
             onChange={(e) => setReelId(e.target.value)}
-            className="max-w-sm flex-1 rounded-md border border-surface0 bg-base px-3 py-2 text-sm text-text"
+            className="min-w-0 max-w-sm flex-1 rounded-md border border-surface0 bg-base px-3 py-2 text-sm text-text"
           >
             {reels.map((r) => (
               <option key={r.id} value={r.id}>{r.title?.slice(0, 70) || r.id}</option>
