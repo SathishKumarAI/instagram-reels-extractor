@@ -46,7 +46,8 @@ export function DeadLetterList({ live }: { live: boolean }) {
         {rows.length === 0 ? (
           <p className="text-xs text-muted">Nothing failed.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
+            {/* relative: the sr-only header is absolute and would escape this box and widen main */}
             <table className="w-full text-left text-sm">
               <thead className="text-xs text-muted">
                 <tr>

@@ -1,4 +1,4 @@
-/** The sidebar's version chip and its "What's new" dialog.
+/** The header's version chip and its "What's new" dialog.
  *  Owns drawing one CHANGELOG.md section. The parsing is `src/reels_scrap/changelog.py`,
  *  served by `GET /api/version`; the changelog is the only source, so they cannot drift. */
 import { useEffect, useRef, useState } from "react";
@@ -26,7 +26,7 @@ export function WhatsNew() {
       <button
         onClick={() => setOpen(true)}
         disabled={!log}
-        className="mt-1 inline-flex items-center gap-1 rounded-md bg-surface0 px-1.5 py-0.5 text-xs text-subtext hover:text-text disabled:cursor-default"
+        className="inline-flex shrink-0 items-center gap-1 rounded-md bg-surface0 px-1.5 py-0.5 text-xs text-subtext hover:text-text disabled:cursor-default"
         aria-label={`Version ${info.version}${log ? ", what's new" : ""}`}
       >
         <Sparkles size={11} /> v{info.version}
