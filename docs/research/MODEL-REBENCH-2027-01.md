@@ -1,8 +1,8 @@
 # Re-bench: qwen3vl-8b vs reels-vision under the v2 prompt (M5)
 
 **Result:** qwen3vl-8b does **not** replace `reels-vision`. It loses sponsorship
-(6/17 to 2/17), takes twice as long (62.3 s against 31.8 s per reel), and its fact
-gain comes from one reel where the baseline failed. The plan's bar was "no link or
+(6/17 to 2/17) and takes twice as long (62.3 s against 31.8 s per reel). Its fact
+and link gains come from one reel (R5) that `reels-vision` reads as empty every time. The plan's bar was "no link or
 sponsorship loss, +0.5 facts, precision not worse".
 
 Measured 2026-12-28 on this machine (RTX 5070 Ti, 16 GB), owner-approved GPU run
@@ -41,22 +41,38 @@ PYTHONUTF8=1 .venv-win/Scripts/python.exe scripts/ablate_caption.py -c config-lo
 | R7 | 3 | 8 | 0 / 0 of 0 | 11 | 56 |
 | R8 | 15 | 6 | 1 / 1 of 1 | 67 | 46 |
 
-- **R5 failed in the baseline:** 0 facts after 124 s, the read-timeout shape. It holds
-  5 of the 7 links. Without R5, facts are 6.57 (rv) against 6.43 (q8), and links are
-  2 of 2 for both.
+- **R5: `reels-vision` returns 0 facts, with no error, on every run.** A re-run the
+  same day (below) gave 0 again, in 66.8 s instead of 124.4 s. It is not a timeout.
+  R5 holds 5 of the 7 links. Without R5, facts are 6.57 (rv) against 6.43 (q8), and
+  links are 2 of 2 for both.
 - **qwen3vl-8b is worse on 3 reels for facts** (R2, R3, R8; R8 drops from 15 to 6).
-- The link "win" is the baseline's one failure, not a better reading of the reels.
+- The link "win" is real but narrow: one reel that `reels-vision` cannot read.
 
 ## Decision
 
-Keep `reels-vision` as the local model. Re-run R5 alone on `reels-vision` before you
-trust its row: a reel that times out once can pass on a retry.
+Keep `reels-vision` as the local model: the sponsorship loss and the 2x time outweigh
+one reel. File R5 as a known `reels-vision` blind spot; a fallback to a second model
+for reels that come back with 0 facts is a candidate package, not measured here.
+
+## Re-run of the baseline, with precision (same day)
+
+The harness now stores each fact's text and counts the facts that the caption,
+transcript and OCR do not support (`scripts/grounding_check.py`, strict, threshold 0.5).
+
+| Run | Facts per reel | Links | Sponsorship | Seconds per reel | Unsupported facts |
+|---|---|---|---|---|---|
+| reels-vision, first run | 5.75 | 2/7 | 6/17 | 31.8 | not stored |
+| reels-vision, re-run | 5.75 | 2/7 | 6/17 | 23.6 | 17 of 46 (37.0%) |
+
+The 7 reels with facts gave the same fact counts both times. Unsupported counts depend
+on how much text a reel has: R1 and R2 have no transcript, so every fact scores
+unsupported there. That is the metric's known limit, not an invented fact.
 
 ## Not measured, stated
 
 | Gap | Why |
 |---|---|
-| Precision (unsupported facts) | The harness keeps counts, not fact text, so `scripts/grounding_check.py` cannot score this run. A future run should store the facts |
+| Precision of `qwen3vl-8b` | Its run kept counts only. The harness now stores the text (re-run above), so the next model run is scored |
 | Sponsorship per reel | Only the harness total is reliable; a per-reel split needs the harness's own marker kinds |
 | The Claude arm | Not run; it costs money and was not in M5 |
 | The 719 stored Claude records | They predate the v2 prompt |
