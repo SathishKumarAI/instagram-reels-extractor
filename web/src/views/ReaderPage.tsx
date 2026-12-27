@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api, type ReelDetail, type ReelSummary, type VariantsDiff } from "@/lib/api";
-import { ExternalLink, Hash, Quote, Search } from "lucide-react";
+import { ExternalLink, Hash, Search } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Select } from "@/components/ui/select";
 import { CollectionChip } from "@/components/TagChip";
 import { ModelBadge } from "@/components/ModelBadge";
 import { HandTags } from "@/components/HandTags";
@@ -75,18 +77,13 @@ export default function ReaderPage() {
     if (!sel || !list.some((r) => r.id === sel)) setParams({ r: list[0].id }, { replace: true });
   }, [list, sel, setParams]);
 
-  const selCls = "rounded-md border border-surface0 bg-base px-2 py-1.5 text-sm text-text";
-
   return (
     <div className="flex h-full">
       {/* left: sortable / filterable index */}
       <aside className="flex w-80 shrink-0 flex-col border-r border-surface0 bg-mantle">
         <div className="space-y-2 border-b border-surface0 p-3">
-          <div className="flex items-center gap-2">
-            <Quote size={16} className="text-accent" />
-            <h2 className="text-sm font-semibold text-text">Reader</h2>
-            <span className="ml-auto text-xs text-muted">{list.length}</span>
-          </div>
+          {/* the title is the shell header's; the index keeps its count */}
+          <div className="flex justify-end text-xs text-muted">{list.length}</div>
           <div className="flex items-center gap-1.5 rounded-md border border-surface0 bg-base px-2">
             <Search size={13} className="text-muted" />
             <input
@@ -97,17 +94,17 @@ export default function ReaderPage() {
             />
           </div>
           <div className="flex gap-1.5">
-            <select value={collection} onChange={(e) => setCollection(e.target.value)} className={`${selCls} flex-1`}>
+            <Select value={collection} onChange={(e) => setCollection(e.target.value)} className="flex-1">
               <option value="">All collections</option>
               {allCollections.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
-            </select>
-            <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={selCls}>
+            </Select>
+            <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
               {SORTS.map((s) => (
                 <option key={s.v} value={s.v}>{s.label}</option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
 
@@ -143,14 +140,14 @@ export default function ReaderPage() {
             );
           })}
           {list.length === 0 && (
-            <div className="p-6 text-center text-sm text-muted">No reels match.</div>
+            <EmptyState className="p-6 text-center">No reels match.</EmptyState>
           )}
         </div>
       </aside>
 
       {/* right: thesis-style paper */}
       <main className="flex-1 overflow-y-auto">
-        {sel ? <Paper id={sel} /> : <div className="p-16 text-center text-muted">Select a reel.</div>}
+        {sel ? <Paper id={sel} /> : <EmptyState className="p-16 text-center">Select a reel.</EmptyState>}
       </main>
     </div>
   );
@@ -167,7 +164,7 @@ function Paper({ id }: { id: string }) {
   }, [id, rev]);
   const reload = () => setRev((n) => n + 1);
 
-  if (!r) return <div className="p-16 text-center text-muted">Loading…</div>;
+  if (!r) return <EmptyState kind="loading" className="p-16 text-center">Loading…</EmptyState>;
 
   const links = extractLinks(r);
   const structured = Object.entries(r.structured ?? {}).filter(
@@ -178,7 +175,8 @@ function Paper({ id }: { id: string }) {
     <article className="mx-auto max-w-3xl px-8 py-12 font-serif text-text">
       {/* title block */}
       <header className="mb-8 border-b border-surface0 pb-6">
-        <h1 className="text-3xl font-bold leading-tight text-text">{r.title || r.id}</h1>
+        {/* h2: the shell header is the page's h1 */}
+        <h2 className="text-3xl font-bold leading-tight text-text">{r.title || r.id}</h2>
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-sm text-subtext">
           <span className="font-medium text-text">{r.author}</span>
           {r.timestamp && <span>· {fmtDate(r.timestamp)}</span>}
@@ -310,22 +308,21 @@ function ModelDiff({ id, onPromoted }: { id: string; onPromoted: () => void }) {
   const vb = d.variants[d.b];
   const pick = (which: "a" | "b") => (e: React.ChangeEvent<HTMLSelectElement>) =>
     setPair(which === "a" ? { a: e.target.value, b: d.b } : { a: d.a, b: e.target.value });
-  const sel = "rounded border border-surface0 bg-base px-1.5 py-0.5 font-sans text-xs text-text";
   const meta = (v: typeof va) =>
     v ? `${v.facts.length} claims · ${v.elapsed_s ? `${v.elapsed_s.toFixed(1)}s` : "—"} · ${v.cost_usd ? `$${v.cost_usd.toFixed(2)}` : "$0"}` : "";
 
   return (
     <Sec label="Model diff">
       <div className="mb-3 flex flex-wrap items-center gap-2 font-sans text-xs text-muted">
-        <select value={d.a} onChange={pick("a")} className={sel}>
+        <Select value={d.a} onChange={pick("a")}>
           {d.available.map((n) => <option key={n} value={n}>{n}</option>)}
-        </select>
+        </Select>
         <span>{meta(va)}</span>
         <PromoteButton id={id} variant={d.a} onDone={onPromoted} />
         <span className="text-muted">vs</span>
-        <select value={d.b} onChange={pick("b")} className={sel}>
+        <Select value={d.b} onChange={pick("b")}>
           {d.available.map((n) => <option key={n} value={n}>{n}</option>)}
-        </select>
+        </Select>
         <span>{meta(vb)}</span>
         <PromoteButton id={id} variant={d.b} onDone={onPromoted} />
         <span className="ml-auto">

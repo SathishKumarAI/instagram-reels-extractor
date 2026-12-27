@@ -9,6 +9,7 @@
 import { useEffect, useState } from "react";
 import { api, type VisionProfile } from "@/lib/api";
 import { Cloud, Cpu } from "lucide-react";
+import { Select } from "@/components/ui/select";
 
 export function useProfiles() {
   const [profiles, setProfiles] = useState<VisionProfile[]>([]);
@@ -43,11 +44,10 @@ export function ModelSelect({
         ) : (
           <Cloud size={15} className="text-accent" />
         )}
-        <select
+        <Select
           value={value}
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled || !profiles.length}
-          className="rounded-md border border-surface0 bg-base px-2 py-1.5 text-sm text-text disabled:opacity-60"
         >
           {!profiles.length && <option value={value}>{value}</option>}
           {cloud.length > 0 && (
@@ -66,7 +66,7 @@ export function ModelSelect({
               ))}
             </optgroup>
           )}
-        </select>
+        </Select>
       </div>
       {sel && (
         <div className="text-xs text-muted">

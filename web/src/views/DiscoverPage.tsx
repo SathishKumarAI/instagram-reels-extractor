@@ -3,7 +3,9 @@ import { api, type Candidate, type DiscoverStatus } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Check, Clock, Compass, ExternalLink, Play, X } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
+import { Check, Clock, ExternalLink, Play, X } from "lucide-react";
 import { CollectionDot, accentFor } from "@/components/TagChip";
 
 const TEXT_FOR: Record<string, string> = {
@@ -90,19 +92,17 @@ export default function DiscoverPage() {
   const s = status?.summary;
   return (
     <div className="p-6">
-      <div className="mb-1 flex items-center gap-2">
-        <Compass size={20} className="text-accent" />
-        <h1 className="text-2xl font-bold text-text">Discover</h1>
-        {status?.running && (
+      <PageHeader
+        subtitle={<>
+          Reels from creators you already save and from your most-used tags, ranked against
+          each collection locally. Nothing is downloaded until you press Save.
+        </>}
+        actions={status?.running && (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-green/15 px-2 py-0.5 text-xs text-green">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green" /> harvesting
           </span>
         )}
-      </div>
-      <p className="mb-4 text-sm text-muted">
-        Reels from creators you already save and from your most-used tags, ranked against
-        each collection locally. Nothing is downloaded until you press Save.
-      </p>
+      />
 
       <Card className="mb-4">
         <CardContent className="flex flex-wrap items-center gap-3 pt-5">
@@ -135,9 +135,9 @@ export default function DiscoverPage() {
       </Card>
 
       {rows.length === 0 ? (
-        <p className="text-sm text-muted">
+        <EmptyState>
           Nothing waiting. Run a harvest — or everything found so far has been triaged.
-        </p>
+        </EmptyState>
       ) : (
         <>
           <div className="mb-2 text-sm text-muted">{rows.length} waiting for review</div>
