@@ -166,3 +166,20 @@ def test_sync_rejects_unknown_and_uninstalled_models(cfg, tmp_path, monkeypatch)
 
     r = client.post("/api/sync", json={"backend": "not-pulled"})
     assert r.status_code == 400 and "models pull not-pulled" in r.json()["detail"]
+
+
+def test_json_is_gzipped_but_a_video_range_stays_a_plain_206(cfg, tmp_path):
+    from reels_scrap.models import Reel
+
+    r = Reel.load(tmp_path / "data" / "AAA.json")
+    r.video_path = "AAA.mp4"
+    r.title = "long " * 400                      # push /api/reels past minimum_size
+    r.save(tmp_path / "data")
+    (tmp_path / "data" / "AAA.mp4").write_bytes(b"\x00" * 4096)
+
+    client = TestClient(appmod.create_app(str(tmp_path / "config.yaml")))
+    gz = {"Accept-Encoding": "gzip"}
+    assert client.get("/api/reels", headers=gz).headers.get("content-encoding") == "gzip"
+    v = client.get("/api/media/AAA/video", headers={**gz, "Range": "bytes=0-1023"})
+    assert v.status_code == 206 and len(v.content) == 1024
+    assert "content-encoding" not in v.headers
