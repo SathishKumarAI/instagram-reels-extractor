@@ -5,10 +5,13 @@ export type ThemeMode =
   | "latte"
   | "databricks-dark"
   | "databricks-light"
-  | "system";
+  | "system"
+  | "kit-light"
+  | "kit-dark";
 
-const LIGHT_THEMES = new Set(["latte", "databricks-light"]);
+const LIGHT_THEMES = new Set(["latte", "databricks-light", "kit-light"]);
 const KEY = "reels-theme";
+export const DEFAULT_THEME: ThemeMode = "kit-light";
 
 export const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
   { value: "mocha", label: "Catppuccin dark" },
@@ -16,6 +19,8 @@ export const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
   { value: "databricks-dark", label: "Databricks dark" },
   { value: "databricks-light", label: "Databricks light" },
   { value: "system", label: "System" },
+  { value: "kit-light", label: "Kit light" },
+  { value: "kit-dark", label: "Kit dark" },
 ];
 
 function prefersLight(): boolean {
@@ -31,7 +36,9 @@ export function applyTheme(mode: ThemeMode): void {
 }
 
 export function loadTheme(): ThemeMode {
-  return (localStorage.getItem(KEY) as ThemeMode) || "mocha";
+  // a new install starts on kit light (owner decision Q2, 2026-12-28); a saved choice is kept
+  const saved = localStorage.getItem(KEY);
+  return THEME_OPTIONS.some((o) => o.value === saved) ? (saved as ThemeMode) : DEFAULT_THEME;
 }
 
 export function saveTheme(mode: ThemeMode): void {

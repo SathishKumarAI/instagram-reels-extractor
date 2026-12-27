@@ -1,0 +1,33 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`EmptyState callers > ComparePage.tsx:303 renders as before 1`] = `"<p class="text-sm text-muted">No reel has been compared yet.</p>"`;
+
+exports[`EmptyState callers > DiscoverPage.tsx:138 renders as before 1`] = `"<p class="text-sm text-muted">No candidates yet.</p>"`;
+
+exports[`EmptyState callers > KanbanPage.tsx:62 renders as before 1`] = `"<p class="text-sm text-muted">Nothing here.</p>"`;
+
+exports[`EmptyState callers > KnowledgePage.tsx:17 renders as before 1`] = `"<p role="alert" class="text-sm text-red">500: broke</p>"`;
+
+exports[`EmptyState callers > KnowledgePage.tsx:18 renders as before 1`] = `"<p role="status" class="text-sm text-muted">Loading…</p>"`;
+
+exports[`EmptyState callers > ReaderPage.tsx:143 renders as before 1`] = `"<p class="text-sm text-muted p-6 text-center">No reels match.</p>"`;
+
+exports[`EmptyState callers > ReaderPage.tsx:150 renders as before 1`] = `"<p class="text-sm text-muted p-16 text-center">Select a reel.</p>"`;
+
+exports[`EmptyState callers > ReaderPage.tsx:167 renders as before 1`] = `"<p role="status" class="text-sm text-muted p-16 text-center">Loading…</p>"`;
+
+exports[`EmptyState callers > ReelsPage.tsx:403 renders as before 1`] = `"<p class="text-sm text-muted py-16 text-center">No reels match these filters.</p>"`;
+
+exports[`EmptyState callers > SearchPage.tsx:42 renders as before 1`] = `"<p role="status" class="text-sm text-muted">Searching…</p>"`;
+
+exports[`EmptyState callers > SearchPage.tsx:43 renders as before 1`] = `"<p role="alert" class="text-sm text-red">Search index not ready, run extraction first.</p>"`;
+
+exports[`EmptyState callers > SearchPage.tsx:44 renders as before 1`] = `"<p class="text-sm text-muted">No matches for “soil”.</p>"`;
+
+exports[`EmptyState callers > SourcesPage.tsx:304 renders as before 1`] = `"<p class="text-sm text-muted">No sources yet. Add a saved-collection URL above.</p>"`;
+
+exports[`EmptyState callers > SyncPage.tsx:122 renders as before 1`] = `"<p class="text-sm text-muted">No sync has run yet.</p>"`;
+
+exports[`EmptyState callers > TablePage.tsx:197 renders as before 1`] = `"<p class="text-sm text-muted py-12 text-center">No reels match these filters.</p>"`;
+
+exports[`EmptyState callers > TagsPage.tsx:133 renders as before 1`] = `"<p class="text-sm text-muted">No tags yet.</p>"`;

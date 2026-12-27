@@ -492,24 +492,26 @@ From section 2 and `FEATURES.md` section 4. Each needs a place, or the owner's w
 
 ## 6. Owner decisions
 
-| # | Question | Recommended answer |
-|---|---|---|
-| Q1 | Download Figtree (SIL OFL) into `web/public/fonts/`, weights 400, 600, 700? | Yes. Self-host 3 `woff2` files (about 60 KB) with `OFL.txt`; no Google Fonts request at run time |
-| Q2 | Keep the 5 current themes beside the new light and dark? | Yes, 7 themes. New installs start on kit light; a saved choice is kept |
-| Q3 | Add the kit's 7 packages? | Add 6: `@radix-ui/react-popover`, `-tabs`, `-tooltip`, `cmdk`, `sonner`, `@dnd-kit/core`. Skip `@radix-ui/react-dialog`: our `Dialog` already does focus and Escape |
-| Q4 | Where does each old address go? | `/home` to `/`; `/reels` to `/library` (`?focus=` to `?reel=`); `/table`, `/board`, `/reader` to `/library?view=...` (`?r=` to `?reel=`); `/tags` to `/library?manage=tags`; `/search?q=` to `/library?q=&in=text`; `/research` to `/research/ask`; `/knowledge` to `/research/knowledge`; `/sources`, `/sync` to `/settings/import`; `/compare` to `/settings/ai/compare` |
-| Q5 | Board groups by status (today, kit code) or by category (after-board)? | Status by default, category as the second choice; category moves wait for G5 |
-| Q6 | Where does the Instagram harvest go? | A third Discover tab, "From Instagram". It makes IG requests, so it is not on For you |
-| Q7 | Where does semantic search go? | Library search with a "Titles / Inside the text" switch; inside the text shows today's hit list; the palette shows both |
-| Q8 | Do the aggregated Knowledge topics stay? | Yes, as the "Topics" kind and the left topic list in Knowledge |
-| Q9 | The kit's "Date added" does not exist in the data. | Show "Date posted" now; add G4 later |
-| Q10 | Card details: kit card, or today's full card? | A "Card details: Simple / Full" switch, Simple by default |
-| Q11 | Sample mode in the browser (fetch shim) or a sample library on the server? | Browser shim, dev only. It cannot touch `data/` or `output/` |
-| Q12 | Sizes: body 15 px, small 14 px, 44 px controls everywhere? | Yes, with dense Table rows at 40 px on a fine pointer; raise the `measure-ui.js` floor to 14 px in U5 |
-| Q13 | Collections the app owns (Add to collection, New collection)? | "Coming soon" in U2; a backend package after U2 (G1) |
-| Q14 | Undo for tag merge and delete, and Delete reel with trash? | Keep the confirm dialog now; undo and trash wait for G6, G7 |
-| Q15 | The Account page? | Do not build it: no hosted mode. Listed as waiting |
-| Q16 | When may an old page be removed? | After U5, one PR per page, each with the owner's yes; until then each old route redirects but its view file stays |
+The owner accepted all 16 recommended answers on 2026-12-28, in chat. U1 applies Q1, Q2, Q3 and Q11.
+
+| # | Question | Recommended answer | Decision |
+|---|---|---|---|
+| Q1 | Download Figtree (SIL OFL) into `web/public/fonts/`, weights 400, 600, 700? | Yes. Self-host 3 `woff2` files (about 60 KB) with `OFL.txt`; no Google Fonts request at run time | Accepted 2026-12-28. The google/fonts repository has only the variable `Figtree[wght].ttf` (62,712 bytes, weights 300 to 900), so U1.3 self-hosts that one file with `OFL.txt` |
+| Q2 | Keep the 5 current themes beside the new light and dark? | Yes, 7 themes. New installs start on kit light; a saved choice is kept | Accepted 2026-12-28 |
+| Q3 | Add the kit's 7 packages? | Add 6: `@radix-ui/react-popover`, `-tabs`, `-tooltip`, `cmdk`, `sonner`, `@dnd-kit/core`. Skip `@radix-ui/react-dialog`: our `Dialog` already does focus and Escape | Accepted 2026-12-28. Exact versions at least 2 weeks old; no `@radix-ui/react-dialog` |
+| Q4 | Where does each old address go? | `/home` to `/`; `/reels` to `/library` (`?focus=` to `?reel=`); `/table`, `/board`, `/reader` to `/library?view=...` (`?r=` to `?reel=`); `/tags` to `/library?manage=tags`; `/search?q=` to `/library?q=&in=text`; `/research` to `/research/ask`; `/knowledge` to `/research/knowledge`; `/sources`, `/sync` to `/settings/import`; `/compare` to `/settings/ai/compare` | Accepted 2026-12-28 |
+| Q5 | Board groups by status (today, kit code) or by category (after-board)? | Status by default, category as the second choice; category moves wait for G5 | Accepted 2026-12-28 |
+| Q6 | Where does the Instagram harvest go? | A third Discover tab, "From Instagram". It makes IG requests, so it is not on For you | Accepted 2026-12-28 |
+| Q7 | Where does semantic search go? | Library search with a "Titles / Inside the text" switch; inside the text shows today's hit list; the palette shows both | Accepted 2026-12-28 |
+| Q8 | Do the aggregated Knowledge topics stay? | Yes, as the "Topics" kind and the left topic list in Knowledge | Accepted 2026-12-28 |
+| Q9 | The kit's "Date added" does not exist in the data. | Show "Date posted" now; add G4 later | Accepted 2026-12-28 |
+| Q10 | Card details: kit card, or today's full card? | A "Card details: Simple / Full" switch, Simple by default | Accepted 2026-12-28 |
+| Q11 | Sample mode in the browser (fetch shim) or a sample library on the server? | Browser shim, dev only. It cannot touch `data/` or `output/` | Accepted 2026-12-28 |
+| Q12 | Sizes: body 15 px, small 14 px, 44 px controls everywhere? | Yes, with dense Table rows at 40 px on a fine pointer; raise the `measure-ui.js` floor to 14 px in U5 | Accepted 2026-12-28 |
+| Q13 | Collections the app owns (Add to collection, New collection)? | "Coming soon" in U2; a backend package after U2 (G1) | Accepted 2026-12-28 |
+| Q14 | Undo for tag merge and delete, and Delete reel with trash? | Keep the confirm dialog now; undo and trash wait for G6, G7 | Accepted 2026-12-28 |
+| Q15 | The Account page? | Do not build it: no hosted mode. Listed as waiting | Accepted 2026-12-28 |
+| Q16 | When may an old page be removed? | After U5, one PR per page, each with the owner's yes; until then each old route redirects but its view file stays | Accepted 2026-12-28 |
 
 ## Sources read
 

@@ -47,6 +47,10 @@ PYTHONUTF8=1 .venv-win/Scripts/python.exe -m reels_scrap.cli sync -c config-loca
 ... -m reels_scrap.cli serve -c config.yaml --port 8000
 cd web && npm run dev
 
+# sample mode: 60 invented reels answer /api/ in the browser, no API, no proxy (web/src/lib/sample/)
+# use it for every UI picture and browser check; VITE_SAMPLE_SIZE=50000 for a big library
+cd web && VITE_SAMPLE=1 npx vite --port 5174 --strictPort
+
 # checks
 PYTHONUTF8=1 .venv-win/Scripts/python.exe -m pytest tests -q -p no:warnings
 cd web && npx tsc -b
