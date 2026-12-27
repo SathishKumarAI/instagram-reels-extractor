@@ -20,6 +20,8 @@ build step, and the measured results.
 | `MODEL-REBENCH-2027-01.md` | M5: qwen3vl-8b vs reels-vision under the v2 prompt; keep reels-vision (sponsorship 6/17 to 2/17, 2x slower) |
 | `SEARCH-HYBRID-2027-01.md` | hybrid vs dense vs BM25 on the live index: recall@8, MRR, latency, threats to validity |
 | `GROUNDING-2027-01.md` | share of facts the caption, transcript and on-screen text do not support, per arm; threshold and threats |
+| `RAG-CONTEXT-2027-01.md` | chat context, one sentence per reel vs summary + timed facts: 20 frozen questions, supported citations, decision |
+| `rag-context-questions-2027-01.json` | the 20 M2 questions, committed before any model call |
 
 ## Method
 

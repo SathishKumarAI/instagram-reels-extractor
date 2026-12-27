@@ -78,3 +78,42 @@ def test_text_backend_resolves_to_a_claude_backend(cfg, monkeypatch, vision, tex
     backend, model = cfg.extract.text_llm()
     assert backend == want
     assert model.startswith("claude-")  # never a local model name sent to the API
+
+
+def test_row_context_sends_one_sentence_per_reel(cfg, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(rag, "semantic_search", lambda c, q, k=8: seen.update(k=k) or HITS)
+    monkeypatch.setattr(rag, "claude_text", lambda p, **k: seen.update(p=p) or "x [AAA]")
+    rag.answer_question(cfg, "what is coolify?")
+    assert seen["k"] == 8
+    assert "coolify is a self-hostable" in seen["p"] and "Summary:" not in seen["p"]
+
+
+def test_reel_context_sends_summary_and_timed_facts(cfg, monkeypatch):
+    seen = {}
+    hits = HITS + [
+        {"reel_id": "BBB", "title": "A gadget", "url": "u", "kind": "fact",
+         "text": f"fact {i}", "score": 0.5, "timestamp": 60.0 + i} for i in range(4)]
+    monkeypatch.setattr(rag, "semantic_search", lambda c, q, k=8: seen.update(k=k) or hits)
+    monkeypatch.setattr(rag, "claude_text",
+                        lambda p, **k: seen.update(p=p) or "Coolify [AAA @ 00:10].")
+    ans = rag.answer_question(cfg, "what is coolify?", context="reel")
+    p = seen["p"]
+    assert seen["k"] == rag.REEL_ROWS
+    assert "Summary: Self-hosting GitHub repos." in p        # from the record
+    assert "[AAA @ 00:10] coolify" in p                       # fact with mm:ss
+    assert "[BBB @ 01:02] fact 2" in p and "fact 3" not in p  # top 3 facts only
+    assert [c.reel_id for c in ans.citations] == ["AAA"]      # timed cite still maps
+
+
+def test_reel_context_keeps_top_reels_only(cfg, monkeypatch):
+    hits = [{"reel_id": f"R{i}", "title": "t", "url": "u", "kind": "reel", "text": "s",
+             "score": 0.5, "timestamp": None} for i in range(10)]
+    seen = {}
+    monkeypatch.setattr(rag, "semantic_search", lambda c, q, k=8: hits)
+    monkeypatch.setattr(rag, "claude_text",
+                        lambda p, **k: seen.update(p=p) or "Not in the archive.")
+    ans = rag.answer_question(cfg, "q", context="reel")
+    assert len(ans.citations) == rag.REEL_TOP and "[R6]" not in seen["p"]
+    with pytest.raises(ValueError):
+        rag.answer_question(cfg, "q", context="nope")
