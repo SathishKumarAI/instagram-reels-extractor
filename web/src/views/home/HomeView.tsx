@@ -89,7 +89,7 @@ export default function HomeView() {
         <div className="flex min-h-14 items-center gap-3 rounded-xl border-2 border-accent bg-mantle px-4 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
           <Search size={20} aria-hidden className="text-accent" />
           <input id="home-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Try “how long to rest bread dough”"
-            className="min-w-0 flex-1 bg-transparent text-base text-text outline-none placeholder:text-subtext" />
+            className="min-w-0 flex-1 bg-transparent text-[16px] text-text outline-none placeholder:text-subtext" />
           <Button type="submit" variant="main" disabled={!q.trim()}>Search</Button>
         </div>
         <p className="text-sm text-subtext">Searches transcripts, summaries and key facts. Enter opens the Library with the results.</p>

@@ -8,6 +8,7 @@ import { Route, Routes } from "react-router-dom";
 import { Header } from "@/components/shell/Header";
 import { BottomBar, Sidebar } from "@/components/shell/Sidebar";
 import { Toaster } from "@/components/ui/toaster";
+import { CommandPalette } from "@/components/library/CommandPalette";
 import HomePage from "./views/HomePage";
 import HomeView from "./views/home/HomeView";
 import KanbanPage from "./views/KanbanPage";
@@ -62,6 +63,7 @@ export default function App() {
         <BottomBar />
       </div>
       <Toaster />
+      <CommandPalette />
     </div>
   );
 }
