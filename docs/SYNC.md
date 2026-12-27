@@ -10,7 +10,7 @@ every run, and the two-track Python environment that powers it.
 reels-scrap add-source "https://www.instagram.com/<you>/saved/topic-research/10000000000000001/"
 
 # every run: fetch latest, dedup, ingest only new, rebuild docs
-reels-scrap sync --config config-fast.yaml
+reels-scrap sync --config config.yaml
 ```
 
 Re-run `sync` any time. Nothing already downloaded is fetched again; no duplicate
@@ -51,7 +51,7 @@ current/new counts and cumulative-seen ids per source, per run).
 ```bash
 reels-scrap add-source <url> --name topic-research --type collection
 reels-scrap list-sources
-reels-scrap sync --config config-fast.yaml --open   # open master index after
+reels-scrap sync --config config.yaml --open   # open master index after
 ```
 
 `sources.json` entry:
@@ -97,17 +97,17 @@ python3.12 -m venv .venv
 mamba env create -f environment.yml   # python + ffmpeg
 conda activate reels-scrap
 pip install -e ".[cpu]"               # transcript + vision, torch-free
-reels-scrap run -c config-deep.yaml   # transcript + AI vision (summary/genre/facts)
+reels-scrap run -c config.yaml        # transcript + AI vision (summary/genre/facts)
 ```
 
-`config-deep.yaml` runs **transcript + vision with `ocr: false`** — the CPU path.
+`config.yaml` runs **transcript + vision with `ocr: false`**. The old CPU preset `config-deep.yaml` is archived in [`../configs/archive/`](../configs/archive/README.md).
 This machine has no NVIDIA GPU, so on-screen-text OCR (which needs torch) is deferred.
 
 ### Adding OCR later (CPU torch)
 
 ```bash
 bash scripts/install-extraction.sh    # CPU-only torch wheels + easyocr
-# then set extract.ocr: true in config-deep.yaml and re-run
+# then set extract.ocr: true in config.yaml and re-run
 ```
 
 The script pins the PyTorch **CPU** wheel index (`download.pytorch.org/whl/cpu`) so

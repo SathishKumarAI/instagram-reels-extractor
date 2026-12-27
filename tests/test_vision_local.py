@@ -43,7 +43,7 @@ def _items(tmp_path):
 
 
 def _cfg(base_url="http://gpu-box:8000/v1", fallback=True):
-    c = Config.load("config-claude.yaml")
+    c = Config.load("config.yaml")
     c.extract.vision_backend = "local"
     c.extract.vision_local = VisionLocalCfg(base_url=base_url)
     c.extract.vision_local_fallback = fallback

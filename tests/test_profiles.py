@@ -92,3 +92,23 @@ def test_local_without_endpoint_fails_at_resolution(tmp_path, monkeypatch):
     })
     with pytest.raises(ValueError, match="base_url"):
         resolve_profile("headless", cfg_path)
+
+
+def test_only_the_two_active_configs_are_offered_and_both_still_resolve(monkeypatch):
+    """The claude, deep and fast modes were archived (owner, 2026-12-28). A third
+    config at the root would be offered again; a broken active one breaks sync."""
+    from pathlib import Path
+
+    from reels_scrap import profiles
+
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.chdir(root)
+    assert sorted(p.name for p in root.glob("config*.yaml")) == ["config-local.yaml", "config.yaml"]
+    assert profiles._LOCAL_CONFIG == "config-local.yaml"
+    for name in ("config.yaml", "config-local.yaml"):
+        assert {"claude-cli", "api", "local"} <= set(list_profiles(name))
+        assert resolve_profile("claude-cli", name).extract.vision_backend == "claude-cli"
+    # `local` on the base config still finds the endpoint in config-local.yaml
+    assert resolve_profile("local", "config.yaml").extract.vision_local.base_url
+    assert sorted(p.name for p in (root / "configs" / "archive").glob("*.yaml")) == [
+        "config-claude.yaml", "config-deep.yaml", "config-fast.yaml"]

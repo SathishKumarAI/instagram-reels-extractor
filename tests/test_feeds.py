@@ -60,7 +60,7 @@ def test_extract_routes_text_record_to_text_summary(monkeypatch, tmp_path):
     monkeypatch.setattr(ts, "add_text_summary", lambda r, c: called.__setitem__("text", called["text"] + 1))
     monkeypatch.setattr(vis, "add_summary", lambda r, c: called.__setitem__("vision", called["vision"] + 1))
 
-    cfg = Config.load("config-claude.yaml")
+    cfg = Config.load("config.yaml")
     cfg.extract.transcript = cfg.extract.ocr = False
     cfg.extract.vision = True
     cfg.paths.data_dir = str(tmp_path)
