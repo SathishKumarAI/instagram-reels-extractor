@@ -68,6 +68,31 @@ def _stage_and_progress(tail: list[str]) -> tuple[str, dict]:
     return "", {}
 
 
+def _ingest_one(config_path: str, url: str):
+    """Download + caption one URL with the config's auth, no vision. Returns the RunReport.
+
+    Shared by quick-add and dead-letter retry, so a retry fails the way a sync would.
+    """
+    import os
+    import tempfile
+
+    from ...pipeline import run_pipeline
+    c = Config.load(config_path)
+    c.extract.transcript = c.extract.ocr = c.extract.vision = False  # fast caption-only
+    c.output.pdf = c.output.docs_site = False
+    fd, name = tempfile.mkstemp(suffix=".txt", dir=c.data_dir)
+    os.close(fd)  # an open handle makes the unlink below fail on Windows
+    f = Path(name)
+    f.write_text(url + "\n", encoding="utf-8")
+    c.source.type = "urls"
+    c.source.urls_file = str(f)
+    c.source.resume = True
+    try:
+        return run_pipeline(c, config_path)[1]
+    finally:
+        f.unlink(missing_ok=True)
+
+
 def _sync_sources(cfg: Config) -> list[dict]:
     """Per-source outcome of the last sync, from output/sources_state.json."""
     from ...sources import load_state
@@ -254,27 +279,55 @@ def build(cfg: Config, config_path: str) -> APIRouter:
         if not re.match(r"^https?://(www\.)?instagram\.com/(reel|reels|p|tv)/[\w-]+", url):
             raise HTTPException(400, "not an Instagram reel URL")
 
-        def _job(u: str):
-            import tempfile
-
-            from ...config import Config as _C
-            from ...pipeline import run_pipeline
-            c = _C.load(config_path)
-            c.extract.transcript = c.extract.ocr = c.extract.vision = False  # fast caption-only
-            c.output.pdf = c.output.docs_site = False
-            f = Path(tempfile.mkstemp(suffix=".txt", dir=c.data_dir)[1])
-            f.write_text(u + "\n", encoding="utf-8")
-            c.source.type = "urls"
-            c.source.urls_file = str(f)
-            c.source.resume = True
-            try:
-                run_pipeline(c, config_path)
-            finally:
-                f.unlink(missing_ok=True)
-
-        bg.add_task(_job, url)
+        bg.add_task(_ingest_one, config_path, url)
         return {"accepted": url,
                 "note": "downloading in background; refresh in a moment. "
                         "Run sync/backfill for AI extraction."}
+
+    @router.get("/api/dead-letter")
+    def dead_letter_list() -> list[dict]:
+        """Every reel a sync could not ingest: source, id, reason, url, when."""
+        from ...deadletter import dead_letter
+
+        return dead_letter(cfg.output_dir)
+
+    def _dead_row(source: str, rid: str) -> dict:
+        # a running sync rewrites sources_state.json; editing it now would race that write
+        if _SYNC.get("running"):
+            raise HTTPException(409, "a sync is running; try again when it finishes")
+        from ...deadletter import dead_letter
+
+        row = next((r for r in dead_letter(cfg.output_dir)
+                    if r["source"] == source and r["id"] == rid), None)
+        if row is None:
+            raise HTTPException(404, f"{rid!r} is not in {source!r}'s dead-letter")
+        return row
+
+    @router.post("/api/dead-letter/{source}/{rid}/dismiss")
+    def dead_letter_dismiss(source: str, rid: str) -> dict:
+        """Stop retrying this one: it leaves the list and later syncs skip it."""
+        from ...deadletter import resolve_dead
+
+        _dead_row(source, rid)
+        resolve_dead(cfg.output_dir, source, rid, dismiss=True)
+        return {"dismissed": rid}
+
+    @router.post("/api/dead-letter/{source}/{rid}/retry")
+    def dead_letter_retry(source: str, rid: str) -> dict:
+        """Re-attempt one reel now (blocking, one Instagram request). Clears it on success."""
+        from ...deadletter import resolve_dead
+        from ...sources import pool_ids
+
+        url = _dead_row(source, rid)["url"] or f"https://www.instagram.com/reel/{rid}/"
+        if not re.match(r"^https?://(www\.)?instagram\.com/", url):
+            raise HTTPException(400, "not a reel; retry text sources with `sync --retry-failed`")
+        report = _ingest_one(config_path, url)
+        if rid in pool_ids(cfg.data_dir):
+            resolve_dead(cfg.output_dir, source, rid)
+            return {"ok": True, "id": rid}
+        o = report.reels.get(rid)
+        why = (o and o.errors.get("ingest")) or "not downloaded, no error reported"
+        resolve_dead(cfg.output_dir, source, rid, reason=why)
+        return {"ok": False, "id": rid, "reason": why}
 
     return router

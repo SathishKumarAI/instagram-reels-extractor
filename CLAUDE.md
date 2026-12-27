@@ -85,7 +85,10 @@ than retrying. `REELS_IGNORE_GPU=1` overrides both. Check with `ollama ps` and
   never the run. PDF and docs-site stages are best-effort — follow that pattern.
 - Non-trivial logic ships with one runnable check in `tests/`.
 - Sync is idempotent and incremental. Anything that fails goes to the dead-letter
-  with a reason; `--retry-failed` re-attempts.
+  (`deadletter.py`, in `output/sources_state.json`) with its reason and URL; the
+  Sync tab lists it with Retry and Dismiss, and `--retry-failed` re-attempts all.
+  Reasons are kept from 2027-01 only: older ids read as "unknown". The docs claimed
+  a reason long before the code stored one.
 - `sync` stops before spending an Instagram request when the session probe fails
   (`auth_blockers()`, exit **4**) or the GPU is busy (exit **3**). A guard that only
   warns is not a guard — the probe used to warn and continue, which is how one dead

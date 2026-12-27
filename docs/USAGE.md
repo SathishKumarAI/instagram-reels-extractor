@@ -56,7 +56,7 @@ All take `--config / -c` (default `config.yaml`).
 |---|---|---|
 | `sync` | Poll every enabled source, dedup against the pool, ingest only new reels, refresh docs + index + state. | `sync -c config-local.yaml` |
 | `sync --only <name>` | Limit to named source(s); repeatable. | `sync --only saved-all` |
-| `sync --retry-failed` | Re-attempt dead-lettered **ingest** failures. | `sync -c config.yaml --retry-failed` |
+| `sync --retry-failed` | Re-attempt dead-lettered **ingest** failures. Dismissed ids are skipped. One reel at a time: the Sync tab's Dead-letter card (Retry, Dismiss). | `sync -c config.yaml --retry-failed` |
 | `sync --backend <b>` | Override the vision backend for one run: `claude-cli` \| `api` \| `local`. | `sync --backend local` |
 | `sync --claude-only` | Skip CPU whisper + OCR, vision only — much faster. `--full` flips back. | `sync --claude-only` |
 | `add-source <url>` | Register a source in `sources.json`. | `add-source <url> --name topic-research --type collection` |
