@@ -2,7 +2,13 @@
 
 Update this when you STOP working, not when you start.
 
-- **Last touched:** 2026-09-08 (on the **Windows** box, not the Rocky Linux one)
+- **Last touched:** 2026-12-28 (on the **Windows** box, not the Rocky Linux one)
+- **2026-12-28: J6 backup (COD-729, branch `feat/backup`).** `backup -c config-local.yaml`
+  snapshots to `~/vault/reels-backup`. First: 21,369 files, 7.23 GB, 98.8 s. Next: all
+  linked, 6.5 s. `--verify` 14 s, 0 problems. **Same disk as the repo**: set
+  `backup.dir` to another drive to survive a dead disk. Re-run
+  `setup-windows.ps1 -Schedule` to register the 05:00 task (not done: it changes
+  Task Scheduler).
 - **Both of today's branches are merged to `main` and deleted** — PR **#16** (docs,
   COD-176) and PR **#17** (the session guard, COD-177), squashed as `fa9833e` and
   `583f2ad`. On `main`: **146 tests pass**, `ruff check src tests` clean,

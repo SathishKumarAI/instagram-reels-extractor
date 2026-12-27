@@ -20,7 +20,7 @@ removes even that.
 
 ```powershell
 .\scripts\setup-windows.ps1              # venv + deps + web + git hooks + local model + tests
-.\scripts\setup-windows.ps1 -Schedule    # …plus nightly sync and weekly discovery
+.\scripts\setup-windows.ps1 -Schedule    # …plus nightly sync (03:00), backup (05:00, docs/BACKUP.md) and weekly discovery
 .\scripts\setup-windows.ps1 -Autostart   # …plus API at logon
 ```
 

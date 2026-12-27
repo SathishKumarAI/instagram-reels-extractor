@@ -9,6 +9,7 @@ Read this table instead of the code.
 | `add-source`, `list-sources`, `sync`, `discover`, `login` | `sources.py` |
 | `bench sample|run|report`, `models list|pull` | `bench.py` |
 | `serve` | `serve.py` |
+| `backup` (snapshot, `--list`, `--verify`) | `backup.py`; the work is in `../backup.py` |
 | Console, `load_reels`, `open_in_browser`, `browser_spec` | `common.py` |
 | Which modules are registered, and in what order | `__init__.py` |
 

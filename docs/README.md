@@ -24,6 +24,7 @@
 | [SYNC.md](SYNC.md) | Why sync never duplicates a reel, what one run does, and the two-track (lean / heavy) environment |
 | [USAGE.md](USAGE.md) | Every command, every `config.yaml` knob, and the gotcha table |
 | [LOCAL-VISION.md](LOCAL-VISION.md) | Serving an open-weights VLM yourself and pointing the pipeline at it |
+| [BACKUP.md](BACKUP.md) | Snapshots with hard links and retention, measured times, the rules, and how to restore |
 | [PRIVACY.md](PRIVACY.md) | What is private, the single egress point, the git guard rails, the pre-publish checklist |
 | [DEPLOY.md](DEPLOY.md) | Docker with your data bind-mounted, and the Claude-CLI-in-a-container gotcha |
 
