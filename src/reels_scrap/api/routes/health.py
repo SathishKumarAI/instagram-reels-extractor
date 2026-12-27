@@ -53,7 +53,9 @@ def build(cfg: Config, config_path: str) -> APIRouter:
 
         # cookie file — presence and age; expiry is the #1 cause of a dead sync
         ck = Path(cfg.auth.cookies_file or "cookies.txt")
-        if ck.exists():
+        if cfg.auth.instaloader_session:
+            pass  # no file to age; the deep probe below is the real check
+        elif ck.exists():
             age_d = round((time.time() - ck.stat().st_mtime) / 86400, 1)
             checks["cookies"] = {"ok": age_d < 30, "age_days": age_d, "path": str(ck)}
         else:
@@ -71,11 +73,11 @@ def build(cfg: Config, config_path: str) -> APIRouter:
                 checks["local_vision"] = {"ok": False, "url": base, "error": str(e)[:120]}
 
         if deep:
-            from ...ingest.collection import session_ok
+            from ...ingest.collection import browser_spec, session_ok
 
-            ok, why = session_ok(
-                str(ck) if ck.exists() else (cfg.auth.cookies_from_browser or "chrome")
-            )
+            # a cookies.txt on disk beats Chrome, which Windows cannot read at all
+            fallback = str(ck) if ck.exists() and not cfg.auth.instaloader_session else None
+            ok, why = session_ok(browser_spec(cfg, fallback))
             checks["instagram_session"] = {"ok": ok, "detail": why}
 
         return {"ok": all(c.get("ok") for c in checks.values()), "reels": reels, "checks": checks}

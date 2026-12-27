@@ -19,8 +19,9 @@ hiding it.
 | Reaches your saved reels | yes | yes | yes | **no** |
 | Survives a reboot | yes | yes (browser keeps it) | yes | n/a |
 | Effort to rotate | re-export | log out, log in | re-run `login` | n/a |
+| Dies when the browser session rotates | **yes** | no | **no** | n/a |
 | Blast radius if leaked | **full account** | full account | full account | none |
-| Pick it when | **Windows — the only path that works** | Linux, and you want nothing on disk | you want the secret outside the project | public reels by URL |
+| Pick it when | Windows, quickest to set up | Linux, and you want nothing on disk | you want the secret outside the project | public reels by URL |
 
 ### 1. Exported `cookies.txt` — the Windows path
 
@@ -56,17 +57,31 @@ The cookie is read out of the browser at run time and stays in memory. Two traps
 - On Linux, Chrome needs `secretstorage` (bundled) and the **browser closed** while the
   cookie is read.
 
-### 3. instaloader session — the secret lives outside the repo
+### 3. instaloader session: the secret lives outside the repo
 
 ```bash
-reels-scrap login <your-username>
+PYTHONUTF8=1 .venv-win/Scripts/python.exe -m reels_scrap.cli login <your-username>
 ```
 
-This shells out to `instaloader --login`, which prompts for your password and 2FA
-**interactively, locally**, and stores an encrypted session under
-`~/.config/instaloader`. This codebase only ever *loads* that session; it never reads,
-stores or logs a password. Then set `source.login: true` and `source.username` in your
-config.
+Run this in your own terminal: it prompts for your password and 2FA
+**interactively, locally**, through `instaloader --login`, and stores the session
+under `%LOCALAPPDATA%\Instaloader` (Windows) or `~/.config/instaloader`. This
+codebase only ever *loads* that session; it never reads, stores or logs a password.
+Then set it in your config:
+
+```yaml
+auth:
+  instaloader_session: "<your-username>"   # wins over cookies_file
+```
+
+`sync`, the Sync tab, `discover` and the health probe all read their cookies from
+that session, and yt-dlp gets them in memory, so no cookie file is written.
+
+Why it is more robust than an export: `cookies.txt` is a frozen copy of the
+**browser's** session, so it dies when the browser logs out or Instagram rotates
+that session. The instaloader login is a separate session of its own. Instagram can
+still end it; the auth probe then stops the sync with exit 4 and says
+`re-run reels-scrap login`.
 
 Worth choosing when you would rather no credential material sat inside a project
 directory that you might zip, copy to another machine, or share.

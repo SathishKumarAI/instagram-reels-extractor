@@ -2,7 +2,21 @@
 
 Update this when you STOP working, not when you start.
 
-- **Last touched:** 2026-09-08 (on the **Windows** box, not the Rocky Linux one)
+- **Last touched:** 2026-12-25 (on the **Windows** box, not the Rocky Linux one)
+- **2026-12-25: sync can now log in with its own instaloader session** (COD-725,
+  branch `feat/instaloader-session`, PR open). `cookies.txt` was dead again (127 days
+  old, probe `Exceeded 30 redirects.`, exit 4, zero source requests). New
+  `auth.instaloader_session: <username>` wins over `cookies_file`; the probe, feed
+  paging, `discover`, the Sync tab and yt-dlp all read cookies from that session, in
+  memory. The Sync tab used to hardcode `chrome`; it now uses the config's auth like
+  the CLI. **152 tests pass, ruff clean.** **Not verified live:** no session exists
+  yet, and creating one needs your password.
+- **The next action is yours:** in your own terminal (it prompts for a password), run
+  `PYTHONUTF8=1 .venv-win/Scripts/python.exe -m reels_scrap.cli login <username>`,
+  set `auth.instaloader_session: "<username>"` in `config-local.yaml`, then run
+  `sync -c config-local.yaml`. Expect `auth ok (instaloader:<username>)` first.
+  Instagram sometimes refuses an instaloader login with a checkpoint; approve it in
+  the app and retry. Re-exporting `cookies.txt` still works as before.
 - **Both of today's branches are merged to `main` and deleted** — PR **#16** (docs,
   COD-176) and PR **#17** (the session guard, COD-177), squashed as `fa9833e` and
   `583f2ad`. On `main`: **146 tests pass**, `ruff check src tests` clean,

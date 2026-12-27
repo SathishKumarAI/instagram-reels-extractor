@@ -10,6 +10,7 @@ source:
 auth:                   # PRIVATE reel access (your account / accounts you follow)
   cookies_from_browser: "chrome"   # firefox | chrome | brave | edge — must be logged into IG
   cookies_file: ""           # OR path to exported cookies.txt
+  instaloader_session: ""    # OR your username after `reels-scrap login`; wins over cookies_file
   browser_profile: "Default"        # optional named browser profile
 
 extract:

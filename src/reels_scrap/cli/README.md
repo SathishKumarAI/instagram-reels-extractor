@@ -9,7 +9,8 @@ Read this table instead of the code.
 | `add-source`, `list-sources`, `sync`, `discover`, `login` | `sources.py` |
 | `bench sample|run|report`, `models list|pull` | `bench.py` |
 | `serve` | `serve.py` |
-| Console, `load_reels`, `open_in_browser`, `browser_spec` | `common.py` |
+| Console, `load_reels`, `open_in_browser` | `common.py` |
+| Which Instagram auth a run uses (`browser_spec`) | `../ingest/collection.py` |
 | Which modules are registered, and in what order | `__init__.py` |
 
 ## Rules that keep the table true
