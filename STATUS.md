@@ -2,7 +2,7 @@
 
 Update this when you STOP working, not when you start.
 
-- **Last touched:** 2026-12-27 (on the **Windows** box, not the Rocky Linux one)
+- **Last touched:** 2026-12-28 (on the **Windows** box, not the Rocky Linux one)
 - **2026-12-25: sync can now log in with its own instaloader session** (COD-725,
   branch `feat/instaloader-session`, PR open). `cookies.txt` was dead again (127 days
   old, probe `Exceeded 30 redirects.`, exit 4, zero source requests). New
@@ -29,6 +29,11 @@ Update this when you STOP working, not when you start.
   The build plan is [docs/PLAN-2027-01.md](docs/PLAN-2027-01.md); next is J8 on
   `feat/dead-letter-ui` (COD-728). Open PRs: #21 (instaloader session), #22 (data
   export import), #23 (this plan). Sync is still blocked on a dead `cookies.txt`.
+- **2026-12-28: J8 dead-letter (COD-728, branch `feat/dead-letter-ui`).** Failed reels
+  now keep reason, URL and date (`deadletter.py`); the Sync tab lists them with Retry
+  and Dismiss. Live: 11 dead ids across 7 sources, all "unknown" because they failed
+  before reasons were kept. Retry was **not** pressed live: it costs an Instagram
+  request and the session is dead. 153 tests pass.
 - **Both of today's branches are merged to `main` and deleted** — PR **#16** (docs,
   COD-176) and PR **#17** (the session guard, COD-177), squashed as `fa9833e` and
   `583f2ad`. On `main`: **146 tests pass**, `ruff check src tests` clean,

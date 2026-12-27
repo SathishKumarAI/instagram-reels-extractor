@@ -4,6 +4,7 @@ import { ModelSelect, useProfiles } from "@/components/ModelSelect";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Activity, Play } from "lucide-react";
+import { DeadLetterList } from "@/components/DeadLetterList";
 
 const STAGE_LABEL: Record<string, string> = {
   enumerate: "Enumerate",
@@ -262,6 +263,8 @@ export default function SyncPage() {
           </CardContent>
         </Card>
       </div>
+
+      <DeadLetterList live={live} />
     </div>
   );
 }

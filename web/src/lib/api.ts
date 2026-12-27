@@ -187,6 +187,15 @@ export interface VisionProfile {
   notes: string;
 }
 
+/** A reel a sync could not ingest. `reason` is the first 300 chars of the error. */
+export interface DeadReel {
+  source: string;
+  id: string;
+  reason: string;
+  url: string;
+  at: string;
+}
+
 export interface SyncSourceState {
   name: string;
   last_run: string | null;
@@ -341,6 +350,13 @@ export const api = {
   // any profile name from /api/profiles, not just the three original backends
   sync: (backend: string, only?: string[]) => post<SyncStatus>("/api/sync", { backend, only }),
   syncStatus: () => get<SyncStatus>("/api/sync/status"),
+  deadLetter: () => get<DeadReel[]>("/api/dead-letter"),
+  retryDead: (source: string, id: string) =>
+    post<{ ok: boolean; id: string; reason?: string }>(
+      `/api/dead-letter/${encodeURIComponent(source)}/${encodeURIComponent(id)}/retry`),
+  dismissDead: (source: string, id: string) =>
+    post<{ dismissed: string }>(
+      `/api/dead-letter/${encodeURIComponent(source)}/${encodeURIComponent(id)}/dismiss`),
   profiles: () => get<VisionProfile[]>("/api/profiles"),
   // profile names, not the three fixed backends — any installed model can be an arm
   // read-only: diffs what is stored. `compare` below re-runs the models and costs money.
