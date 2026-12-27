@@ -47,7 +47,7 @@ export const FilterBar = forwardRef<HTMLInputElement, Props>(function FilterBar(
         {children}
       </div>
       <div className="flex flex-wrap items-center gap-2 text-sm text-subtext">
-        <span role="status">{found === total ? `${total.toLocaleString()} reels` : `${found.toLocaleString()} of ${total.toLocaleString()} reels`}</span>
+        <span role="status">{found === total ? `${total.toLocaleString()} ${total === 1 ? "reel" : "reels"}` : `${found.toLocaleString()} of ${total.toLocaleString()} reels`}</span>
         {active.map((f) => { const name = f.options.find((o) => o.value === f.value)?.label ?? f.value; return (
           <button key={f.key} type="button" aria-label={`Remove filter ${f.label}: ${name}`} onClick={() => onFilter(f.key, "")} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-surface0 px-2.5 font-medium text-text hover:bg-surface1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">{f.label}: {name}<X size={14} aria-hidden /></button>); })}
         {(active.length > 0 || query) && <Button variant="quiet" className="min-h-9 px-2" onClick={onClear}>Clear all</Button>}

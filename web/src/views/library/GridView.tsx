@@ -2,12 +2,13 @@
  *  and cost per category), in Simple (kit card) or Full details (every badge, chip and
  *  number the classic Reels card had, L5) and with Archive on the card (L6). A read reel's
  *  picture is dimmed. Does not own filtering or the open reel (`LibraryPage.tsx`). */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Archive, ArchiveRestore, Calendar, Coins, Heart, MessageCircle, Star } from "lucide-react";
 import { api, type ReelSummary, type Stats } from "@/lib/api";
 import { fmtNum } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { CollectionChip } from "@/components/TagChip";
 import { ModelBadge } from "@/components/ModelBadge";
 import { HandTagChip } from "@/components/HandTags";
@@ -86,14 +87,27 @@ export function byCategory(reels: ReelSummary[]): [string, ReelSummary[]][] {
   return [...m.entries()].sort((a, b) => (a[0] === "uncategorized" ? 1 : b[0] === "uncategorized" ? -1 : b[1].length - a[1].length));
 }
 
-export function GridView({ reels, grouped, stats, ...card }: Omit<CardProps, "reel"> & { reels: ReelSummary[]; grouped: boolean; stats: Stats | null }) {
+/** Cards drawn at once; "Show more" adds a page, so 50,000 reels never sit in the page together. */
+export const PAGE = 120;
+
+export function GridView({ reels: all, grouped, stats, ...card }: Omit<CardProps, "reel"> & { reels: ReelSummary[]; grouped: boolean; stats: Stats | null }) {
+  const [limit, setLimit] = useState(PAGE);
+  useEffect(() => setLimit(PAGE), [all.length]); // a new filter starts from the first page; a star does not
+  const reels = all.slice(0, limit);
+  const more = all.length > limit && (
+    <div className="mt-6 flex flex-wrap items-center gap-3">
+      <Button variant="plain" onClick={() => setLimit((n) => n + PAGE)}>Show more</Button>
+      <span className="text-sm text-subtext">Showing {reels.length.toLocaleString()} of {all.length.toLocaleString()}</span>
+    </div>
+  );
   const grid = (rs: ReelSummary[]) => (
     <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 2xl:grid-cols-4">
       {rs.map((r) => <GridCard key={r.id} reel={r} {...card} />)}
     </div>
   );
-  if (!grouped) return grid(reels);
+  if (!grouped) return <>{grid(reels)}{more}</>;
   const cost = new Map((stats?.categories ?? []).map((c) => [c.genre, c]));
+  const counts = new Map(byCategory(all).map(([cat, rs]) => [cat, rs.length]));
   return (
     <div className="space-y-8">
       {byCategory(reels).map(([cat, rs]) => {
@@ -101,13 +115,14 @@ export function GridView({ reels, grouped, stats, ...card }: Omit<CardProps, "re
         return (
           <section key={cat} aria-label={cat}>
             <h2 className="mb-3 flex flex-wrap items-center gap-2 border-b border-surface0 pb-2 text-lg font-semibold capitalize text-text">
-              {cat}<span className="text-sm font-normal normal-case text-subtext">{rs.length} reels</span>
+              {cat}<span className="text-sm font-normal normal-case text-subtext">{counts.get(cat)} reels</span>
               {c && c.tokens_in + c.tokens_out > 0 && <span className="text-sm font-normal normal-case text-subtext">{tok(c.tokens_in)}/{tok(c.tokens_out)} tokens{c.cost_usd > 0 && `, about $${c.cost_usd.toFixed(2)}`}</span>}
             </h2>
             {grid(rs)}
           </section>
         );
       })}
+      {more}
     </div>
   );
 }

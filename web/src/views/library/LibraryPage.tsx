@@ -6,7 +6,7 @@
  *  stay at their own addresses (owner decision 2026-12-28). */
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
-import { Download, Eye, EyeOff, LayoutGrid, Plus, Star } from "lucide-react";
+import { Download, Eye, EyeOff, LayoutGrid, Plus, Star, Table2 } from "lucide-react";
 import { toast } from "sonner";
 import { api, type Stats } from "@/lib/api";
 import { HIDE_THUMBS, useDeviceSetting } from "@/lib/device";
@@ -23,11 +23,13 @@ import TagsPage from "../TagsPage";
 import { applyFilters, isFiltered, modelOf, PERIODS, SORTS, STATUSES, type LibFilters, type Sort } from "./filters";
 import { byCategory, GridView, type Details } from "./GridView";
 import { SavedSearches } from "./SavedSearches";
+import { sortRows, TableView } from "./TableView";
 import { useLibraryFilters, type View } from "./useLibraryFilters";
 import { useReels } from "./useReels";
 
 const VIEW_LABELS: { value: View; label: string; icon?: React.ReactNode }[] = [
   { value: "grid", label: "Grid", icon: <LayoutGrid size={16} aria-hidden /> },
+  { value: "table", label: "Table", icon: <Table2 size={16} aria-hidden /> },
 ];
 
 const counted = (values: string[], label = (v: string) => v): Option[] => {
@@ -64,11 +66,16 @@ export default function LibraryPage() {
   const open = params.get("reel");
   const inText = params.get("in") === "text";
   const grouped = params.get("group") === "category";
+  const tsort = params.get("tsort");
 
   useEffect(() => { api.stats().then(setStats).catch(() => setStats(null)); }, []);
 
   const list = useMemo(() => applyFilters(reels, filters), [reels, filters]);
-  const order = useMemo(() => inText ? textHits : view === "grid" && grouped ? byCategory(list).flatMap(([, rs]) => rs.map((r) => r.id)) : list.map((r) => r.id), [inText, textHits, view, grouped, list]);
+  // Previous and Next follow what the view shows: grouped grid, a table heading's sort, or the list
+  const order = useMemo(() => inText ? textHits
+    : view === "grid" && grouped ? byCategory(list).flatMap(([, rs]) => rs.map((r) => r.id))
+    : view === "table" ? sortRows(list, tsort).map((r) => r.id)
+    : list.map((r) => r.id), [inText, textHits, view, grouped, tsort, list]);
   const byId = useMemo(() => new Map(reels.map((r) => [r.id, r])), [reels]);
 
   // the `/` key focuses search; the reel window owns J, K, S and the arrows
@@ -89,6 +96,13 @@ export default function LibraryPage() {
     setParam("reel", id);
     const r = byId.get(id);
     if (r && !r.read) flag(id, "read", true).catch(() => {});
+  };
+  // one request per reel: there is no bulk route yet (G8)
+  const bulk = (ids: string[], key: "starred" | "archived", v: boolean) => {
+    Promise.allSettled(ids.map((id) => flag(id, key, v))).then((rs) => {
+      const bad = rs.filter((r) => r.status === "rejected").length;
+      toast(bad ? `${ids.length - bad} of ${ids.length} saved; ${bad} not saved and put back.` : `${key === "starred" ? "Starred" : "Archived"} ${ids.length} reels`);
+    });
   };
   const flagFromCard = (id: string, key: "starred" | "archived", v: boolean) =>
     flag(id, key, v).catch(() => toast("Not saved. Nothing changed."));
@@ -128,6 +142,7 @@ export default function LibraryPage() {
     : state === "error" ? <EmptyState kind="error" title="The library could not be loaded" actions={<Button variant="main" onClick={() => location.reload()}>Try again</Button>}>The server did not answer. Nothing was changed.</EmptyState>
     : empty ? <EmptyState title="No reels yet" actions={<Button variant="main" onClick={() => setAdding(true)}><Plus size={16} aria-hidden />Add a reel</Button>}>Add a reel link, or import your saved reels from Sources.</EmptyState>
     : list.length === 0 ? <EmptyState title="No reels match" actions={<Button variant="plain" onClick={clear}>Clear filters</Button>}>Try fewer filters or other words.</EmptyState>
+    : view === "table" ? <TableView reels={list} filters={filters} sortKey={tsort} onSort={(k) => setParam("tsort", k)} onOpen={openReel} onFilter={(p) => set(p)} onBulk={bulk} />
     : <GridView reels={list} grouped={grouped} stats={stats} details={details} hideThumbs={hide === "hide"} onOpen={openReel} onFlag={flagFromCard} onFilter={(p) => set(p)} />;
 
   return (
@@ -159,8 +174,8 @@ export default function LibraryPage() {
       {!inText && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Choice label="Sort" options={SORTS} value={filters.sort} onChange={(v) => set({ sort: (v || "newest") as Sort })} />
-          <Switch label="Group by category" checked={grouped} onChange={(on) => setParam("group", on ? "category" : null)} />
-          <ViewSwitch label="Card details" views={[{ value: "simple" as Details, label: "Simple" }, { value: "full" as Details, label: "Full" }]} value={details} onChange={setDetails} />
+          {view === "grid" && <Switch label="Group by category" checked={grouped} onChange={(on) => setParam("group", on ? "category" : null)} />}
+          {view === "grid" && <ViewSwitch label="Card details" views={[{ value: "simple" as Details, label: "Simple" }, { value: "full" as Details, label: "Full" }]} value={details} onChange={setDetails} />}
           <ExportMenu ids={list.map((r) => r.id)} filtered={isFiltered(filters)} />
           {stats && stats.tokens_in + stats.tokens_out > 0 && (
             <span className="text-sm text-subtext" title={stats.cost_note}>
