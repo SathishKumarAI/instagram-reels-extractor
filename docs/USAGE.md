@@ -91,6 +91,7 @@ no longer counts it as new and will never revisit it; it stays summary-less unti
 | `search "<query>"` | Semantic search across summaries, structured fields, transcripts and facts. | `search "system design caching" -k 8` |
 | `ask "<question>"` | RAG answer with citations, from the CLI. | `ask "what did I save about pickleball dinks"` |
 | `serve` | FastAPI backend + built UI on one port (`--host`/`--port`/`--reload`). Binds `127.0.0.1`. | `serve -p 8000` |
+| `backup` | Snapshot `data/` + `output/` to `backup.dir` (hard links for unchanged files), then retention; `--list`, `--verify`. See [BACKUP.md](BACKUP.md). | `backup -c config-local.yaml` |
 | `collection <url>` | Saved collection → fetch, extract new, build a self-contained HTML doc, open it. Idempotent. | `collection <url>` |
 | `fetch-collection <url>` | Enumerate a collection into reel URLs (`--out`, default `reels.txt`). | `fetch-collection <url> -b chrome` |
 | `consolidate` | Rebuild every collection document + index from already-extracted data. | `consolidate` |

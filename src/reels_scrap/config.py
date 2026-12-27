@@ -162,6 +162,18 @@ class PathsCfg(BaseModel):
     output_dir: str = "output"
 
 
+class BackupCfg(BaseModel):
+    """Where `backup` writes snapshots, and how many it keeps. See docs/BACKUP.md.
+
+    The default is on the same disk as the repo: it survives a bad sync or a deleted
+    folder, not a dead disk. Point `dir` at another drive for that.
+    """
+
+    dir: str = "~/vault/reels-backup"
+    keep_daily: int = Field(default=7, ge=1)
+    keep_weekly: int = Field(default=4, ge=0)
+
+
 BROWSERS = {"firefox", "chrome", "chromium", "brave", "edge", "vivaldi", "opera", "safari"}
 
 
@@ -202,6 +214,7 @@ class Config(BaseModel):
     output: OutputCfg = OutputCfg()
     batch: BatchCfg = BatchCfg()
     paths: PathsCfg = PathsCfg()
+    backup: BackupCfg = BackupCfg()
 
     @classmethod
     def load(cls, path: str | Path) -> Config:
