@@ -92,7 +92,8 @@ export default function HomePage() {
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Recently added</h2>
           <div className="grid grid-cols-4 gap-2">
             {recent.map((r) => (
-              <button key={r.id} onClick={() => nav(`/reels?focus=${r.id}`)} className="overflow-hidden rounded-lg">
+              <button key={r.id} onClick={() => nav(`/reels?focus=${r.id}`)} className="overflow-hidden rounded-lg"
+                aria-label={`Open ${r.title || r.id}`}>
                 <img src={api.media(r.id, "thumbnail")} alt="" className="h-24 w-full bg-surface0 object-cover hover:opacity-80" onError={(e) => ((e.target as HTMLImageElement).style.opacity = "0")} />
               </button>
             ))}

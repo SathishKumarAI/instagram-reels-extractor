@@ -8,6 +8,7 @@ import { useSearchParams } from "react-router-dom";
 import { api, type ReelDetail } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { CollectionChip } from "@/components/TagChip";
 import { ModelBadge } from "@/components/ModelBadge";
 import { HandTags } from "@/components/HandTags";
@@ -30,20 +31,19 @@ export function ReelDrawer({ id, onClose, onHandTags }: {
   }, [id]);
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-crust/60" onClick={onClose}>
-      <div
-        className="h-full w-full max-w-2xl overflow-y-auto border-l border-surface0 bg-base p-6"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Dialog labelledBy="reel-drawer-title" onClose={onClose}
+      className="fixed inset-0 z-50 flex justify-end bg-crust/60"
+      panelClassName="h-full w-full max-w-2xl overflow-y-auto border-l border-surface0 bg-base p-6"
+    >
         <div className="mb-4 flex items-start justify-between gap-4">
-          <h2 className="text-xl font-bold text-text">{r?.title ?? id}</h2>
+          <h2 id="reel-drawer-title" className="text-xl font-bold text-text">{r?.title ?? id}</h2>
           <div className="flex items-center gap-2">
             {r && (
               <Button variant="ghost" size="sm" onClick={() => navigator.clipboard.writeText(reelMarkdown(r)).catch(() => {})}>
                 <Copy size={14} /> Copy all
               </Button>
             )}
-            <Button variant="ghost" size="icon" onClick={onClose}><X size={18} /></Button>
+            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><X size={18} /></Button>
           </div>
         </div>
         {!r ? (
@@ -164,8 +164,7 @@ export function ReelDrawer({ id, onClose, onHandTags }: {
             )}
           </div>
         )}
-      </div>
-    </div>
+    </Dialog>
   );
 }
 
