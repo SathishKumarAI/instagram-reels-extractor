@@ -19,9 +19,16 @@ from ..schemas import CategoryStat, ModelStat, Stats
 # provenance started reading the CLI envelope instead of the config. A local model
 # is $0 and is priced as such rather than falling through to the sonnet default.
 # Only an estimate: a record with a real `cost_usd` from the CLI uses that instead.
-PRICES = {"opus": (5.0, 25.0), "sonnet": (3.0, 15.0), "haiku": (1.0, 5.0)}
+# Exact ids come first (first substring match wins): Haiku 5.5, the one model for
+# new work since 2026-12-28, is $0.10/$0.50 (prompts up to 100K tokens). The family
+# rows stay so the 719 stored sonnet-4-6 records keep the cost they were shown with.
+PRICES = {"haiku-5-5": (0.10, 0.50),
+          "opus": (5.0, 25.0), "sonnet": (3.0, 15.0), "haiku": (1.0, 5.0)}
 LOCAL_HINTS = ("qwen", "minicpm", "gemma", "reels-vision", "deepseek", "llava", "llama")
 NO_PROVENANCE = "(no provenance)"   # records written before tokens.model existed
+# the default when those records were written; pricing them at the CURRENT config
+# would reprice old work every time the default model changes
+LEGACY_MODEL = "claude-sonnet-4-6"
 
 
 def price(model: str) -> tuple[float, float]:
@@ -66,7 +73,7 @@ def build(cfg: Config, config_path: str) -> APIRouter:
             # ones), so pricing it all at the configured model charged $0 runs
             # sonnet rates and billed a local backfill as if it had been Claude
             c = r.tokens.get("cost_usd")
-            pin, pout = price(str(r.tokens.get("model") or cfg.extract.vision_model))
+            pin, pout = price(str(r.tokens.get("model") or LEGACY_MODEL))
             c = float(c) if c else round(i / 1e6 * pin + o / 1e6 * pout, 4)
             cats[g]["reels"] += 1
             cats[g]["in"] += i

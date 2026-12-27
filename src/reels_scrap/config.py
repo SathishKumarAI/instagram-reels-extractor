@@ -96,7 +96,7 @@ class ExtractCfg(BaseModel):
     # GPU batching: 12.6x realtime vs 1.6x sequential (RTX 5070 Ti, large-v3).
     # Ignored on CPU, where the plain model is used.
     whisper_batch_size: int = Field(default=8, ge=1, le=32)
-    vision_model: str = "claude-sonnet-4-6"
+    vision_model: str = "claude-haiku-5-5"
     # auto (api if ANTHROPIC_API_KEY else claude-cli) | claude-cli | api | local
     vision_backend: str = "auto"
     # Text-only calls (chat answers, topic overviews): "" | auto | claude-cli | api.

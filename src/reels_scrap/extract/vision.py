@@ -140,7 +140,8 @@ def _via_cli(reel: Reel, cfg: Config, items) -> tuple[dict, dict]:
     # cache), so `input` here is an UPPER BOUND, not the raw vision-call tokens. For
     # precise per-reel cost use vision_backend=api (msg.usage is the true call cost).
     proc = subprocess.run(
-        [claude, "-p", "--allowedTools", "Read", "--output-format", "json"],
+        [claude, "-p", "--model", cfg.extract.vision_model,
+         "--allowedTools", "Read", "--output-format", "json"],
         input=prompt,   # not argv: Windows caps a command line at ~32k chars
         capture_output=True, text=True, timeout=CLI_TIMEOUT,
         # a caption with an emoji in the reply is enough to kill the decode on
@@ -170,8 +171,8 @@ def _via_cli(reel: Reel, cfg: Config, items) -> tuple[dict, dict]:
             "output": int(u.get("output_tokens", 0)),
             "cost_usd": float(env.get("total_cost_usd", 0.0)),            # real, from CLI
         }
-        # which model ACTUALLY ran. cfg.extract.vision_model is a wish: the CLI runs
-        # whatever the Claude Code session is on, so 719 stored records claim
+        # which model ACTUALLY ran. Before `--model` was passed the CLI ran whatever
+        # the Claude Code session was on, so 719 stored records claim
         # `claude-sonnet-4-6` for turns that ran on something else entirely. The
         # envelope names it; take the arm that did the most work when several appear
         # (a turn can use a small model for a sub-step).
