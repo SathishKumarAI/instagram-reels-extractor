@@ -21,10 +21,10 @@ export const NAV: NavItem[] = [
 export const CLASSIC: (NavItem & { next?: { to: string; label: string } })[] = [
   { to: "/home", label: "Overview", icon: Home },
   { to: "/reels", label: "Reels", icon: Clapperboard, next: { to: "/library", label: "Library" } },
-  { to: "/reader", label: "Reader", icon: ScrollText },
+  { to: "/reader", label: "Reader", icon: ScrollText, next: { to: "/library?view=reader", label: "Library Reader" } },
   { to: "/tags", label: "Tags", icon: Tag, next: { to: "/library?manage=tags", label: "Manage tags" } },
   { to: "/table", label: "Table", icon: Table2, next: { to: "/library?view=table", label: "Library Table" } },
-  { to: "/board", label: "Board", icon: KanbanSquare },
+  { to: "/board", label: "Board", icon: KanbanSquare, next: { to: "/library?view=board", label: "Library Board" } },
   { to: "/search", label: "Search", icon: Search, next: { to: "/library?in=text", label: "Library search" } },
   { to: "/research", label: "Ask", icon: MessagesSquare },
   { to: "/knowledge", label: "Knowledge", icon: BookOpen },

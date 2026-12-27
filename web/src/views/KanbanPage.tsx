@@ -5,13 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Archive, ArchiveRestore, Star } from "lucide-react";
-
-type ColKey = "unread" | "starred" | "archived";
-const COLS: { key: ColKey; label: string }[] = [
-  { key: "unread", label: "To read" },
-  { key: "starred", label: "Starred" },
-  { key: "archived", label: "Archived" },
-];
+import { COLUMNS as COLS, columnOf, type Column as ColKey } from "./library/board";
 
 export default function KanbanPage() {
   const [reels, setReels] = useState<ReelSummary[]>([]);
@@ -24,17 +18,15 @@ export default function KanbanPage() {
     api.annotate(id, { [key]: val }).catch(() => {});
   };
 
-  const cols: Record<ColKey, ReelSummary[]> = {
-    unread: reels.filter((r) => !r.archived && !r.read && !r.starred),
-    starred: reels.filter((r) => !r.archived && r.starred),
-    archived: reels.filter((r) => r.archived),
-  };
+  // COD-747: every reel in exactly one column; a read reel had no column before
+  const cols: Record<ColKey, ReelSummary[]> = { unread: [], read: [], starred: [], archived: [] };
+  for (const r of reels) cols[columnOf(r)].push(r);
 
   return (
     <div className="p-6">
       <PageHeader subtitle="Work your archive by status. Move cards with the buttons." />
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {COLS.map((c) => (
           <div key={c.key} className="rounded-lg border border-surface0 bg-mantle/40 p-3">
             <div className="mb-3 flex items-center gap-2">
