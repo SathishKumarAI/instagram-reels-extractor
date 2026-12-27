@@ -177,9 +177,19 @@ export interface Source {
   reels?: number | null;
 }
 
+/** The message a failed call shows: FastAPI's `detail` when it sent one, else the body. */
+async function failure(r: Response): Promise<Error> {
+  const body = await r.text();
+  try {
+    const d = JSON.parse(body).detail;
+    if (typeof d === "string") return new Error(d);
+  } catch { /* not JSON: fall through */ }
+  return new Error(`${r.status}: ${body.slice(0, 200)}`);
+}
+
 async function get<T>(url: string): Promise<T> {
   const r = await fetch(url);
-  if (!r.ok) throw new Error(`${r.status}: ${(await r.text()).slice(0, 200)}`);
+  if (!r.ok) throw await failure(r);
   return r.json();
 }
 
@@ -189,7 +199,7 @@ async function post<T>(url: string, body?: unknown): Promise<T> {
     headers: { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!r.ok) throw new Error(`${r.status}: ${(await r.text()).slice(0, 200)}`);
+  if (!r.ok) throw await failure(r);
   return r.json();
 }
 
@@ -201,6 +211,13 @@ export interface VisionProfile {
   model: string;
   installed: boolean;
   notes: string;
+}
+
+/** One CHANGELOG.md section, parsed by `src/reels_scrap/changelog.py`. */
+export interface ChangelogSection { title: string; header: string[]; rows: string[][]; text: string[] }
+export interface VersionInfo {
+  version: string;
+  changelog: { version: string; date: string; intro: string[]; sections: ChangelogSection[] } | null;
 }
 
 /** A reel a sync could not ingest. `reason` is the first 300 chars of the error. */
@@ -347,7 +364,7 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, history, k: 8 }),
     });
-    if (!r.ok) throw new Error(`${r.status}: ${(await r.text()).slice(0, 200)}`);
+    if (!r.ok) throw await failure(r);
     return (await r.json()) as Answer;
   },
   media: (id: string, kind: "thumbnail" | "video" | "pdf") =>
@@ -367,6 +384,7 @@ export const api = {
   sync: (backend: string, only?: string[]) => post<SyncStatus>("/api/sync", { backend, only }),
   syncStatus: () => get<SyncStatus>("/api/sync/status"),
   deadLetter: () => get<DeadReel[]>("/api/dead-letter"),
+  version: () => get<VersionInfo>("/api/version"),
   retryDead: (source: string, id: string) =>
     post<{ ok: boolean; id: string; reason?: string }>(
       `/api/dead-letter/${encodeURIComponent(source)}/${encodeURIComponent(id)}/retry`),
@@ -394,7 +412,7 @@ export const api = {
   // raw bytes, not multipart: the API reads the body as-is
   importExport: async (file: File): Promise<{ found: number; note: string }> => {
     const r = await fetch("/api/import-export", { method: "POST", body: file });
-    if (!r.ok) throw new Error(`${r.status}: ${(await r.text()).slice(0, 200)}`);
+    if (!r.ok) throw await failure(r);
     return r.json();
   },
   renameTag: (from: string, to: string) =>

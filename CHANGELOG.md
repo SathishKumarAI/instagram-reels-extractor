@@ -3,6 +3,16 @@
 One entry per tagged version. The reasoning behind each change is in its PR and
 commit body; the measurements are in `docs/research/` and `docs/BACKUP.md`.
 
+The sidebar's "What's new" draws the section for the running version, so a version
+bump needs its section here; `tests/test_changelog.py` fails without one.
+
+## Unreleased
+
+| Change | Where |
+|---|---|
+| Sidebar shows the running version; its "What's new" dialog draws this file's section for that version | `GET /api/version`, `changelog.py`, `components/WhatsNew.tsx` |
+| FastAPI reported version 1.0; it now reports the package version | `api/app.py` |
+
 ## v0.1.0 (2026-12-28)
 
 The first tagged version: 66 commits since 2026-06-16, 20 of them squash-merged PRs.

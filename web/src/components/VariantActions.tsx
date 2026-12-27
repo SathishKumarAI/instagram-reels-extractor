@@ -44,7 +44,7 @@ export function PromoteButton({ id, variant, onDone }: { id: string; variant: st
   const a = useAction(() => api.promote(id, variant), onDone);
   return (
     <span className="inline-flex items-center gap-2">
-      <button className={btn} disabled={a.busy} onClick={a.go}
+      <button className={btn} disabled={a.busy} onClick={a.go} aria-label={`Use the ${variant} version`}
         title={`make ${variant} the record; the current one is kept as a variant`}>
         Use this version
       </button>

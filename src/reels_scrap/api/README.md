@@ -13,7 +13,7 @@ Read this table instead of the code.
 | Variant diff, compare a reel (409 on a busy GPU), promote a variant, batch, scoreboard, model profiles | `routes/compare.py` |
 | Which fields a promote swaps, and where the old record goes | `../promote.py` `PROMOTED_FIELDS` |
 | Discovery candidates and Save / No / Later | `routes/discover.py` |
-| `/api/health` checks (disk, index, cookies, local vision) | `routes/health.py` |
+| `/api/health` checks (disk, index, cookies, local vision); `/api/version` (version + its CHANGELOG section) | `routes/health.py`; parsing in `../changelog.py` |
 | Response models the UI's types mirror | `schemas.py` |
 | Id guard, reel loading, hit shaping | `deps.py` |
 | Quality badge (thin / ok / rich) and its thresholds | `deps.py` `quality` |

@@ -17,6 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from .. import __version__
 from ..config import Config
 from .routes import ROUTERS
 from .routes.sync import STAGES, SourceIn, SyncIn, _stage_and_progress
@@ -26,7 +27,7 @@ __all__ = ["STAGES", "SourceIn", "SyncIn", "_stage_and_progress", "create_app"]
 
 def create_app(config_path: str = "config.yaml") -> FastAPI:
     cfg = Config.load(config_path)
-    app = FastAPI(title="Reels Research Platform", version="1.0")
+    app = FastAPI(title="Reels Research Platform", version=__version__)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],

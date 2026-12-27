@@ -60,25 +60,25 @@ export function DeadLetterList({ live }: { live: boolean }) {
               <tbody>
                 {rows.map((r) => {
                   const key = `${r.source}/${r.id}`;
+                  // rows from before 2027-01 kept no URL; the id is still a reel shortcode
+                  const href = r.url || `https://www.instagram.com/reel/${r.id}/`;
                   return (
                     <tr key={key} className="border-t border-surface0 align-top">
                       <td className="py-1.5 pr-3">
-                        {r.url ? (
-                          <a href={r.url} target="_blank" rel="noreferrer" className="text-blue hover:underline">{r.id}</a>
-                        ) : <span className="text-text">{r.id}</span>}
+                        <a href={href} target="_blank" rel="noreferrer" className="text-blue hover:underline">{r.id}</a>
                       </td>
                       <td className="py-1.5 pr-3 text-subtext">{r.source}</td>
-                      <td className="max-w-md py-1.5 pr-3 text-xs text-peach" title={r.reason}>
+                      <td className="max-w-[16rem] truncate py-1.5 pr-3 text-xs text-peach sm:max-w-md" title={r.reason}>
                         {r.reason.split("\n")[0]}
                       </td>
                       <td className="py-1.5 pr-3 text-xs text-overlay0">{r.at || "before 2027-01"}</td>
                       <td className="whitespace-nowrap py-1.5">
                         <Button size="sm" variant="ghost" disabled={live || !!busy}
-                          onClick={() => act(r, "retry")} aria-label={`Retry ${r.id}`}>
+                          onClick={() => act(r, "retry")} aria-label={`Retry ${r.id} from ${r.source}`}>
                           <RotateCcw size={13} /> {busy === key ? "Retrying…" : "Retry"}
                         </Button>
                         <Button size="sm" variant="ghost" disabled={live || !!busy}
-                          onClick={() => act(r, "dismiss")} aria-label={`Dismiss ${r.id}`}>
+                          onClick={() => act(r, "dismiss")} aria-label={`Dismiss ${r.id} from ${r.source}`}>
                           <X size={13} /> Dismiss
                         </Button>
                       </td>
