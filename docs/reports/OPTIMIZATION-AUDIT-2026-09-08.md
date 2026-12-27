@@ -50,7 +50,7 @@ Everything else in this report is unfiled: evidence for a decision, not a queue.
 | 10 | `ReelsPage` is the one view whose filter/group/sort is **not** memoized | `web/src/views/ReelsPage.tsx:127` | 1 `useMemo` | Removes a re-sort + 8 KB join per keystroke; also fixes a listener churn | Medium |
 | 11 | `build_master_index` loads **727 records to read 54 thumbnails** | `docs.py:72` | 2 lines | 0.128 s → 0.010 s per sync | Medium | Fixed 2026-12-28 (B4): 0.139 s to 0.064 s on the live library, same index.html bytes |
 | 12 | `_log_tail` reads all of `run.log` to keep 150 lines, on every Sync poll | `api/routes/sync.py:55` | 3 lines | 10× per poll; grows to the 5 MB rotation ceiling | Medium | Fixed 2026-12-28 (B4): 8.66 ms to 0.13 ms on a 5.4 MB log |
-| 13 | Every sync re-renders and rewrites **99.6 MB** of collection HTML, new reels or not | `sources.py:389` | 3-line guard | ~100 MB of write amplification per sync | Medium |
+| 13 | Every sync re-renders and rewrites **99.6 MB** of collection HTML, new reels or not | `sources.py:389` | 3-line guard | ~100 MB of write amplification per sync | Medium | Fixed 2026-12-28 (B4): no-op pass 1.04 s and 104.4 MB written to 0.07 s and 0 MB; `sync --rebuild-docs` forces it |
 | 14 | 16,490 frames cached (**963.86 MB**) for 6 per reel ever sent to a model | `extract/frames.py:45` | see below | ~700 MB disk | Speculative |
 | 15 | `_via_api` records the model it *asked for*, not the one that answered | `extract/vision.py:203` | 1 line | The provenance bug PR #12 fixed for the CLI, still live on the API path | High |
 | 16 | `vision_semaphore` is fixed at the first limit the process ever sees | `ratelimit.py:28` | 2 lines | Long-lived API server only | Speculative |

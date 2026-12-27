@@ -50,6 +50,10 @@ def register(app: typer.Typer) -> None:
         browser: str = typer.Option(None, "--browser", "-b",
                                     help="chrome | chrome:Default — defaults to config auth"),
         build_docs: bool = typer.Option(True, "--docs/--no-docs", help="rebuild docs after sync"),
+        rebuild_docs: bool = typer.Option(
+            False, "--rebuild-docs",
+            help="re-render every collection doc; by default only changed ones are",
+        ),
         retry_failed: bool = typer.Option(False, "--retry-failed",
                                           help="re-attempt dead-lettered ids"),
         only: list[str] = typer.Option(None, "--only", help="limit to named source(s); repeatable"),
@@ -121,7 +125,7 @@ def register(app: typer.Typer) -> None:
         try:
             results = poll_all(cfg, config, sources_file=sources, browser=spec,
                                build_docs=build_docs, retry_failed=retry_failed,
-                               only=only or None)
+                               only=only or None, rebuild_docs=rebuild_docs)
         except GpuContended as e:
             console.print(f"[red]gpu contended:[/] {e}")
             console.print("[dim]what landed is saved — sync is incremental, "
