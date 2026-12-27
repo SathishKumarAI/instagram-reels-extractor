@@ -189,6 +189,90 @@
   --ctp-ink-rosewater: 163 58 47;
 }
 
+/* UI kit light: docs/ui-kit/UI_CHANGES.md section 3. Page base, card mantle, text,
+   secondary text subtext0, accent = mauve, light line surface0, button border
+   surface1, field border surface2, errors red, attention yellow. The other hues are
+   not in the kit; they are tuned to pass measure-ui.js. The default for new installs. */
+:root[data-theme="kit-light"] {
+  color-scheme: light;
+  --ctp-base: 243 246 243;
+  --ctp-mantle: 255 255 255;
+  --ctp-crust: 233 238 233;
+  --ctp-surface0: 217 224 218;
+  --ctp-surface1: 185 197 189;
+  --ctp-surface2: 139 154 144;
+  --ctp-overlay0: 139 154 144;
+  --ctp-overlay1: 115 128 120;
+  --ctp-subtext0: 82 96 88;
+  --ctp-subtext1: 61 74 66;
+  --ctp-text: 20 33 27;
+  --ctp-rosewater: 196 98 82;
+  --ctp-flamingo: 200 84 74;
+  --ctp-pink: 190 60 130;
+  --ctp-mauve: 11 97 70;
+  --ctp-red: 163 38 27;
+  --ctp-maroon: 170 50 50;
+  --ctp-peach: 214 120 20;
+  --ctp-yellow: 212 150 20;
+  --ctp-green: 22 140 80;
+  --ctp-teal: 13 140 140;
+  --ctp-sky: 14 125 190;
+  --ctp-sapphire: 32 114 180;
+  --ctp-blue: 34 100 190;
+  --ctp-lavender: 90 90 210;
+  /* text roles */
+  --ctp-muted: 82 96 88;
+  --ctp-ink-mauve: 11 97 70;
+  --ctp-ink-red: 163 38 27;
+  --ctp-ink-maroon: 150 34 34;
+  --ctp-ink-peach: 128 70 6;
+  --ctp-ink-yellow: 115 75 5;
+  --ctp-ink-green: 14 98 56;
+  --ctp-ink-teal: 9 96 96;
+  --ctp-ink-sky: 10 90 140;
+  --ctp-ink-sapphire: 24 88 140;
+  --ctp-ink-blue: 26 80 150;
+  --ctp-ink-lavender: 70 70 170;
+  --ctp-ink-pink: 150 36 96;
+  --ctp-ink-flamingo: 150 52 44;
+  --ctp-ink-rosewater: 150 56 46;
+}
+
+/* UI kit dark: the same roles as kit light, from UI_CHANGES.md section 3.
+   crust is the kit's "text on main button" (#08231a), so `text-crust` on accent reads. */
+:root[data-theme="kit-dark"] {
+  color-scheme: dark;
+  --ctp-base: 16 23 20;
+  --ctp-mantle: 26 35 31;
+  --ctp-crust: 8 35 26;
+  --ctp-surface0: 45 58 51;
+  --ctp-surface1: 70 85 76;
+  --ctp-surface2: 115 131 121;
+  --ctp-overlay0: 115 131 121;
+  --ctp-overlay1: 140 155 146;
+  --ctp-subtext0: 169 184 175;
+  --ctp-subtext1: 200 212 205;
+  --ctp-text: 232 240 235;
+  --ctp-mauve: 111 208 164;
+  --ctp-red: 255 157 146;
+  --ctp-green: 111 208 164;
+  /* text roles; the other inks keep the :root values */
+  --ctp-muted: 169 184 175;
+  --ctp-ink-mauve: 111 208 164;
+  --ctp-ink-red: 255 157 146;
+  --ctp-ink-green: 111 208 164;
+}
+
+/* Figtree (SIL OFL, web/public/fonts/OFL.txt), the variable file from the google/fonts
+   repository, self-hosted: no request to Google at run time */
+@font-face {
+  font-family: "Figtree";
+  src: url("/fonts/Figtree-wght.ttf") format("truetype");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 html,
 body,
 #root {
@@ -205,7 +289,7 @@ html {
 
 body {
   @apply bg-base text-text antialiased;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   /* radial accent glows — tint from the active theme's mauve/blue/teal */
   background-image:
     radial-gradient(60rem 60rem at 85% -10%, rgb(var(--ctp-mauve) / 0.10), transparent 60%),
@@ -233,6 +317,13 @@ body::before {
 }
 :root[data-mode="light"] body::before {
   opacity: 0.02;
+}
+/* the kit draws flat pages: no glow, no grain (UI_CHANGES.md section 3) */
+:root[data-theme^="kit-"] body {
+  background-image: none;
+}
+:root[data-theme^="kit-"] body::before {
+  display: none;
 }
 
 ::selection {

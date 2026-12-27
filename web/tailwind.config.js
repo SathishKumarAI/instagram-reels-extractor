@@ -50,6 +50,8 @@ export default {
         ),
       },
       borderRadius: { lg: "0.75rem", xl: "1rem" },
+      // Figtree is self-hosted (@font-face in src/index.css); `font-sans` must match body
+      fontFamily: { sans: ["Figtree", "ui-sans-serif", "system-ui", "-apple-system", '"Segoe UI"', "sans-serif"] },
     },
   },
   plugins: [],
