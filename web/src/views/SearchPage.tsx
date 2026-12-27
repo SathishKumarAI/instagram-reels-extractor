@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { api, type SearchHit } from "@/lib/api";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { CollectionChip } from "@/components/TagChip";
 import { Search as SearchIcon } from "lucide-react";
 
@@ -28,8 +30,7 @@ export default function SearchPage() {
 
   return (
     <div className="p-6">
-      <h1 className="mb-1 text-2xl font-bold text-text">Search</h1>
-      <p className="mb-4 text-sm text-muted">Semantic search across captions, transcripts, summaries & facts.</p>
+      <PageHeader subtitle="Semantic search across captions, transcripts, summaries & facts." />
 
       <div className="relative mb-5 max-w-2xl">
         <SearchIcon size={16} className="absolute left-3 top-3 text-muted" />
@@ -38,9 +39,9 @@ export default function SearchPage() {
           className="pl-9" />
       </div>
 
-      {state === "loading" && <p className="text-sm text-muted">Searching…</p>}
-      {state === "error" && <p className="text-sm text-red">Search index not ready — run extraction first.</p>}
-      {state === "done" && hits.length === 0 && <p className="text-sm text-muted">No matches for “{q}”.</p>}
+      {state === "loading" && <EmptyState kind="loading">Searching…</EmptyState>}
+      {state === "error" && <EmptyState kind="error">Search index not ready — run extraction first.</EmptyState>}
+      {state === "done" && hits.length === 0 && <EmptyState>No matches for “{q}”.</EmptyState>}
 
       <div className="max-w-2xl space-y-2">
         {hits.map((h, i) => (

@@ -15,6 +15,7 @@ bump needs its section here; `tests/test_changelog.py` fails without one.
 | All text is 12 px or larger and reaches WCAG AA in all 4 themes: `text-muted` replaces `text-overlay0`, hues as text read a per-theme ink, buttons fill with `accent` | `web/src/index.css`, `web/tailwind.config.js`, `web/scripts/measure-ui.js` |
 | Responsive shell from 390 px: nav in 4 groups (Library, Research, Ingest, Lab; Overview from the logo), icon rail at 1024 px and below, a menu drawer below 768 px, one header bar with Back, title, version and theme; `main` is the only scroll container, so no page scrolls sideways or scrolls the document | `web/src/components/shell/`, `web/src/App.tsx` |
 | One modal dialog for the reel drawer, the nav drawer and What's new: Tab stays inside, Escape closes from any field, focus returns to the opener. Every control has a name (1,511 were unnamed on /table) | `web/src/components/ui/dialog.tsx`, `web/src/views/` |
+| Pages are built from 4 primitives: a page header (subtitle and actions; the title is only in the shell bar, now the page's one h1), one select style (6 were in use), one empty, loading and error line, and a stat tile | `web/src/components/ui/`, `web/src/views/` |
 
 ## v0.1.0 (2026-12-28)
 

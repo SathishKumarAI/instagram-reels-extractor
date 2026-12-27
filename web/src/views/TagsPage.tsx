@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, type TagRow } from "@/lib/api";
 import { CollectionLegend, TagChip } from "@/components/TagChip";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
+import { Select } from "@/components/ui/select";
 
 type Sort = "count" | "alpha";
 
@@ -41,42 +44,35 @@ export default function TagsPage() {
   return (
     <div className="p-6">
       {/* orient */}
-      <div className="mb-1 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-text">Tags</h1>
-        <button
-          onClick={() => setEdit((e) => !e)}
-          className={`rounded-md px-3 py-1 text-sm ${
-            edit ? "bg-mauve text-crust" : "bg-surface0 text-subtext hover:text-text"
-          }`}
-        >
-          {edit ? "Done" : "Edit tags"}
-        </button>
-      </div>
-      <p className="mb-3 text-sm text-muted">
-        {shown.length} of {tags.length} tags ·{" "}
-        {edit ? "click a tag to rename, merge or delete it across every reel." : "click to filter reels."}{" "}
-        Colour = the collection a tag mostly lives in; a split rail means it spans two.
-      </p>
+      <PageHeader
+        subtitle={<>
+          {shown.length} of {tags.length} tags ·{" "}
+          {edit ? "click a tag to rename, merge or delete it across every reel." : "click to filter reels."}{" "}
+          Colour = the collection a tag mostly lives in; a split rail means it spans two.
+        </>}
+        actions={
+          <button
+            onClick={() => setEdit((e) => !e)}
+            className={`rounded-md px-3 py-1 text-sm ${
+              edit ? "bg-mauve text-crust" : "bg-surface0 text-subtext hover:text-text"
+            }`}
+          >
+            {edit ? "Done" : "Edit tags"}
+          </button>
+        }
+      />
       <div className="mb-4"><CollectionLegend names={collections} /></div>
 
       {/* act */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <select
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          className="rounded-md border border-surface0 bg-base px-2 py-1 text-sm text-text"
-        >
+        <Select value={filter} onChange={(e) => setFilter(e.target.value)}>
           <option value="">all collections</option>
           {collections.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
-        <select
-          value={sort}
-          onChange={(e) => setSort(e.target.value as Sort)}
-          className="rounded-md border border-surface0 bg-base px-2 py-1 text-sm text-text"
-        >
+        </Select>
+        <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
           <option value="count">most used</option>
           <option value="alpha">A→Z</option>
-        </select>
+        </Select>
       </div>
       {msg && <p className="mb-3 text-xs text-green">{msg}</p>}
 
@@ -93,9 +89,9 @@ export default function TagsPage() {
           />
         ))}
         {shown.length === 0 && (
-          <p className="text-sm text-muted">
+          <EmptyState>
             {tags.length ? "No tags in that collection." : "No tags yet — run a sync with vision on."}
-          </p>
+          </EmptyState>
         )}
       </div>
     </div>

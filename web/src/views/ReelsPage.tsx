@@ -5,6 +5,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
+import { Select } from "@/components/ui/select";
 import { CollectionChip } from "@/components/TagChip";
 import { ModelBadge } from "@/components/ModelBadge";
 import { HandTagChip } from "@/components/HandTags";
@@ -37,9 +40,6 @@ const PERIODS: { v: string; label: string }[] = [
 const ts = (s: string | null) => (s ? new Date(s).getTime() : 0);
 const fmtDate = (s: string | null) =>
   s ? new Date(s).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
-
-const selCls =
-  "max-w-full rounded-md border border-surface0 bg-base px-2 py-2 text-sm text-text";
 
 export default function ReelsPage() {
   const [reels, setReels] = useState<ReelSummary[]>([]);
@@ -196,75 +196,72 @@ export default function ReelsPage() {
 
   return (
     <div className="p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-text">Reels</h1>
-          <p className="text-sm text-muted">
-            {reels.length} archived · {categories.length} {categories.length === 1 ? "category" : "categories"}
-            {stats && stats.tokens_in + stats.tokens_out > 0 && (
-              <span className="ml-2 inline-flex items-center gap-1 text-peach" title={stats.cost_note}>
-                <Coins size={12} /> {fmtTok(stats.tokens_in)} in / {fmtTok(stats.tokens_out)} out
-                {stats.cost_usd > 0 && <span className="ml-1">· ~${stats.cost_usd.toFixed(2)}*</span>}
-              </span>
-            )}
-          </p>
-        </div>
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <select value={collection} onChange={(e) => setCollection(e.target.value)} className={selCls} title="Saved collection">
+      <PageHeader
+        subtitle={<>
+          {reels.length} archived · {categories.length} {categories.length === 1 ? "category" : "categories"}
+          {stats && stats.tokens_in + stats.tokens_out > 0 && (
+            <span className="ml-2 inline-flex items-center gap-1 text-peach" title={stats.cost_note}>
+              <Coins size={12} /> {fmtTok(stats.tokens_in)} in / {fmtTok(stats.tokens_out)} out
+              {stats.cost_usd > 0 && <span className="ml-1">· ~${stats.cost_usd.toFixed(2)}*</span>}
+            </span>
+          )}
+        </>}
+        actions={<>
+          <Select value={collection} onChange={(e) => setCollection(e.target.value)} title="Saved collection">
             <option value="">All collections</option>
             {allCollections.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
-          </select>
-          <select value={genre} onChange={(e) => setGenre(e.target.value)} className={selCls}>
+          </Select>
+          <Select value={genre} onChange={(e) => setGenre(e.target.value)}>
             <option value="">All categories</option>
             {allGenres.map((g) => (
               <option key={g} value={g}>{g}</option>
             ))}
-          </select>
-          <select value={account} onChange={(e) => setAccount(e.target.value)} className={selCls}>
+          </Select>
+          <Select value={account} onChange={(e) => setAccount(e.target.value)}>
             <option value="">All accounts</option>
             {allAccounts.map((a) => (
               <option key={a} value={a}>@{a}</option>
             ))}
-          </select>
-          <select value={handTag} onChange={(e) => setHandTag(e.target.value)} className={selCls} title="Your own tags">
+          </Select>
+          <Select value={handTag} onChange={(e) => setHandTag(e.target.value)} title="Your own tags">
             <option value="">All your tags</option>
             {allHandTags.map((t) => (
               <option key={t} value={t}>{t}</option>
             ))}
-          </select>
-          <select value={model} onChange={(e) => setModel(e.target.value)} className={selCls} title="Which model wrote the record">
+          </Select>
+          <Select value={model} onChange={(e) => setModel(e.target.value)} title="Which model wrote the record">
             <option value="">All models</option>
             {allModels.map((m) => (
               <option key={m} value={m}>{m}</option>
             ))}
             <option value="none">(no provenance)</option>
-          </select>
-          <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className={selCls}>
+          </Select>
+          <Select value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
             <option value="all">All</option>
             <option value="starred">★ Starred</option>
             <option value="unread">Unread</option>
             <option value="archived">Archived</option>
-          </select>
-          <select value={period} onChange={(e) => setPeriod(e.target.value)} className={selCls} title="Filter by date posted">
+          </Select>
+          <Select value={period} onChange={(e) => setPeriod(e.target.value)} title="Filter by date posted">
             {PERIODS.map((p) => (
               <option key={p.v} value={p.v}>{p.label}</option>
             ))}
-          </select>
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={selCls}>
+          </Select>
+          <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
             {SORTS.map((s) => (
               <option key={s.v} value={s.v}>{s.label}</option>
             ))}
-          </select>
+          </Select>
           <Input
             placeholder="Search title, author, genre, tag…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             className="max-w-xs"
           />
-        </div>
-      </div>
+        </>}
+      />
 
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted">Views:</span>
@@ -397,9 +394,9 @@ export default function ReelsPage() {
           );
         })}
         {categories.length === 0 && (
-          <div className="py-16 text-center text-muted">
+          <EmptyState className="py-16 text-center">
             {reels.length === 0 ? "No reels yet — add a source and run sync." : "No reels match these filters."}
-          </div>
+          </EmptyState>
         )}
       </div>
 

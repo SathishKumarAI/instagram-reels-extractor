@@ -5,6 +5,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
+import { Select } from "@/components/ui/select";
 import { Download, Link2, Play, Plus, RefreshCw, Upload } from "lucide-react";
 
 function SyncPanel() {
@@ -200,15 +203,12 @@ export default function SourcesPage() {
 
   return (
     <div className="p-6">
-      <div className="mb-1 flex items-center gap-2">
-        <h1 className="text-2xl font-bold text-text">Sources</h1>
-      </div>
-      <p className="mb-5 text-sm text-muted">
+      <PageHeader subtitle={<>
         Instagram saved-collection URLs to pull from. Saved to{" "}
         <code className="rounded bg-surface0 px-1">sources.json</code> — every{" "}
         <code className="rounded bg-surface0 px-1">reels-scrap sync</code> fetches the latest
         reels from each enabled source, deduped.
-      </p>
+      </>} />
 
       {/* sync now with backend choice */}
       <SyncPanel />
@@ -236,10 +236,9 @@ export default function SourcesPage() {
               onChange={(e) => setName(e.target.value)}
               className="max-w-xs"
             />
-            <select
+            <Select
               value={type}
               onChange={(e) => setType(e.target.value)}
-              className="rounded-md border border-surface0 bg-base px-3 py-2 text-sm text-text"
             >
               <option value="collection">collection (reel)</option>
               <option value="saved">saved (reel)</option>
@@ -247,7 +246,7 @@ export default function SourcesPage() {
               <option value="rss">rss / atom (text)</option>
               <option value="arxiv">arxiv (text)</option>
               <option value="github">github releases (text)</option>
-            </select>
+            </Select>
             <Button onClick={add} disabled={busy || !url.trim()}>
               {busy ? "Saving…" : "Save"}
             </Button>
@@ -302,7 +301,7 @@ export default function SourcesPage() {
           </Card>
         ))}
         {sources.length === 0 && (
-          <p className="text-sm text-muted">No sources yet. Add a saved-collection URL above.</p>
+          <EmptyState>No sources yet. Add a saved-collection URL above.</EmptyState>
         )}
       </div>
     </div>

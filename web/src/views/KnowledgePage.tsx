@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { api, type Knowledge } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 
 export default function KnowledgePage() {
   const [kb, setKb] = useState<Knowledge | null>(null);
@@ -12,8 +14,8 @@ export default function KnowledgePage() {
     api.knowledge().then(setKb).catch((e) => setErr(String(e)));
   }, []);
 
-  if (err) return <Shell><p className="text-red">{err}</p></Shell>;
-  if (!kb) return <Shell><p className="text-muted">Loading…</p></Shell>;
+  if (err) return <Shell><EmptyState kind="error">{err}</EmptyState></Shell>;
+  if (!kb) return <Shell><EmptyState kind="loading">Loading…</EmptyState></Shell>;
 
   return (
     <Shell sub={`${kb.total_reels} reels · ${kb.topics.length} topics`}>
@@ -70,10 +72,7 @@ export default function KnowledgePage() {
 function Shell({ children, sub }: { children: React.ReactNode; sub?: string }) {
   return (
     <div className="p-6">
-      <div className="mb-5">
-        <h1 className="text-2xl font-bold text-text">Knowledge Base</h1>
-        {sub && <p className="text-sm text-muted">{sub}</p>}
-      </div>
+      <PageHeader subtitle={sub} />
       {children}
     </div>
   );

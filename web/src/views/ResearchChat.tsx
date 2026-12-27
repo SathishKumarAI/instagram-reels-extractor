@@ -3,6 +3,7 @@ import { api, type Answer } from "@/lib/api";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/ui/page-header";
 import { CollectionChip } from "@/components/TagChip";
 import { Send, Loader2, ExternalLink } from "lucide-react";
 
@@ -39,10 +40,8 @@ export default function ResearchChat() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-surface0 p-6">
-        <h1 className="text-2xl font-bold text-text">Research Chat</h1>
-        <p className="text-sm text-muted">Ask questions across the reel archive — answers cite their sources.</p>
-      </div>
+      <PageHeader className="mb-0 border-b border-surface0 p-6"
+        subtitle="Ask questions across the reel archive — answers cite their sources." />
 
       <div className="flex-1 space-y-4 overflow-y-auto p-6">
         {turns.length === 0 && (
