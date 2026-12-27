@@ -79,7 +79,7 @@ def test_search_hit_carries_its_collection(cfg, tmp_path, monkeypatch):
 
     save_manifest(tmp_path / "output", Manifest(slug="ai", title="Ai", reel_ids=["AAA"]))
 
-    monkeypatch.setattr(search_mod, "search", lambda c, q, k=8: [
+    monkeypatch.setattr(search_mod, "search", lambda c, q, k=8, mode="hybrid": [
         {"reel_id": "AAA", "title": "Homelab repos", "url": "u", "kind": "fact",
          "text": "coolify", "score": 0.9, "timestamp": None},
         {"reel_id": "BBB", "title": "A gadget", "url": "u", "kind": "summary",

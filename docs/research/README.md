@@ -16,6 +16,7 @@ build step, and the measured results.
 | `COSTS.md` | what each cost number means and where it is produced |
 | `BENCH-<date>.md` | measured results + the written why-they-differ analysis |
 | `../WORKFLOW-RESEARCH.md` | earlier diagnosis: transcript/OCR coverage gaps |
+| `SEARCH-HYBRID-2027-01.md` | hybrid vs dense vs BM25 on the live index: recall@8, MRR, latency, threats to validity |
 
 ## Method
 

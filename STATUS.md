@@ -40,6 +40,10 @@ Update this when you STOP working, not when you start.
   `backup.dir` to another drive to survive a dead disk. Re-run
   `setup-windows.ps1 -Schedule` to register the 05:00 task (not done: it changes
   Task Scheduler).
+- **2026-12-28: E2 hybrid search (COD-730, branch `feat/hybrid-search`).** BM25 over the
+  full reel documents, fused with dense by RRF, is the default. Live index, 200 queries
+  per set: exact names recall@8 0.330 (dense) to 0.995 (hybrid); plain titles 0.820 to
+  0.910; about 43 ms per query either way. `scripts/eval_search.py` reproduces it.
 - **Both of today's branches are merged to `main` and deleted** — PR **#16** (docs,
   COD-176) and PR **#17** (the session guard, COD-177), squashed as `fa9833e` and
   `583f2ad`. On `main`: **146 tests pass**, `ruff check src tests` clean,

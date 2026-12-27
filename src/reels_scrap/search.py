@@ -1,8 +1,10 @@
-"""Local semantic search over the reel archive.
+"""Local search over the reel archive: dense vectors, BM25, or both fused (default).
 
 Embeds each reel (summary + structured fields + transcript) AND each individual
-fact, with fastembed (ONNX, CPU, fully local — no cloud, no API key). Turns the
-PDF/doc pile into a queryable knowledge base.
+fact, with fastembed (ONNX, CPU, fully local: no cloud, no API key). BM25 runs
+over the same rows' text so exact names ("ffmpeg", "gpt-4o") that a small dense
+model blurs still match; the two rankings are fused by reciprocal rank fusion.
+Measured in docs/research/SEARCH-HYBRID-2027-01.md.
 
     reels-scrap index               # build/refresh the index
     reels-scrap search "caching"    # query
@@ -12,6 +14,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import re
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from .config import Config
@@ -20,6 +25,13 @@ from .observability import log
 
 MODEL_NAME = "BAAI/bge-small-en-v1.5"  # small, fast, good quality, ~130MB ONNX
 _EMBEDDER = None
+MODES = ("hybrid", "dense", "lexical")
+RRF_K = 60        # reciprocal rank fusion constant; 60 is the value from the RRF paper
+FUSE_DEPTH = 50   # how deep each ranking contributes to the fusion
+BM25_K1, BM25_B = 1.5, 0.75
+# a token may hold inner . + # - _ so "gpt-4o", "c++", "node.js" stay whole
+_TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9+#._-]*[a-z0-9+#]|[a-z0-9]")
+_LEXICAL: dict = {}  # {"key": index file stat, "bm25": _BM25}; rebuilt when the index is
 
 
 def _embedder():
@@ -153,10 +165,73 @@ def build_index(cfg: Config, full: bool = False) -> int:
     return len(meta_out)
 
 
-def search(cfg: Config, query: str, k: int = 8) -> list[dict]:
-    """Return top-k matches: [{score, reel_id, title, url, kind, text, timestamp}]."""
+def tokens(text: str) -> list[str]:
+    return _TOKEN_RE.findall(text.lower())
+
+
+class _BM25:
+    """Okapi BM25 over a fixed list of token lists, with postings for speed."""
+
+    def __init__(self, docs: list[list[str]]):
+        self.n = len(docs)
+        self.avgdl = (sum(map(len, docs)) / self.n) if self.n else 0.0
+        self.lens = [len(d) for d in docs]
+        self.postings: dict[str, list[tuple[int, int]]] = defaultdict(list)
+        for i, d in enumerate(docs):
+            for term, tf in Counter(d).items():
+                self.postings[term].append((i, tf))
+
+    def scores(self, query: list[str]):
+        import numpy as np
+
+        out = np.zeros(self.n, dtype="float32")
+        for term in set(query):
+            post = self.postings.get(term)
+            if not post:
+                continue
+            idf = math.log(1 + (self.n - len(post) + 0.5) / (len(post) + 0.5))
+            for i, tf in post:
+                norm = tf + BM25_K1 * (1 - BM25_B + BM25_B * self.lens[i] / self.avgdl)
+                out[i] += idf * tf * (BM25_K1 + 1) / norm
+        return out
+
+
+def _row_texts(cfg: Config, meta: list[dict]) -> list[str]:
+    """The text BM25 sees per row: the full reel document (what dense embeds), or
+    the fact. The meta row's own `text` is only the summary, which would hide the
+    transcript and structured fields from exact-name matching."""
+    docs: dict[str, str] = {}
+    out = []
+    for m in meta:
+        if m["kind"] != "reel":
+            out.append(m["text"])
+            continue
+        rid = m["reel_id"]
+        if rid not in docs:
+            p = cfg.data_dir / f"{rid}.json"
+            docs[rid] = _reel_document(Reel.load(p)) if p.exists() else (m["text"] or "")
+        out.append(docs[rid])
+    return out
+
+
+def _lexical(cfg: Config, meta: list[dict]) -> _BM25:
+    st = meta_path(cfg).stat()
+    key = (str(meta_path(cfg)), st.st_mtime_ns, st.st_size)
+    if _LEXICAL.get("key") != key:
+        _LEXICAL.update(key=key, bm25=_BM25([tokens(t) for t in _row_texts(cfg, meta)]))
+    return _LEXICAL["bm25"]
+
+
+def search(cfg: Config, query: str, k: int = 8, mode: str = "hybrid") -> list[dict]:
+    """Return top-k matches: [{score, reel_id, title, url, kind, text, timestamp}].
+
+    `score` is always the cosine similarity, whatever ranked the row, so the UI's
+    number keeps one meaning. `mode`: hybrid (BM25 + dense, fused), dense, lexical.
+    """
     import numpy as np
 
+    if mode not in MODES:
+        raise ValueError(f"mode must be one of {MODES}")
     ip, mp = index_path(cfg), meta_path(cfg)
     if not ip.exists() or not mp.exists():
         raise FileNotFoundError("no index — run `reels-scrap index` first")
@@ -164,11 +239,23 @@ def search(cfg: Config, query: str, k: int = 8) -> list[dict]:
     vectors = np.load(ip)["vectors"]
     meta = json.loads(mp.read_text(encoding="utf-8"))
     qv = _embed([query])[0]
-    scores = vectors @ qv  # cosine (all normalized)
-    order = np.argsort(-scores)[:k]
+    cos = vectors @ qv  # cosine (all normalized)
+    if mode == "dense":
+        order = list(np.argsort(-cos)[:k])
+    else:
+        lex = _lexical(cfg, meta).scores(tokens(query))
+        lex_rank = [i for i in np.argsort(-lex)[:FUSE_DEPTH] if lex[i] > 0]
+        if mode == "lexical":
+            order = lex_rank[:k]
+        else:
+            fused: dict[int, float] = defaultdict(float)
+            for ranking in (list(np.argsort(-cos)[:FUSE_DEPTH]), lex_rank):
+                for r, i in enumerate(ranking):
+                    fused[int(i)] += 1.0 / (RRF_K + r + 1)
+            order = sorted(fused, key=fused.get, reverse=True)[:k]
     out = []
     for i in order:
         m = dict(meta[int(i)])
-        m["score"] = float(scores[int(i)])
+        m["score"] = float(cos[int(i)])
         out.append(m)
     return out
