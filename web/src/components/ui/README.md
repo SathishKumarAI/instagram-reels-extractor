@@ -16,6 +16,12 @@ The page primitives. A page composes these; it does not restyle them.
 | Tabs and their panels (Radix Tabs) | `tabs.tsx` |
 | A filter button with a searchable list (Radix Popover, cmdk) | `choice.tsx` |
 | A key cap, a loading block, the message area (sonner, mount once) | `kbd.tsx`, `skeleton.tsx`, `toaster.tsx` |
+| Switch, checkbox, radio card, view switch | `controls.tsx` |
+| An action menu behind one button; the removable chip of an active filter | `menu.tsx` |
+| Side panel and phone bottom sheet (both on `dialog.tsx`) | `sheet.tsx` |
+| Undo bar, meter (80% and 100% tones), one chart bar | `feedback.tsx` |
+| The kit's reel card and list row | `reel-card.tsx` |
+| See every part in every state (dev only, `/dev/parts`) | `../../views/DevParts.tsx` |
 
 The kit parts come from the UI kit's `new-components/` (`docs/ui-kit/UI_COMPONENTS.md`),
 ported onto our `Button` and tokens. There is one button file and one empty-state file:

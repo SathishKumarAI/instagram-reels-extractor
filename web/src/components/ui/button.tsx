@@ -8,7 +8,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { Tip } from "./tooltip";
 
-const KIT = "min-h-11 border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed motion-reduce:transition-none";
+const KIT = "min-h-11 border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:translate-y-px disabled:cursor-not-allowed motion-reduce:transition-none motion-reduce:active:translate-y-0";
 
 const button = cva(
   "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none",
@@ -18,11 +18,11 @@ const button = cva(
         default: "bg-accent text-crust hover:bg-accent/90",
         ghost: "hover:bg-surface0 text-subtext hover:text-text",
         outline: "border border-surface1 hover:bg-surface0 text-text",
-        main: `${KIT} border-accent bg-accent font-semibold text-crust hover:bg-accent/90 active:bg-accent/80`,
-        plain: `${KIT} border-surface1 bg-mantle font-semibold text-text hover:bg-surface0 active:bg-surface1`,
-        quiet: `${KIT} border-transparent font-semibold text-text hover:bg-surface0 active:bg-surface1`,
+        main: `${KIT} border-accent bg-accent font-semibold text-crust hover:bg-accent/90 active:bg-accent`,
+        plain: `${KIT} border-surface1 bg-mantle font-semibold text-text hover:bg-surface0 active:bg-surface0`,
+        quiet: `${KIT} border-transparent font-semibold text-text hover:bg-surface0 active:bg-surface0`,
         on: `${KIT} border-accent bg-surface0 font-semibold text-text`,
-        danger: `${KIT} border-red font-semibold text-red hover:bg-red/10 active:bg-red/20`,
+        danger: `${KIT} border-red font-semibold text-red hover:bg-red/10 active:bg-red/10`,
       },
       size: { default: "h-9 px-4", sm: "h-8 px-3", icon: "h-9 w-9", kitIcon: "h-11 w-11" },
     },

@@ -39,17 +39,27 @@ describe("sample mode", () => {
     expect((await call("POST", "/api/sync", { backend: "local" })).body.error).toMatch(/Sample mode/);
   });
 
-  it("is absent from the production bundle", async () => {
+  it("is absent from the production bundle, with the dev parts page", async () => {
     const { build } = await import("vite");
     const out = mkdtempSync(path.join(tmpdir(), "reels-prod-"));
+    // vitest runs with NODE_ENV=test, which makes import.meta.env.DEV true in a build;
+    // `npm run build` runs with production, so set it, and switch sample mode ON to prove prod ignores it
+    const env = { NODE_ENV: process.env.NODE_ENV, VITE_SAMPLE: process.env.VITE_SAMPLE };
+    process.env.NODE_ENV = "production";
+    process.env.VITE_SAMPLE = "1";
     try {
-      await build({ root: path.resolve(__dirname, "../.."), logLevel: "silent", build: { outDir: out, emptyOutDir: true } });
+      await build({ root: path.resolve(__dirname, "../.."), mode: "production", logLevel: "silent", build: { outDir: out, emptyOutDir: true } });
       const files = readdirSync(path.join(out, "assets"));
-      expect(files.some((f) => /sample|shim/i.test(f))).toBe(false);
+      expect(files.some((f) => /sample|shim|devparts/i.test(f))).toBe(false);
       const js = files.filter((f) => f.endsWith(".js")).map((f) => readFileSync(path.join(out, "assets", f), "utf8")).join("");
       expect(js).not.toContain(SAMPLE_MARKER);
       expect(js).not.toContain("installSample");
+      // the dev-only parts gallery (views/DevParts.tsx, DEV_PARTS_MARKER) and its route
+      expect(js).not.toContain("reels-dev-parts");
+      expect(js).not.toContain("/dev/parts");
     } finally {
+      process.env.NODE_ENV = env.NODE_ENV;
+      if (env.VITE_SAMPLE === undefined) delete process.env.VITE_SAMPLE; else process.env.VITE_SAMPLE = env.VITE_SAMPLE;
       rmSync(out, { recursive: true, force: true });
     }
   }, 120_000);

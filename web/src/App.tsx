@@ -1,6 +1,7 @@
 /** The app shell and the route table. Sidebar, header and the one scroll
  *  container (`main`) are here; the shell parts live in `components/shell/`.
  *  Add a page: a `<Route>` below and an entry in `components/shell/nav.ts`. */
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Header } from "@/components/shell/Header";
 import { Sidebar } from "@/components/shell/Sidebar";
@@ -17,6 +18,9 @@ import DiscoverPage from "./views/DiscoverPage";
 import SyncPage from "./views/SyncPage";
 import TablePage from "./views/TablePage";
 import TagsPage from "./views/TagsPage";
+
+// dev only: the parts gallery. vite build sets DEV false, so the route and its chunk are dropped
+const DevParts = import.meta.env.DEV ? lazy(() => import("./views/DevParts")) : null;
 
 export default function App() {
   return (
@@ -41,6 +45,7 @@ export default function App() {
             <Route path="/compare" element={<ComparePage />} />
             <Route path="/discover" element={<DiscoverPage />} />
             <Route path="/research" element={<ResearchChat />} />
+            {DevParts && <Route path="/dev/parts" element={<Suspense fallback={null}><DevParts /></Suspense>} />}
           </Routes>
         </main>
       </div>
