@@ -50,6 +50,7 @@ export default function App() {
             <Route path="/research/:tab" element={area(<ResearchPage />)} />
             <Route path="/discover/:tab" element={area(<DiscoverArea />)} />
             <Route path="/settings/:tab" element={area(<SettingsArea />)} />
+            <Route path="/settings/:tab/:id" element={area(<SettingsArea />)} />
             {/* classic pages: every old page at its old address, for good (nav.ts CLASSIC) */}
             <Route path="/home" element={<HomePage />} />
             <Route path="/settings" element={<SettingsPage />} />

@@ -10,7 +10,7 @@ addresses for good (owner decision 2026-12-28); the new design's areas are folde
 | New Library, its views and filters | `library/` (table in its README) |
 | Research: Ask, Compare, Build, Knowledge | `research/` (table in its README) |
 | Discover: For you, Try it list, From Instagram | `discover/` |
-| Settings tabs: Import, AI, Rules, Storage, Privacy, Appearance | `settings/` (table in its README) |
+| Settings tabs: Import, AI, Rules, Storage, Privacy, Usage, Appearance; one reel's usage | `settings/` (table in its README) |
 | `/settings` itself: the tab row and the Classic pages list; the not-found page | `SettingsPage.tsx` |
 | Classic Overview, Reels (with `ReelDrawer.tsx`), Reader, Tags, Table, Board, Search | `HomePage.tsx`, `ReelsPage.tsx`, `ReaderPage.tsx`, `TagsPage.tsx`, `TablePage.tsx`, `KanbanPage.tsx`, `SearchPage.tsx` |
 | Classic Ask, Knowledge, Discover | `ResearchChat.tsx`, `KnowledgePage.tsx`, `DiscoverPage.tsx` |

@@ -85,6 +85,26 @@ Branch `feat/ui-kit-u4`, 2026-12-27.
 |---|---|---|
 | U4.1 | Settings at `/settings/import`, `/ai`, `/rules`, `/storage`, `/privacy`, `/appearance` (loaded on first visit). `/settings` shows the same tab row and Classic pages. Import is made of the classic Sources and Sync pages' own parts (`QuickAddReel`, `ImportExport`, `SourcesPage` with `backend` set, `SyncPage` with `model` set); AI shows the model list, a local AI check from `GET /api/health` and the classic Compare page itself. Appearance: 7 themes, Card details, Reader text size. The theme select left the header (L21) | Plan rows 152 to 172: 21 of 21 present (`settings.test.tsx`, one assertion per row); in the browser every Import and AI button was pressed once in sample mode. Theme: chosen with a real click, the page reloaded, `data-theme` and the checked card were still `kit-dark`. The rendered `main` of `/sources`, `/sync`, `/compare` and `/home` is byte-identical before and after the change |
 
+| U4.2 | Usage at `/settings/usage` from `/api/stats` (all-time totals, cost by model, cost by category; bars or "Show as tables"), Compare models runs from `/api/compare/scoreboard`, and each reel's tokens with Failed only (the dead-letter list) and Details. One reel at `/settings/usage/<id>`: words, tokens, time and cost of the stored version, the 4 texts (and on-screen text) with Copy, Run again and Compare versions. Dialogs Run again, Compare versions (Keep version 1, 2), Export (What, Format), Delete everything (type DELETE). Cost left the new Home; the classic `/home` keeps it | Every number of the classic Overview is on the new Home or on Usage: 27 numbers on `/home`, 26 found as they are, and the Tags tile's "10+" (the capped top-tag list) is the full tag count on Home (`usage.test.tsx`, and the same diff in the browser). The new Home shows no `$` figure |
+
+### Dialogs of after-dialogs.png
+
+| Dialog | Where | State |
+|---|---|---|
+| Add a reel | Home, Library, Ask | Built in U2 (one link; several links and files wait for G26) |
+| Search everything | Ctrl/Cmd+K, every page | Built in U2.7 |
+| Save this search | Library | Built in U2.3 |
+| Manage tags, Merge | Library side panel (the classic Tags page) | Built in U2; Undo waits for G7 |
+| New collection, Add to collection | Home, reel window, Table | Coming soon (G1) |
+| Run again | One reel page | Built in U4.2: a model, then `POST /api/reels/{id}/compare`; Start from a later step waits for G23 |
+| Compare versions, Keep version 1 or 2 | One reel page | Built in U4.2: `/variants/diff`, `/promote` |
+| Export | Privacy > Your data | Built in U4.2: `/api/export.{csv,md,xlsx}`; notes and own tags are not in the export yet |
+| Delete everything? | Privacy > Your data | Built in U4.2; Delete library works only with DELETE typed, then says Coming soon (G31): nothing is deleted |
+| Get another model | Settings > AI | Coming soon (G28) |
+| Trash | Settings > Storage, Open trash | Coming soon (G6) |
+| Write result | Discover, Try it list | Coming soon (G21) |
+| Connect a computer | Account | Waiting: hosted mode only (Q15) |
+
 ### Privacy settings and the server
 
 Owner rule: a setting that affects privacy must be enforced by the server. None of these is
@@ -105,6 +125,32 @@ yet, so each shows "Coming soon" with the reason and no switch at all, neither o
 x 7 themes x 1440 and 375 px (a same-origin frame of that width, transitions off, 120 ms
 after each theme): 140 runs, 0 faults. Typed text in fields: 112 checks, 0 under 4.5:1. `ui_selfcheck.js` on the 7 addresses: `[]` each.
 
+### Checks after U4.2
+
+`measure-ui.js` on every route (37: Home, the Library's 6 states, Research's 4 tabs, Discover's
+3 tabs, `/settings`, its 7 tabs and one reel page, the 13 classic pages, not found) x 7 themes
+x 1440 and 375 px: 518 runs, 0 faults. The 4 new dialogs open x 6 palettes x 2 widths: 48
+runs, 0 faults. Typed text in fields: 448 checks, 0 under 4.5:1. `ui_selfcheck.js` on
+`/settings`, Usage, the one reel page, Privacy, Import, AI, Home and the 4 open dialogs: `[]`
+each. Copy on the one reel page was pressed by hand: it reads "Copied".
+
+### Inventory lines not ticked (U4 sections)
+
+| Line | Section | Why not ticked |
+|---|---|---|
+| Check links, Upload export, How to get it, Upload files, Set up phone sharing, Review list, Cancel, Import 32 reels, Pause, Retry 2, Details, Automatic sync, Sync settings, Review duplicates, Review links, Links box | Settings, Import | The classic cards stand in (Add one link, the export file field, Retry in Sync details); preview, history, own files, schedule and clean up are Coming soon (G26, G27). The file upload was not tried: it sends a file |
+| On this computer, Outside AI service, No AI, model per role, Test, Get another model, Work hours, When another program needs the card, Service, Monthly limit | AI settings | Coming soon (G28, G25, G30): no request changes them |
+| Edit, Undo last run, Rule switch, Preview matches, Save rule, When, Then, Words, Collection | Rules | Coming soon (G31) |
+| All 10 buttons | Storage | Coming soon (G31, G6, G28); Check now (free disk) works but has no line |
+| Hide thumbnails when the app opens, Lock after 10 minutes, Use an outside AI service, Allow video frames | Privacy | Coming soon (G29), no switch drawn |
+| Export, Delete library | Privacy | Export opens the dialog (tried), its link downloads a file and was not followed; Delete library deletes nothing (G31) |
+| Today, This month, Export usage, Pause background work | Usage | Coming soon (G22, G25) |
+| Most expensive first | Usage | "Most tokens first" instead: no cost per reel (G23) |
+| Correct text | One reel | Coming soon (G23) |
+| Close; Upload export, Upload files, Check links; Save search, Rename, Merge, Delete, Done, Merge tags; Create collection, New collection, Add 3 reels; Download 8 GB, Delete now, Restore, Save result, New code; Links box, Search or jump to, Name, Find a tag, Start from, How did it go?, What would you change? | Dialogs | Dialogs of U2 (not tried again in U4), Coming soon ones (G1, G6, G21, G28, G26), or not built (Account). The dialogs here close with Cancel and Escape; there is no X |
+| Everything | Account and plan | Not built (Q15) |
+| Links | phone Settings | The tab row scrolls sideways at 375 px; measured, not tapped |
+
 ### Waiting
 
 | Page | Why |
@@ -120,7 +166,7 @@ exists the header links the two both ways ("Try the new ...", "Open the classic 
 
 | Old address | Renders | New place (header link) | What the new place does not do yet |
 |---|---|---|---|
-| `/home` | Overview | `/` Home | Cost moves to Settings > Usage in U4.2; until then both show it |
+| `/home` | Overview | `/` Home | Cost is on Settings > Usage since U4.2; the classic Overview still shows it |
 | `/reels` | Reels with the old drawer | `/library` | Grid selection checkboxes (Table has them) |
 | `/table` | Table | `/library?view=table` | Show more: replaced by virtual rows |
 | `/board` | Board, now with a Read column (COD-747) | `/library?view=board` | Category moves (G5) |

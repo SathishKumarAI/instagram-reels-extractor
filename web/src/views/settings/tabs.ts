@@ -8,6 +8,7 @@ export const SETTINGS_TABS = [
   ["rules", "Rules"],
   ["storage", "Storage"],
   ["privacy", "Privacy"],
+  ["usage", "Usage"],
   ["appearance", "Appearance"],
 ] as const;
 

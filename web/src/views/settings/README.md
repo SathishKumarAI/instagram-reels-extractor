@@ -11,6 +11,9 @@ visit. `/settings` itself is `../SettingsPage.tsx`: the same tab row and the Cla
 | AI: model list, the local AI check, Compare models | `AiTab.tsx` (Compare models is `../ComparePage.tsx`) |
 | Rules, Storage, Privacy | `RulesTab.tsx`, `StorageTab.tsx`, `PrivacyTab.tsx` |
 | Themes, Card details, Reader text size | `AppearanceTab.tsx` (keys in `../../lib/theme.ts`, `../../lib/device.ts`) |
+| Usage: totals, per model, per category, Compare runs, each reel | `UsageTab.tsx` |
+| One reel's page `/settings/usage/<id>`: tokens, texts, Run again, Compare versions | `ReelUsage.tsx` |
+| Run again, Compare versions, Export, Delete everything dialogs | `dialogs.tsx` (frame: `../../components/ui/text-dialog.tsx` Shell) |
 
 Rules:
 

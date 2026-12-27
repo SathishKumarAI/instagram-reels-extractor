@@ -15,7 +15,7 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 md:p-10">
       <AreaTabs label="Settings" tabs={settingsLinks} />
-      <PageHeader subtitle="Choose a tab above: Import and sync, AI, Rules, Storage, Privacy and Appearance (with the theme). Below are the pages of the earlier design." />
+      <PageHeader subtitle="Choose a tab above: Import and sync, AI, Rules, Storage, Privacy, Usage (tokens and cost) and Appearance (with the theme). Below are the pages of the earlier design." />
       <section aria-labelledby="classic">
         <h2 id="classic" className="mb-2 text-lg font-semibold text-text">Classic pages</h2>
         <p className="mb-3 text-sm text-subtext">Every page of the earlier design, at its old address. They stay next to the new design.</p>

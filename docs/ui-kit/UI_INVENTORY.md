@@ -8,7 +8,7 @@ Example names, dates and numbers are invented. Repeated controls are listed once
 Added to the kit text. A line is ticked only after the control was tried in the browser in sample
 mode (U2, 2026-12-28: Home, Library views, reel window, phone Library; 172 lines. U3.1: Ask,
 Compare, Build, Knowledge, the Ask messages, phone Ask; 35 lines. U3.2: Discover, phone
-Discover; 6 lines. U4.1: AI settings, Appearance; 8 lines). The unticked
+Discover; 6 lines. U4.1: AI settings, Appearance; 8 lines. U4.2: Usage, one reel, Dialogs; 20 lines). The unticked
 lines of those sections and why are in [UI_REPORT.md](UI_REPORT.md). Pictures are in
 `docs/archive/ui_0.1/mockups/` (local only, not in git).
 What the app has today for each section, after PLAN-2027-02 U1 to U4 and U8:
@@ -478,12 +478,12 @@ Picture: `docs/archive/ui_0.1/mockups/after-usage.png`
 **Buttons**
 - [ ] Today
 - [ ] This month
-- [ ] All time
-- [ ] Show as tables
+- [x] All time
+- [x] Show as tables
 - [ ] Export usage
 - [ ] Pause background work
 - [ ] Most expensive first
-- [ ] Failed only
+- [x] Failed only
 
 **Links:** Import; AI; Rules; Storage; Privacy; Usage; Appearance; Details
 
@@ -493,13 +493,13 @@ Picture: `docs/archive/ui_0.1/mockups/after-reel-usage.png`
 **Cards and sections:** Starting tomatoes indoors; What happened
 
 **Buttons**
-- [ ] Compare versions
-- [ ] Run again
-- [ ] Transcript
-- [ ] Summary
-- [ ] Key points
-- [ ] Caption
-- [ ] Copy
+- [x] Compare versions
+- [x] Run again
+- [x] Transcript
+- [x] Summary
+- [x] Key points
+- [x] Caption
+- [x] Copy
 - [ ] Correct text
 
 **Links:** Usage
@@ -548,7 +548,7 @@ Picture: `docs/archive/ui_0.1/mockups/after-dialogs.png`
 - [ ] Close
 - [ ] Upload export
 - [ ] Upload files
-- [ ] Cancel
+- [x] Cancel
 - [ ] Check links
 - [ ] Save search
 - [ ] Rename
@@ -559,11 +559,11 @@ Picture: `docs/archive/ui_0.1/mockups/after-dialogs.png`
 - [ ] Create collection
 - [ ] New collection
 - [ ] Add 3 reels
-- [ ] Run again
-- [ ] Keep version 1
-- [ ] Keep version 2
-- [ ] Export
-- [ ] Export first
+- [x] Run again
+- [x] Keep version 1
+- [x] Keep version 2
+- [x] Export
+- [x] Export first
 - [ ] Delete library
 - [ ] Download 8 GB
 - [ ] Delete now
@@ -576,11 +576,11 @@ Picture: `docs/archive/ui_0.1/mockups/after-dialogs.png`
 - [ ] Search or jump to
 - [ ] Name
 - [ ] Find a tag
-- [ ] Model
+- [x] Model
 - [ ] Start from
-- [ ] What
-- [ ] Format
-- [ ] Type DELETE to confirm
+- [x] What
+- [x] Format
+- [x] Type DELETE to confirm
 - [ ] How did it go?
 - [ ] What would you change?
 
