@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { CollectionChip } from "@/components/TagChip";
 import { ModelBadge } from "@/components/ModelBadge";
 import { HandTagChip } from "@/components/HandTags";
+import { QualityBadge } from "@/components/QualityBadge";
 import { ReelDrawer } from "./ReelDrawer";
 import { fmtNum } from "@/lib/utils";
 import { Archive, Calendar, Coins, Download, Heart, MessageCircle, Star } from "lucide-react";
@@ -337,6 +338,7 @@ export default function ReelsPage() {
                     <div className="mb-1 flex items-center gap-2">
                       {r.genre && <Badge variant="genre">{r.genre}</Badge>}
                       <ModelBadge backend={r.backend} model={r.model} size="xs" />
+                      <QualityBadge quality={r.quality} why={r.quality_why} size="xs" />
                     </div>
                     <div className="line-clamp-2 text-sm font-medium text-text">{r.title}</div>
                     <div className="mt-1 flex items-center gap-2 text-xs text-overlay0">

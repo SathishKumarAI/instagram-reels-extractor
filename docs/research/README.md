@@ -15,6 +15,7 @@ build step, and the measured results.
 | `UI-TABS.md` | every tab: what it is for, what it reads, the gotcha |
 | `COSTS.md` | what each cost number means and where it is produced |
 | `BENCH-<date>.md` | measured results + the written why-they-differ analysis |
+| `QUALITY-BADGE-2027-01.md` | the thin / ok / rich badge: live distribution and the chosen thresholds |
 | `../WORKFLOW-RESEARCH.md` | earlier diagnosis: transcript/OCR coverage gaps |
 
 ## Method

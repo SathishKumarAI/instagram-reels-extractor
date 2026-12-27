@@ -5,6 +5,7 @@ import { ExternalLink, Hash, Quote, Search } from "lucide-react";
 import { CollectionChip } from "@/components/TagChip";
 import { ModelBadge } from "@/components/ModelBadge";
 import { HandTags } from "@/components/HandTags";
+import { QualityBadge } from "@/components/QualityBadge";
 
 // Text-only "thesis" reader: left = sortable/filterable index of reels
 // (heading + sub-heading), right = the reel's full text as a long-form paper.
@@ -183,6 +184,7 @@ function Paper({ id }: { id: string }) {
             model={r.tokens?.model ?? r.model}
             showModel
           />
+          <QualityBadge quality={r.quality} why={r.quality_why} />
           {(r.collections ?? []).map((c) => (
             <CollectionChip key={c} name={c} onClick={() => navigate(`/reels?collection=${encodeURIComponent(c)}`)} />
           ))}

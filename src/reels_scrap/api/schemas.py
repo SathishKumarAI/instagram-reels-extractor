@@ -33,6 +33,8 @@ class ReelSummary(BaseModel):
     read: bool = False
     archived: bool = False
     hand_tags: list[str] = []   # the owner's tags from annotations.json, never model output
+    quality: str = ""           # thin | ok | rich, from deps.quality
+    quality_why: str = ""       # the counts behind it, for the badge tooltip
 
 
 class CategoryStat(BaseModel):

@@ -11,6 +11,10 @@ Update this when you STOP working, not when you start.
   per `tokens.model` (records without one group as `(no provenance)`), costed the same
   way as the totals: real `cost_usd`, else the `PRICES` estimate, local = $0. Overview
   lists the rows under the stat tiles.
+- **Same branch:** M11 quality badge (COD-733). `api/deps.py:quality` scores a record as
+  facts + non-empty structured keys (no summary is thin): <=7 thin, >=11 rich. Over the
+  live 755 records: 106 thin (14.0%), 403 ok, 246 rich. Badge on cards and in the
+  reader, counts in the tooltip. See `docs/research/QUALITY-BADGE-2027-01.md`.
 - **Last touched:** 2026-09-08 (on the **Windows** box, not the Rocky Linux one)
 - **Both of today's branches are merged to `main` and deleted** — PR **#16** (docs,
   COD-176) and PR **#17** (the session guard, COD-177), squashed as `fa9833e` and

@@ -15,6 +15,7 @@ Read this table instead of the code.
 | `/api/health` checks (disk, index, cookies, local vision) | `routes/health.py` |
 | Response models the UI's types mirror | `schemas.py` |
 | Id guard, reel loading, hit shaping | `deps.py` |
+| Quality badge (thin / ok / rich) and its thresholds | `deps.py` `quality` |
 
 ## Rules that keep the table true
 

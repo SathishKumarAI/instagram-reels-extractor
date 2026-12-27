@@ -24,6 +24,10 @@ export interface ReelSummary {
   archived: boolean;
   /** the owner's hand tags (annotations.json), never model output */
   hand_tags: string[];
+  /** thin | ok | rich, decided once in api/deps.py:quality */
+  quality: "thin" | "ok" | "rich" | "";
+  /** the counts behind it, for the badge tooltip */
+  quality_why: string;
 }
 
 export interface SavedView {
