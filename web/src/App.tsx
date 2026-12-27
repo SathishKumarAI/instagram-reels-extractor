@@ -9,6 +9,7 @@ import { Header } from "@/components/shell/Header";
 import { BottomBar, Sidebar } from "@/components/shell/Sidebar";
 import { Toaster } from "@/components/ui/toaster";
 import HomePage from "./views/HomePage";
+import HomeView from "./views/home/HomeView";
 import KanbanPage from "./views/KanbanPage";
 import KnowledgePage from "./views/KnowledgePage";
 import ReaderPage from "./views/ReaderPage";
@@ -37,7 +38,7 @@ export default function App() {
         <main className="relative min-h-0 flex-1 overflow-y-auto">
           <Routes>
             {/* the new design */}
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<HomeView />} />
             <Route path="/library" element={<LibraryPage />} />
             {/* classic pages: every old page at its old address, for good (nav.ts CLASSIC) */}
             <Route path="/home" element={<HomePage />} />

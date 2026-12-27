@@ -75,6 +75,8 @@ export default function ReelsPage() {
     if (t) setTag(t);
     const c = params.get("collection");
     if (c) setCollection(c);
+    const g = params.get("genre"); // COD-745: the Overview category rows link here
+    if (g) setGenre(g);
     const h = params.get("hand_tag");
     if (h) setHandTag(h);
   }, [params]);

@@ -19,7 +19,7 @@ export const NAV: NavItem[] = [
 /** Every old page, at its old address. `next` is its place in the new design, when
  *  one exists; the header then shows "Try the new ..." on the classic page. */
 export const CLASSIC: (NavItem & { next?: { to: string; label: string } })[] = [
-  { to: "/home", label: "Overview", icon: Home },
+  { to: "/home", label: "Overview", icon: Home, next: { to: "/", label: "Home" } },
   { to: "/reels", label: "Reels", icon: Clapperboard, next: { to: "/library", label: "Library" } },
   { to: "/reader", label: "Reader", icon: ScrollText, next: { to: "/library?view=reader", label: "Library Reader" } },
   { to: "/tags", label: "Tags", icon: Tag, next: { to: "/library?manage=tags", label: "Manage tags" } },
