@@ -14,6 +14,7 @@ import { ModelBadge } from "@/components/ModelBadge";
 import { HandTagChip } from "@/components/HandTags";
 import { QualityBadge } from "@/components/QualityBadge";
 import { ReelDrawer } from "./ReelDrawer";
+import { ReelWindow } from "@/components/reel/ReelWindow";
 import { fmtNum } from "@/lib/utils";
 import { Archive, Calendar, Coins, Download, Heart, MessageCircle, Star } from "lucide-react";
 
@@ -42,7 +43,9 @@ const ts = (s: string | null) => (s ? new Date(s).getTime() : 0);
 const fmtDate = (s: string | null) =>
   s ? new Date(s).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
 
-export default function ReelsPage() {
+/** `newWindow`: open reels in the new reel window (used at /library until U2.3);
+ *  the classic /reels page keeps its drawer. */
+export default function ReelsPage({ newWindow = false }: { newWindow?: boolean }) {
   const [reels, setReels] = useState<ReelSummary[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [q, setQ] = useState("");
@@ -80,7 +83,11 @@ export default function ReelsPage() {
 
   const setFlag = (id: string, key: "starred" | "read" | "archived", val: boolean) => {
     setReels((rs) => rs.map((r) => (r.id === id ? { ...r, [key]: val } : r)));
-    api.annotate(id, { [key]: val }).catch(() => {});
+    return api.annotate(id, { [key]: val }).catch(() => {
+      if (!newWindow) return; // the classic page keeps its old behaviour: the error is dropped
+      setReels((rs) => rs.map((r) => (r.id === id ? { ...r, [key]: !val } : r)));
+      throw new Error("not saved");
+    });
   };
 
   const [naming, setNaming] = useState(false);   // the save-view dialog is open
@@ -183,7 +190,7 @@ export default function ReelsPage() {
       const el = e.target as HTMLElement;
       if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") return;
       if (e.key === "/") { e.preventDefault(); (document.querySelector<HTMLInputElement>('input[placeholder^="Search"]'))?.focus(); return; }
-      if (!focus) return;
+      if (!focus || newWindow) return; // the new window owns its own keys
       const i = orderedIds.indexOf(focus);
       if ((e.key === "j" || e.key === "ArrowDown") && i < orderedIds.length - 1) setParams({ focus: orderedIds[i + 1] });
       else if ((e.key === "k" || e.key === "ArrowUp") && i > 0) setParams({ focus: orderedIds[i - 1] });
@@ -195,7 +202,7 @@ export default function ReelsPage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [focus, orderedIds, reels]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [focus, orderedIds, reels, newWindow]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="p-6">
@@ -406,7 +413,14 @@ export default function ReelsPage() {
         )}
       </div>
 
-      {focus && (
+      {focus && newWindow && (
+        <ReelWindow id={focus} order={orderedIds} summary={reels.find((r) => r.id === focus)}
+          onOpen={(id) => { setParams({ focus: id }); const r = reels.find((x) => x.id === id); if (r && !r.read) setFlag(id, "read", true).catch(() => {}); }}
+          onClose={() => setParams({})} onFlag={setFlag}
+          onTags={(id, t) => setReels((rs) => rs.map((r) => (r.id === id ? { ...r, hand_tags: t } : r)))}
+          onFilter={(kind, value) => setParams({ [kind]: value })} />
+      )}
+      {focus && !newWindow && (
         <ReelDrawer id={focus} onClose={() => setParams({})}
           onHandTags={(t) => setReels((rs) => rs.map((r) => (r.id === focus ? { ...r, hand_tags: t } : r)))} />
       )}

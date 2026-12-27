@@ -37,7 +37,7 @@ export default function App() {
           <Routes>
             {/* the new design */}
             <Route path="/" element={<HomePage />} />
-            <Route path="/library" element={<ReelsPage />} />
+            <Route path="/library" element={<ReelsPage newWindow />} />
             {/* classic pages: every old page at its old address, for good (nav.ts CLASSIC) */}
             <Route path="/home" element={<HomePage />} />
             <Route path="/settings" element={<SettingsPage />} />
