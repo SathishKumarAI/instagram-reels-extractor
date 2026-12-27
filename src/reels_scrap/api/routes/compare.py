@@ -19,6 +19,7 @@ from ..deps import reel_or_404, safe_id
 # module-level status for the single background batch comparison
 _BATCH: dict = {"running": False, "done": 0, "total": 0, "current": "",
                 "backends": [], "errors": []}
+_BATCH_LOCK = threading.Lock()
 
 
 def variant_meta(name: str, v: dict) -> dict:
@@ -165,10 +166,20 @@ def build(cfg: Config, config_path: str) -> APIRouter:
     def compare_batch(body: dict | None = None) -> dict:
         """Compare N reels in the background. The scoreboard is only meaningful over
         a sample, not the one reel you happened to open."""
+        # check and claim in one step: the only_missing scan reads every record first
+        with _BATCH_LOCK:
+            if _BATCH["running"]:
+                raise HTTPException(409, "a batch comparison is already running")
+            _BATCH["running"] = True
+        try:
+            return _start_batch(body)
+        except BaseException:
+            _BATCH["running"] = False
+            raise
+
+    def _start_batch(body: dict | None) -> dict:
         import random
 
-        if _BATCH["running"]:
-            raise HTTPException(409, "a batch comparison is already running")
         n = int((body or {}).get("n") or 10)
         backends = (body or {}).get("backends") or ["claude-cli", "local"]
         only_missing = bool((body or {}).get("only_missing", True))

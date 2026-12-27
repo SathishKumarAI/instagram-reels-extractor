@@ -4,7 +4,7 @@ Read this table instead of the code.
 
 | Change | File |
 |---|---|
-| CORS, router order, serving `web/dist` | `app.py` |
+| CORS, gzip (never on `/api/media`), router order, serving `web/dist` | `app.py` |
 | Reels list/detail, annotations (flags, note, hand `tags`), saved views, tags, media | `routes/library.py` |
 | Hand-tag cleaning rules (trim, lowercase, 40 chars, 20 per reel) | `../userstate.py` `clean_tags` |
 | Search, RAG chat, aggregated knowledge | `routes/qa.py` |
@@ -15,7 +15,7 @@ Read this table instead of the code.
 | Discovery candidates and Save / No / Later | `routes/discover.py` |
 | `/api/health` checks (disk, index, cookies, local vision); `/api/version` (version + its CHANGELOG section) | `routes/health.py`; parsing in `../changelog.py` |
 | Response models the UI's types mirror | `schemas.py` |
-| Id guard, reel loading, hit shaping | `deps.py` |
+| Id guard, hit shaping (reel loading is re-exported from `../corpus.py`, the cached loader) | `deps.py` |
 | Quality badge (thin / ok / rich) and its thresholds | `deps.py` `quality` |
 
 ## Rules that keep the table true

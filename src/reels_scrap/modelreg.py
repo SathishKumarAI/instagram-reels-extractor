@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -20,6 +21,8 @@ MODELFILE_DIR = Path("scripts/modelfiles")
 
 GPU_HEADROOM_GB = 2.0   # a 32k KV cache on top of the weights — see models.yaml
 GPU_BUSY_UTIL = 50      # percent: above this somebody else is mid-job
+INSTALLED_TTL_S = 15.0  # how long one `ollama list` answer is reused
+_INSTALLED: dict = {}   # {"at": monotonic seconds, "names": set}; see installed_models
 
 
 @dataclass
@@ -53,7 +56,20 @@ def load_registry(path: str | Path = REGISTRY_FILE) -> list[ModelEntry]:
 
 
 def installed_models() -> set[str]:
-    """Model names ollama already has. Empty when ollama is not running/installed."""
+    """Model names ollama already has. Empty when ollama is not running/installed.
+
+    Cached for INSTALLED_TTL_S: `ollama list` costs ~110 ms and the Compare tab asks
+    on every load. `pull` clears the cache; the GPU guard reads `ollama ps`, not this.
+    """
+    hit = _INSTALLED.get("at")
+    if hit is not None and time.monotonic() - hit < INSTALLED_TTL_S:
+        return set(_INSTALLED["names"])
+    names = _installed_models()
+    _INSTALLED.update(at=time.monotonic(), names=names)
+    return set(names)
+
+
+def _installed_models() -> set[str]:
     if not shutil.which("ollama"):
         return set()
     try:
@@ -235,15 +251,18 @@ def pull(entry: ModelEntry, timeout: float = 7200) -> dict:
         # the control arm) — rebuilding it would change what the baseline measured
         return {"name": entry.name, "ok": True, "skipped": "pre-built model, left alone"}
 
-    code, out = _run(["ollama", "pull", entry.tag], timeout)
-    if code != 0:
-        return {"name": entry.name, "ok": False, "error": f"pull {entry.tag}: {out}"}
+    try:
+        code, out = _run(["ollama", "pull", entry.tag], timeout)
+        if code != 0:
+            return {"name": entry.name, "ok": False, "error": f"pull {entry.tag}: {out}"}
 
-    mf = write_modelfile(entry)
-    code, out = _run(["ollama", "create", entry.name, "-f", str(mf)], timeout)
-    if code != 0:
-        return {"name": entry.name, "ok": False, "error": f"create {entry.name}: {out}"}
-    return {"name": entry.name, "ok": True, "modelfile": str(mf)}
+        mf = write_modelfile(entry)
+        code, out = _run(["ollama", "create", entry.name, "-f", str(mf)], timeout)
+        if code != 0:
+            return {"name": entry.name, "ok": False, "error": f"create {entry.name}: {out}"}
+        return {"name": entry.name, "ok": True, "modelfile": str(mf)}
+    finally:
+        _INSTALLED.clear()  # the installed set may have changed, whatever the outcome
 
 
 def as_profiles(registry: list[ModelEntry] | None = None,
