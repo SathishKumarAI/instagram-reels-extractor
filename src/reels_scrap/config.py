@@ -162,6 +162,18 @@ class PathsCfg(BaseModel):
     output_dir: str = "output"
 
 
+class BackupCfg(BaseModel):
+    """Where `backup` writes snapshots, and how many it keeps. See docs/BACKUP.md.
+
+    The default is on the same disk as the repo: it survives a bad sync or a deleted
+    folder, not a dead disk. Point `dir` at another drive for that.
+    """
+
+    dir: str = "~/vault/reels-backup"
+    keep_daily: int = Field(default=7, ge=1)
+    keep_weekly: int = Field(default=4, ge=0)
+
+
 BROWSERS = {"firefox", "chrome", "chromium", "brave", "edge", "vivaldi", "opera", "safari"}
 
 
@@ -172,12 +184,16 @@ class AuthCfg(BaseModel):
       - cookies_from_browser: pull IG login cookies live from a logged-in browser
         profile (e.g. "firefox"). Easiest; browser must be logged into Instagram.
       - cookies_file: path to an exported Netscape cookies.txt.
+      - instaloader_session: your username, after `reels-scrap login <username>`.
+        The tool's own session, so a browser logout or a cookie rotation does not
+        end it, and it lives outside the repo. Wins over cookies_file.
     Cookies are session credentials — treat as secret (gitignored).
     """
 
     cookies_from_browser: str = ""   # firefox | chrome | brave | edge | ...
     cookies_file: str = ""           # path to cookies.txt
     browser_profile: str = ""        # optional named browser profile
+    instaloader_session: str = ""    # IG username whose instaloader session to load
 
     @model_validator(mode="after")
     def _check(self):
@@ -188,7 +204,7 @@ class AuthCfg(BaseModel):
 
     @property
     def enabled(self) -> bool:
-        return bool(self.cookies_from_browser or self.cookies_file)
+        return bool(self.cookies_from_browser or self.cookies_file or self.instaloader_session)
 
 
 class Config(BaseModel):
@@ -198,6 +214,7 @@ class Config(BaseModel):
     output: OutputCfg = OutputCfg()
     batch: BatchCfg = BatchCfg()
     paths: PathsCfg = PathsCfg()
+    backup: BackupCfg = BackupCfg()
 
     @classmethod
     def load(cls, path: str | Path) -> Config:

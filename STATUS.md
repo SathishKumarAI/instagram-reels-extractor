@@ -2,7 +2,69 @@
 
 Update this when you STOP working, not when you start.
 
-- **Last touched:** 2026-09-08 (on the **Windows** box, not the Rocky Linux one)
+- **Last touched:** 2026-12-28 (on the **Windows** box, not the Rocky Linux one)
+- **2026-12-25: sync can now log in with its own instaloader session** (COD-725,
+  branch `feat/instaloader-session`, PR open). `cookies.txt` was dead again (127 days
+  old, probe `Exceeded 30 redirects.`, exit 4, zero source requests). New
+  `auth.instaloader_session: <username>` wins over `cookies_file`; the probe, feed
+  paging, `discover`, the Sync tab and yt-dlp all read cookies from that session, in
+  memory. The Sync tab used to hardcode `chrome`; it now uses the config's auth like
+  the CLI. **152 tests pass, ruff clean.** **Not verified live:** no session exists
+  yet, and creating one needs your password.
+- **The next action is yours:** in your own terminal (it prompts for a password), run
+  `PYTHONUTF8=1 .venv-win/Scripts/python.exe -m reels_scrap.cli login <username>`,
+  set `auth.instaloader_session: "<username>"` in `config-local.yaml`, then run
+  `sync -c config-local.yaml`. Expect `auth ok (instaloader:<username>)` first.
+  Instagram sometimes refuses an instaloader login with a checkpoint; approve it in
+  the app and retry. Re-exporting `cookies.txt` still works as before.
+- **2026-12-27: saved reels can come from Instagram's data export, with no login**
+  (COD-727, branch `feat/export-importer`). `import-export <zip>` and an upload on
+  the Sources page read the export's saved JSON and download through yt-dlp with
+  auth forced off, caption only. URL ingest now stops on the first HTTP 429.
+  **153 tests pass, ruff and `tsc -b` clean.** Verified live: CLI `--dry-run` on a
+  synthetic export, API 400 on an HTML-only export, the card renders.
+  **Not verified:** a real export (none on disk) and a real anonymous download.
+  Next: request a Saved/JSON export and run `import-export --dry-run` on it.
+- **Start here:** [docs/sessions/2026-12-27-plan-2027-01.md](docs/sessions/2026-12-27-plan-2027-01.md).
+  The build plan is [docs/PLAN-2027-01.md](docs/PLAN-2027-01.md); next is J8 on
+  `feat/dead-letter-ui` (COD-728). Open PRs: #21 (instaloader session), #22 (data
+  export import), #23 (this plan). Sync is still blocked on a dead `cookies.txt`.
+- **2026-12-28: J8 dead-letter (COD-728, branch `feat/dead-letter-ui`).** Failed reels
+  now keep reason, URL and date (`deadletter.py`); the Sync tab lists them with Retry
+  and Dismiss. Live: 11 dead ids across 7 sources, all "unknown" because they failed
+  before reasons were kept. Retry was **not** pressed live: it costs an Instagram
+  request and the session is dead. 153 tests pass.
+- **2026-12-28: J6 backup (COD-729, branch `feat/backup`).** `backup -c config-local.yaml`
+  snapshots to `~/vault/reels-backup`. First: 21,369 files, 7.23 GB, 98.8 s. Next: all
+  linked, 6.5 s. `--verify` 14 s, 0 problems. **Same disk as the repo**: set
+  `backup.dir` to another drive to survive a dead disk. Re-run
+  `setup-windows.ps1 -Schedule` to register the 05:00 task (not done: it changes
+  Task Scheduler).
+- **2026-12-28: E2 hybrid search (COD-730, branch `feat/hybrid-search`).** BM25 over the
+  full reel documents, fused with dense by RRF, is the default. Live index, 200 queries
+  per set: exact names recall@8 0.330 (dense) to 0.995 (hybrid); plain titles 0.820 to
+  0.910; about 43 ms per query either way. `scripts/eval_search.py` reproduces it.
+- **2026-12-27, branch `feat/library-leftovers`:** M8 hand tags (COD-731). Stored as
+  `annotations[id].tags` via `annotate`, never on `Reel.tags`. Drawer and reader can
+  add and remove them (dashed outline chip); the Reels grid filters on one and saved
+  views keep it as `hand_tag`. `ReelDrawer` moved out of `ReelsPage.tsx` (584 lines)
+  into `views/ReelDrawer.tsx`.
+- **Same branch:** M10 cost per model (COD-732). `/api/stats` gained `by_model`, one row
+  per `tokens.model` (records without one group as `(no provenance)`), costed the same
+  way as the totals: real `cost_usd`, else the `PRICES` estimate, local = $0. Overview
+  lists the rows under the stat tiles.
+- **Same branch:** M11 quality badge (COD-733). `api/deps.py:quality` scores a record as
+  facts + non-empty structured keys (no summary is thin): <=7 thin, >=11 rich. Over the
+  live 755 records: 106 thin (14.0%), 403 ok, 246 rich. Badge on cards and in the
+  reader, counts in the tooltip. See `docs/research/QUALITY-BADGE-2027-01.md`.
+- **Same branch:** M12 re-run and promote (COD-734). `POST /api/reels/{id}/promote
+  {variant}` swaps `promote.py:PROMOTED_FIELDS` into the record and keeps the old
+  record as a variant (`<backend>-previous` when the key is taken); promote then
+  promote back is field for field equal (tested). `POST /compare` now applies the
+  sync GPU guard per arm and answers **409** with the reason; before, it had none.
+  Reader: "Re-run on <other model>" and "Use this version". Trap: a promote does not
+  re-render the record's markdown/PDF or rebuild the search index; run
+  `render-cmd` and `index` for that.
 - **Both of today's branches are merged to `main` and deleted** — PR **#16** (docs,
   COD-176) and PR **#17** (the session guard, COD-177), squashed as `fa9833e` and
   `583f2ad`. On `main`: **146 tests pass**, `ruff check src tests` clean,

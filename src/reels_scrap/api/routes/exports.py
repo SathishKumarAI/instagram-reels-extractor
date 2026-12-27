@@ -11,7 +11,7 @@ from fastapi import APIRouter, HTTPException
 from ...config import Config
 from ...models import Reel
 from ..deps import load_reels
-from ..schemas import CategoryStat, Stats
+from ..schemas import CategoryStat, ModelStat, Stats
 
 # USD per 1M tokens (input, output) by model family, current line as of 2026-08-20:
 # Opus 5 $5/$25, Sonnet 5 $3/$15, Haiku 4.5 $1/$5. The old opus row said $15/$75 —
@@ -21,6 +21,7 @@ from ..schemas import CategoryStat, Stats
 # Only an estimate: a record with a real `cost_usd` from the CLI uses that instead.
 PRICES = {"opus": (5.0, 25.0), "sonnet": (3.0, 15.0), "haiku": (1.0, 5.0)}
 LOCAL_HINTS = ("qwen", "minicpm", "gemma", "reels-vision", "deepseek", "llava", "llama")
+NO_PROVENANCE = "(no provenance)"   # records written before tokens.model existed
 
 
 def price(model: str) -> tuple[float, float]:
@@ -52,6 +53,8 @@ def build(cfg: Config, config_path: str) -> APIRouter:
 
         reels = load_reels(cfg)
         cats: dict[str, dict] = defaultdict(lambda: {"reels": 0, "in": 0, "out": 0, "cost": 0.0})
+        models: dict[str, dict] = defaultdict(
+            lambda: {"backend": "", "reels": 0, "in": 0, "out": 0, "cost": 0.0})
         tags: Counter = Counter()
         tin = tout = 0
         tcost = 0.0
@@ -69,6 +72,12 @@ def build(cfg: Config, config_path: str) -> APIRouter:
             cats[g]["in"] += i
             cats[g]["out"] += o
             cats[g]["cost"] += c
+            m = models[str(r.tokens.get("model") or NO_PROVENANCE)]
+            m["backend"] = m["backend"] or str(r.tokens.get("backend") or "")
+            m["reels"] += 1
+            m["in"] += i
+            m["out"] += o
+            m["cost"] += c
             tin += i
             tout += o
             tcost += c
@@ -79,8 +88,13 @@ def build(cfg: Config, config_path: str) -> APIRouter:
                          cost_usd=round(v["cost"], 2))
             for g, v in sorted(cats.items(), key=lambda kv: -kv[1]["reels"])
         ]
+        by_model = [
+            ModelStat(model=k, backend=v["backend"], reels=v["reels"], tokens_in=v["in"],
+                      tokens_out=v["out"], cost_usd=round(v["cost"], 2))
+            for k, v in sorted(models.items(), key=lambda kv: -kv[1]["reels"])
+        ]
         return Stats(
-            total_reels=len(reels), tokens_in=tin, tokens_out=tout,
+            total_reels=len(reels), tokens_in=tin, tokens_out=tout, by_model=by_model,
             cost_usd=round(tcost, 2),
             cost_note=("real cost from claude-cli when available (mostly cached CLI "
                        "system-prompt/tools, not reel content); $0 on subscription. "

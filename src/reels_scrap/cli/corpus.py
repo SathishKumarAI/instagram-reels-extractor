@@ -30,12 +30,13 @@ def register(app: typer.Typer) -> None:
         query: str = typer.Argument(..., help="Natural-language query"),
         config: str = typer.Option("config.yaml", "--config", "-c"),
         k: int = typer.Option(8, "-k"),
+        mode: str = typer.Option("hybrid", "--mode", help="hybrid | dense | lexical"),
     ):
-        """Semantic search across the reel archive."""
+        """Search the reel archive: BM25 + dense vectors, fused (or one of them alone)."""
         cfg = Config.load(config)
         from ..search import search as do_search
 
-        for m in do_search(cfg, query, k):
+        for m in do_search(cfg, query, k, mode=mode):
             ts = f" @{int(m['timestamp'])}s" if m.get("timestamp") is not None else ""
             console.print(
                 f"[dim]{m['score']:.2f}[/] [{m['kind']}{ts}] "

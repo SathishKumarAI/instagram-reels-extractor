@@ -42,6 +42,7 @@ from urllib.parse import urlparse
 
 from .collections import Manifest, parse_collection_url, save_manifest, slugify
 from .config import Config
+from .deadletter import REASON_CHARS, failed_entries
 from .observability import log
 
 DEFAULT_SOURCES_FILE = "sources.json"
@@ -247,6 +248,7 @@ class SourceResult:
     rate_limited: bool = False   # 429: transient, retry next run — not a real failure
     new_ids: list[str] = field(default_factory=list)
     failed_ids: list[str] = field(default_factory=list)  # ingested-this-run → dead-letter
+    failed: dict[str, dict] = field(default_factory=dict)  # failed id -> {reason, url}
 
 
 # ── text sources (RSS / arXiv / GitHub) ──────────────────────────────────────
@@ -291,6 +293,7 @@ def poll_text_source(
         except Exception as ex:
             log.error("text extract failed %s: %s", r.id, ex)
             res.failed_ids.append(r.id)
+            res.failed[r.id] = {"reason": str(ex), "url": r.url}
 
     m = Manifest(
         slug=src.slug, title=src.name.replace("-", " ").title(), id="",
@@ -363,13 +366,18 @@ def poll_source(
         cfg.source.type = "urls"
         cfg.source.urls_file = str(urls_file)
         cfg.source.resume = True
-        _reels, _ = run_pipeline(cfg, config_path,
+        _reels, report = run_pipeline(cfg, config_path,
                                 progress=lambda s, c, t, m: log.info("[%s] %s", s, m),
                                 refresh_index=False)  # once for the whole sync, in poll_all
         # count what actually landed; anything that didn't → dead-letter
         landed = pool_ids(cfg.data_dir)
         res.ingested = sum(1 for i, _ in new_pairs if i in landed)
-        res.failed_ids = [i for i, _ in new_pairs if i not in landed]
+        for i, u in new_pairs:
+            if i not in landed:
+                o = report and report.reels.get(i)
+                why = (o and o.errors.get("ingest")) or "not downloaded, no error reported"
+                res.failed[i] = {"reason": why, "url": u}
+        res.failed_ids = list(res.failed)
 
     # refresh membership manifest (full current list) + doc, even if nothing new
     cid = ""
@@ -447,7 +455,8 @@ def poll_all(
     results: list[SourceResult] = []
     for src in sources:
         prev = state.get(src.name, {})
-        dead = set() if retry_failed else set(prev.get("failed_ids", []))
+        dismissed = set(prev.get("dismissed", []))
+        dead = (set() if retry_failed else set(prev.get("failed_ids", []))) | dismissed
 
         res = poll_source(cfg, src, config_path, browser=browser,
                           build_docs=build_docs, run_date=run_date, dead=dead)
@@ -456,8 +465,9 @@ def poll_all(
         seen = set(prev.get("cumulative_seen", []))
         seen.update(res.new_ids)
         # dead-letter carries forward, plus anything that failed this run
-        all_dead = (set() if retry_failed else set(prev.get("failed_ids", [])))
-        all_dead.update(res.failed_ids)
+        failed = {} if retry_failed else failed_entries(prev)
+        for i, f in res.failed.items():
+            failed[i] = {**f, "reason": f["reason"][:REASON_CHARS], "at": run_date}
         state[src.name] = {
             "last_run": run_date,
             "runs": prev.get("runs", 0) + 1,
@@ -465,7 +475,9 @@ def poll_all(
             "last_new": res.new,
             "last_ingested": res.ingested,
             "cumulative_seen": sorted(seen),
-            "failed_ids": sorted(all_dead),
+            "failed_ids": sorted(failed),
+            "failed": dict(sorted(failed.items())),
+            "dismissed": sorted(dismissed),
             "error": res.error,
         }
 

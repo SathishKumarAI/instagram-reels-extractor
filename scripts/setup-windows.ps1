@@ -85,6 +85,9 @@ if ($Schedule) {
     # 03:00 nightly, matching the Linux box's reels-sync.timer
     Register-ReelsTask "reels-sync" (New-ScheduledTaskTrigger -Daily -At 3am) `
         "-m reels_scrap.cli sync -c config-local.yaml" "Nightly incremental reel sync (local GPU vision)"
+    # 05:00, after the sync has had two hours; unchanged files are hard links (docs/BACKUP.md)
+    Register-ReelsTask "reels-backup" (New-ScheduledTaskTrigger -Daily -At 5am) `
+        "-m reels_scrap.cli backup -c config-local.yaml" "Nightly snapshot of data/ and output/ with retention"
     # discovery is read-heavy on Instagram — weekly, not nightly
     Register-ReelsTask "reels-discover" (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 4am) `
         "-m reels_scrap.cli discover -c config.yaml --browser cookies.txt --max-requests 40" `
