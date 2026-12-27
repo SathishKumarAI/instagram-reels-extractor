@@ -3,6 +3,28 @@
 Update this when you STOP working, not when you start.
 
 - **Last touched:** 2026-12-27 (on the **Windows** box, not the Rocky Linux one)
+- **2026-12-25: sync can now log in with its own instaloader session** (COD-725,
+  branch `feat/instaloader-session`, PR open). `cookies.txt` was dead again (127 days
+  old, probe `Exceeded 30 redirects.`, exit 4, zero source requests). New
+  `auth.instaloader_session: <username>` wins over `cookies_file`; the probe, feed
+  paging, `discover`, the Sync tab and yt-dlp all read cookies from that session, in
+  memory. The Sync tab used to hardcode `chrome`; it now uses the config's auth like
+  the CLI. **152 tests pass, ruff clean.** **Not verified live:** no session exists
+  yet, and creating one needs your password.
+- **The next action is yours:** in your own terminal (it prompts for a password), run
+  `PYTHONUTF8=1 .venv-win/Scripts/python.exe -m reels_scrap.cli login <username>`,
+  set `auth.instaloader_session: "<username>"` in `config-local.yaml`, then run
+  `sync -c config-local.yaml`. Expect `auth ok (instaloader:<username>)` first.
+  Instagram sometimes refuses an instaloader login with a checkpoint; approve it in
+  the app and retry. Re-exporting `cookies.txt` still works as before.
+- **2026-12-27: saved reels can come from Instagram's data export, with no login**
+  (COD-727, branch `feat/export-importer`). `import-export <zip>` and an upload on
+  the Sources page read the export's saved JSON and download through yt-dlp with
+  auth forced off, caption only. URL ingest now stops on the first HTTP 429.
+  **153 tests pass, ruff and `tsc -b` clean.** Verified live: CLI `--dry-run` on a
+  synthetic export, API 400 on an HTML-only export, the card renders.
+  **Not verified:** a real export (none on disk) and a real anonymous download.
+  Next: request a Saved/JSON export and run `import-export --dry-run` on it.
 - **Start here:** [docs/sessions/2026-12-27-plan-2027-01.md](docs/sessions/2026-12-27-plan-2027-01.md).
   The build plan is [docs/PLAN-2027-01.md](docs/PLAN-2027-01.md); next is J8 on
   `feat/dead-letter-ui` (COD-728). Open PRs: #21 (instaloader session), #22 (data

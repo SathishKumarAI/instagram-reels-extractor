@@ -8,7 +8,7 @@ Read this table instead of the code.
 | Reels list/detail, annotations, saved views, tags, media | `routes/library.py` |
 | Search, RAG chat, aggregated knowledge | `routes/qa.py` |
 | `/api/stats`, csv / md / xlsx export, token pricing | `routes/exports.py` |
-| Sources, starting a sync, Sync-tab status, single-URL ingest | `routes/sync.py` |
+| Sources, starting a sync, Sync-tab status, single-URL ingest, data-export import | `routes/sync.py` |
 | Variant diff, compare a reel, batch, scoreboard, model profiles | `routes/compare.py` |
 | Discovery candidates and Save / No / Later | `routes/discover.py` |
 | `/api/health` checks (disk, index, cookies, local vision) | `routes/health.py` |
