@@ -47,7 +47,7 @@ export function ReelDrawer({ id, onClose, onHandTags }: {
           </div>
         </div>
         {!r ? (
-          <p className="text-overlay0">Loading…</p>
+          <p className="text-muted">Loading…</p>
         ) : (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-2 text-sm text-subtext">
@@ -80,7 +80,7 @@ export function ReelDrawer({ id, onClose, onHandTags }: {
 
             {r.tags?.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <Hash size={13} className="text-overlay0" />
+                <Hash size={13} className="text-muted" />
                 {r.tags.map((t) => (
                   <span key={t} className="rounded bg-surface0 px-2 py-0.5 text-xs text-subtext">#{t}</span>
                 ))}
@@ -88,7 +88,7 @@ export function ReelDrawer({ id, onClose, onHandTags }: {
             )}
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-overlay0">Your tags</span>
+              <span className="text-xs text-muted">Your tags</span>
               <HandTags key={id} id={id} initial={r.annotation?.tags ?? []} onChange={onHandTags}
                 onPick={(t) => setParams({ hand_tag: t })} />
             </div>
@@ -179,7 +179,7 @@ function CopyBtn({ text, label }: { text: string; label?: string }) {
     }).catch(() => {});
   };
   return (
-    <button onClick={copy} title="Copy" className="inline-flex items-center gap-1 text-xs text-overlay0 hover:text-mauve">
+    <button onClick={copy} title="Copy" className="inline-flex items-center gap-1 text-xs text-muted hover:text-accent">
       {done ? <Check size={12} /> : <Copy size={12} />}{label && <span>{label}</span>}
     </button>
   );
@@ -212,7 +212,7 @@ function NoteBox({ id, initial }: { id: string; initial: string }) {
         placeholder="Your notes (auto-saves on blur)…"
         className="min-h-[70px] w-full rounded-md border border-surface0 bg-base p-2 text-sm text-text"
       />
-      <div className="mt-1 text-xs text-overlay0">{saved ? "saved" : "editing…"}</div>
+      <div className="mt-1 text-xs text-muted">{saved ? "saved" : "editing…"}</div>
     </div>
   );
 }
@@ -221,7 +221,7 @@ function Section({ title, children, copy }: { title: string; children: React.Rea
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-overlay0">{title}</h3>
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">{title}</h3>
         {copy && <CopyBtn text={copy} />}
       </div>
       {children}

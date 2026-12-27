@@ -41,12 +41,12 @@ export default function ResearchChat() {
     <div className="flex h-full flex-col">
       <div className="border-b border-surface0 p-6">
         <h1 className="text-2xl font-bold text-text">Research Chat</h1>
-        <p className="text-sm text-overlay0">Ask questions across the reel archive — answers cite their sources.</p>
+        <p className="text-sm text-muted">Ask questions across the reel archive — answers cite their sources.</p>
       </div>
 
       <div className="flex-1 space-y-4 overflow-y-auto p-6">
         {turns.length === 0 && (
-          <p className="text-overlay0">Try: “What self-hosting tools were mentioned and what do they do?”</p>
+          <p className="text-muted">Try: “What self-hosting tools were mentioned and what do they do?”</p>
         )}
         {turns.map((t, i) => (
           <div key={i} className={t.role === "user" ? "flex justify-end" : ""}>
@@ -60,7 +60,7 @@ export default function ResearchChat() {
               <div className="whitespace-pre-wrap">{t.content}</div>
               {t.answer?.citations && t.answer.citations.length > 0 && (
                 <div className="space-y-1.5 border-t border-surface0 pt-2">
-                  <div className="text-xs uppercase tracking-wide text-overlay0">Sources</div>
+                  <div className="text-xs uppercase tracking-wide text-muted">Sources</div>
                   {t.answer.citations.map((c) => (
                     <div key={c.reel_id} className="flex items-start gap-2 text-xs">
                       <Badge variant="score">{c.score.toFixed(2)}</Badge>
@@ -79,7 +79,7 @@ export default function ResearchChat() {
           </div>
         ))}
         {busy && (
-          <div className="flex items-center gap-2 text-overlay0">
+          <div className="flex items-center gap-2 text-muted">
             <Loader2 className="animate-spin" size={16} /> synthesising…
           </div>
         )}

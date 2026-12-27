@@ -38,7 +38,7 @@ function ThemeSwitcher() {
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
   return (
     <div className="mt-auto pt-4">
-      <label className="mb-1 flex items-center gap-2 px-2 text-xs text-overlay0">
+      <label className="mb-1 flex items-center gap-2 px-2 text-xs text-muted">
         <Palette size={13} /> Theme
       </label>
       <select
@@ -86,7 +86,7 @@ export default function App() {
       <aside className="flex w-56 shrink-0 flex-col border-r border-surface0 bg-mantle p-3">
         <div className="mb-6 px-2 pt-2">
           <div className="text-lg font-bold text-text">Reels Research</div>
-          <div className="text-xs text-overlay0">local knowledge base</div>
+          <div className="text-xs text-muted">local knowledge base</div>
           <WhatsNew />
         </div>
         <nav className="flex flex-col gap-1">
@@ -98,7 +98,7 @@ export default function App() {
                 cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
                   isActive
-                    ? "bg-mauve/15 text-mauve"
+                    ? "bg-mauve/15 text-accent"
                     : "text-subtext hover:bg-surface0 hover:text-text",
                 )
               }

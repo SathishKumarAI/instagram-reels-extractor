@@ -41,7 +41,7 @@ export function ModelSelect({
         {sel?.kind === "local" ? (
           <Cpu size={15} className="text-green" />
         ) : (
-          <Cloud size={15} className="text-mauve" />
+          <Cloud size={15} className="text-accent" />
         )}
         <select
           value={value}
@@ -69,7 +69,7 @@ export function ModelSelect({
         </select>
       </div>
       {sel && (
-        <div className="text-xs text-overlay0">
+        <div className="text-xs text-muted">
           {sel.model || sel.kind}{sel.notes ? ` · ${sel.notes}` : ""}
           {sel.kind === "local" ? " · $0, stays on this machine" : " · billed to your Claude quota"}
         </div>

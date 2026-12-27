@@ -39,14 +39,14 @@ function LogTail({ lines }: { lines: string[] }) {
     <div
       ref={box}
       onScroll={onScroll}
-      className="h-80 overflow-y-auto rounded-lg bg-crust p-3 font-mono text-[11px] leading-5 text-subtext"
+      className="h-80 overflow-y-auto rounded-lg bg-crust p-3 font-mono text-xs leading-5 text-subtext"
     >
-      {lines.length === 0 && <div className="text-overlay0">no run.log yet — start a sync</div>}
+      {lines.length === 0 && <div className="text-muted">no run.log yet — start a sync</div>}
       {lines.map((l, i) => (
         <div
           key={i}
           className={
-            /ERROR|failed/i.test(l) ? "text-red" : /INFO/.test(l) ? "" : "text-overlay0"
+            /ERROR|failed/i.test(l) ? "text-red" : /INFO/.test(l) ? "" : "text-muted"
           }
         >
           {l}
@@ -88,13 +88,13 @@ function Pipeline({ s }: { s: SyncStatus }) {
               />
               <span
                 className={`text-sm font-medium ${
-                  state === "current" ? "text-mauve" : state === "done" ? "text-green" : "text-overlay0"
+                  state === "current" ? "text-accent" : state === "done" ? "text-green" : "text-muted"
                 }`}
               >
                 {STAGE_LABEL[st] ?? st}
               </span>
             </div>
-            <div className="mt-1 text-xs text-overlay0">{STAGE_HINT[st] ?? ""}</div>
+            <div className="mt-1 text-xs text-muted">{STAGE_HINT[st] ?? ""}</div>
             {state === "current" && total ? (
               <div className="mt-2">
                 <div className="h-1.5 overflow-hidden rounded-full bg-surface0">
@@ -103,7 +103,7 @@ function Pipeline({ s }: { s: SyncStatus }) {
                     style={{ width: `${Math.round(((done ?? 0) / total) * 100)}%` }}
                   />
                 </div>
-                <div className="mt-1 text-xs text-mauve">
+                <div className="mt-1 text-xs text-accent">
                   {done}/{total}
                 </div>
               </div>
@@ -117,11 +117,11 @@ function Pipeline({ s }: { s: SyncStatus }) {
 
 function SourceTable({ s }: { s: SyncStatus }) {
   const rows = s.source_state ?? [];
-  if (rows.length === 0) return <p className="text-sm text-overlay0">no sync has run yet.</p>;
+  if (rows.length === 0) return <p className="text-sm text-muted">no sync has run yet.</p>;
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
-        <thead className="text-left text-xs uppercase text-overlay0">
+        <thead className="text-left text-xs uppercase text-muted">
           <tr>
             <th className="py-1 pr-3 font-medium">Source</th>
             <th className="py-1 pr-3 font-medium">Seen</th>
@@ -140,13 +140,13 @@ function SourceTable({ s }: { s: SyncStatus }) {
               </td>
               <td className="py-1.5 pr-3 text-subtext">{r.current}</td>
               <td className="py-1.5 pr-3 text-subtext">{r.new || "—"}</td>
-              <td className={`py-1.5 pr-3 ${r.ingested ? "text-green" : "text-overlay0"}`}>
+              <td className={`py-1.5 pr-3 ${r.ingested ? "text-green" : "text-muted"}`}>
                 {r.ingested || "—"}
               </td>
-              <td className={`py-1.5 pr-3 ${r.failed ? "text-peach" : "text-overlay0"}`}>
+              <td className={`py-1.5 pr-3 ${r.failed ? "text-peach" : "text-muted"}`}>
                 {r.failed || "—"}
               </td>
-              <td className="py-1.5 text-xs text-overlay0">{r.last_run ?? "—"}</td>
+              <td className="py-1.5 text-xs text-muted">{r.last_run ?? "—"}</td>
             </tr>
           ))}
         </tbody>
@@ -200,14 +200,14 @@ export default function SyncPage() {
         <h1 className="text-2xl font-bold text-text">Sync</h1>
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs ${
-            live ? "bg-green/15 text-green" : "bg-surface0 text-overlay0"
+            live ? "bg-green/15 text-green" : "bg-surface0 text-muted"
           }`}
         >
           <span className={`h-1.5 w-1.5 rounded-full ${live ? "animate-pulse bg-green" : "bg-overlay0"}`} />
           {live ? "running" : "idle"}
         </span>
       </div>
-      <p className="mb-5 text-sm text-overlay0">
+      <p className="mb-5 text-sm text-muted">
         What the pipeline is doing right now. Follows syncs started here <em>and</em> from the
         CLI — both write <code className="rounded bg-surface0 px-1">output/run.log</code>.
       </p>
@@ -224,7 +224,7 @@ export default function SyncPage() {
             profiles={profiles}
             disabled={live}
           />
-          <span className="text-xs text-overlay0">
+          <span className="text-xs text-muted">
             {totals.ingested} ingested · {totals.failed} dead-lettered · {totals.errors} source
             error(s)
             {report?.summary ? ` · last run ${report.summary.clean}/${report.summary.total_reels} clean` : ""}

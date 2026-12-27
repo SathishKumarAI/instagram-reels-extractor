@@ -40,7 +40,7 @@ export function WhatsNew() {
             <div className="mb-3 flex items-start justify-between gap-3">
               <div>
                 <h2 id="whatsnew-title" className="text-lg font-semibold text-text">What's new in v{log.version}</h2>
-                {log.date && <div className="text-xs text-overlay0">{log.date}</div>}
+                {log.date && <div className="text-xs text-muted">{log.date}</div>}
               </div>
               <button ref={closeBtn} onClick={() => setOpen(false)} aria-label="Close"
                 className="rounded-md p-1 text-subtext hover:bg-surface0 hover:text-text">
@@ -61,10 +61,10 @@ export function WhatsNew() {
                     ))}
                   </tbody>
                 </table>
-                {s.text.map((p, i) => <p key={i} className="mt-1 text-xs text-overlay0">{p}</p>)}
+                {s.text.map((p, i) => <p key={i} className="mt-1 text-xs text-muted">{p}</p>)}
               </section>
             ))}
-            <p className="mt-4 text-xs text-overlay0">From CHANGELOG.md in the repo.</p>
+            <p className="mt-4 text-xs text-muted">From CHANGELOG.md in the repo.</p>
           </div>
         </div>
       )}

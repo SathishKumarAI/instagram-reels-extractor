@@ -54,13 +54,13 @@ function SyncPanel() {
         <div className="flex items-center gap-2 text-sm font-medium text-text">
           <RefreshCw size={16} /> Sync now — pull latest reels
         </div>
-        <div className="text-xs text-overlay0">Model for this run:</div>
+        <div className="text-xs text-muted">Model for this run:</div>
         <ModelSelect value={backend} onChange={setBackend} profiles={profiles} disabled={running} />
         <div className="flex items-center gap-3">
           <Button onClick={start} disabled={running}>
             <Play size={14} /> {running ? "Syncing…" : "Sync now"}
           </Button>
-          {status && <span className="text-xs text-overlay0">{status}</span>}
+          {status && <span className="text-xs text-muted">{status}</span>}
         </div>
       </CardContent>
     </Card>
@@ -98,7 +98,7 @@ function QuickAddReel() {
           />
           <Button onClick={go} disabled={busy || !url.trim()}>{busy ? "Adding…" : "Add"}</Button>
         </div>
-        {msg && <p role={err ? "alert" : undefined} className={`text-xs ${err ? "text-red" : "text-overlay0"}`}>{msg}</p>}
+        {msg && <p role={err ? "alert" : undefined} className={`text-xs ${err ? "text-red" : "text-muted"}`}>{msg}</p>}
       </CardContent>
     </Card>
   );
@@ -123,7 +123,7 @@ function ImportExport() {
         <div className="flex items-center gap-2 text-sm font-medium text-text">
           <Upload size={16} /> Import saved reels, no login
         </div>
-        <p className="text-xs text-overlay0">
+        <p className="text-xs text-muted">
           In Instagram: Accounts Centre, Your information and permissions, Download your
           information. Pick Saved, format JSON. Upload the ZIP you get by email.
         </p>
@@ -133,12 +133,12 @@ function ImportExport() {
             accept=".zip,.json,application/zip,application/json"
             disabled={busy}
             onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }}
-            className="text-xs text-overlay0 file:mr-3 file:rounded-md file:border-0 file:bg-surface0 file:px-3 file:py-1.5 file:text-text"
+            className="text-xs text-muted file:mr-3 file:rounded-md file:border-0 file:bg-surface0 file:px-3 file:py-1.5 file:text-text"
             aria-label="Instagram data export file"
           />
         </label>
-        {busy && <p className="text-xs text-overlay0">Reading export…</p>}
-        {msg && <p role={err ? "alert" : undefined} className={`text-xs ${err ? "text-red" : "text-overlay0"}`}>{msg}</p>}
+        {busy && <p className="text-xs text-muted">Reading export…</p>}
+        {msg && <p role={err ? "alert" : undefined} className={`text-xs ${err ? "text-red" : "text-muted"}`}>{msg}</p>}
       </CardContent>
     </Card>
   );
@@ -203,7 +203,7 @@ export default function SourcesPage() {
       <div className="mb-1 flex items-center gap-2">
         <h1 className="text-2xl font-bold text-text">Sources</h1>
       </div>
-      <p className="mb-5 text-sm text-overlay0">
+      <p className="mb-5 text-sm text-muted">
         Instagram saved-collection URLs to pull from. Saved to{" "}
         <code className="rounded bg-surface0 px-1">sources.json</code> — every{" "}
         <code className="rounded bg-surface0 px-1">reels-scrap sync</code> fetches the latest
@@ -258,29 +258,29 @@ export default function SourcesPage() {
 
       {/* list */}
       <div className="mb-2 flex items-center justify-between">
-        <div className="text-sm text-overlay0">{sources.length} registered</div>
+        <div className="text-sm text-muted">{sources.length} registered</div>
         <Button variant="ghost" size="icon" onClick={load}><RefreshCw size={16} /></Button>
       </div>
       <div className="space-y-2">
         {sources.map((s) => (
           <Card key={s.name}>
             <CardContent className="flex items-center gap-3 py-3">
-              <Link2 size={16} className="shrink-0 text-overlay0" />
+              <Link2 size={16} className="shrink-0 text-muted" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-text">{s.name}</span>
                   <Badge variant="genre">{s.type}</Badge>
                   {s.reels != null && (
-                    <span className="text-xs text-overlay0">{s.reels} reels</span>
+                    <span className="text-xs text-muted">{s.reels} reels</span>
                   )}
                   {s.last_run && (
-                    <span className="text-xs text-overlay0">· synced {s.last_run}</span>
+                    <span className="text-xs text-muted">· synced {s.last_run}</span>
                   )}
                 </div>
-                <div className="truncate text-xs text-overlay0">{s.url}</div>
+                <div className="truncate text-xs text-muted">{s.url}</div>
               </div>
               {syncMsg[s.name] && (
-                <span className="shrink-0 text-xs text-overlay0">{syncMsg[s.name]}</span>
+                <span className="shrink-0 text-xs text-muted">{syncMsg[s.name]}</span>
               )}
               <Button
                 variant="ghost"
@@ -302,7 +302,7 @@ export default function SourcesPage() {
           </Card>
         ))}
         {sources.length === 0 && (
-          <p className="text-sm text-overlay0">No sources yet. Add a saved-collection URL above.</p>
+          <p className="text-sm text-muted">No sources yet. Add a saved-collection URL above.</p>
         )}
       </div>
     </div>

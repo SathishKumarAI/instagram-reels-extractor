@@ -37,6 +37,23 @@
   --ctp-sapphire: 116 199 236;
   --ctp-blue: 137 180 250;
   --ctp-lavender: 180 190 254;
+  /* text roles (tailwind.config.js textColor): 4.5:1 on base, cards, chip tints.
+     An ink defaults to its hue; a theme block below overrides the ones that fail. */
+  --ctp-muted: 154 156 172;
+  --ctp-ink-mauve: var(--ctp-mauve);
+  --ctp-ink-red: 244 152 178;
+  --ctp-ink-maroon: 235 161 173;
+  --ctp-ink-peach: var(--ctp-peach);
+  --ctp-ink-yellow: var(--ctp-yellow);
+  --ctp-ink-green: var(--ctp-green);
+  --ctp-ink-teal: var(--ctp-teal);
+  --ctp-ink-sky: var(--ctp-sky);
+  --ctp-ink-sapphire: var(--ctp-sapphire);
+  --ctp-ink-blue: 143 184 250;
+  --ctp-ink-lavender: var(--ctp-lavender);
+  --ctp-ink-pink: var(--ctp-pink);
+  --ctp-ink-flamingo: var(--ctp-flamingo);
+  --ctp-ink-rosewater: var(--ctp-rosewater);
 }
 
 /* Catppuccin Latte — light */
@@ -50,8 +67,8 @@
   --ctp-surface2: 172 176 190;
   --ctp-overlay0: 156 160 176;
   --ctp-overlay1: 140 143 161;
-  --ctp-subtext0: 108 111 133;
-  --ctp-subtext1: 92 95 119;
+  --ctp-subtext0: 84 87 104;
+  --ctp-subtext1: 84 86 108;
   --ctp-text: 76 79 105;
   --ctp-rosewater: 220 138 120;
   --ctp-flamingo: 221 120 120;
@@ -67,6 +84,22 @@
   --ctp-sapphire: 32 159 181;
   --ctp-blue: 30 102 245;
   --ctp-lavender: 114 135 253;
+  /* text roles; latte's surface0 chips are dark, so muted sits near text */
+  --ctp-muted: 84 87 104;
+  --ctp-ink-mauve: 98 41 172;
+  --ctp-ink-red: 147 10 40;
+  --ctp-ink-maroon: 140 42 51;
+  --ctp-ink-peach: 137 54 6;
+  --ctp-ink-yellow: 114 72 15;
+  --ctp-ink-green: 36 91 25;
+  --ctp-ink-teal: 14 88 92;
+  --ctp-ink-sky: 2 87 121;
+  --ctp-ink-sapphire: 18 89 101;
+  --ctp-ink-blue: 21 70 169;
+  --ctp-ink-lavender: 64 76 142;
+  --ctp-ink-pink: 119 60 104;
+  --ctp-ink-flamingo: 119 65 65;
+  --ctp-ink-rosewater: 119 65 55;
 }
 
 /* Databricks — dark (clean data-tool look, brand red accent) */
@@ -97,6 +130,17 @@
   --ctp-sapphire: 74 158 235;
   --ctp-blue: 74 158 235;
   --ctp-lavender: 150 150 240;
+  /* text roles (tailwind.config.js textColor) */
+  --ctp-muted: 143 150 158;
+  --ctp-ink-mauve: 255 125 107;
+  --ctp-ink-red: 255 125 107;
+  --ctp-ink-maroon: 238 139 139;
+  --ctp-ink-blue: 103 174 238;
+  --ctp-ink-sapphire: 103 174 238;
+  --ctp-ink-lavender: 162 162 242;
+  --ctp-ink-pink: 239 132 191;
+  --ctp-ink-flamingo: 255 132 118;
+  --ctp-ink-rosewater: 255 140 120;
 }
 
 /* Databricks — light */
@@ -127,6 +171,22 @@
   --ctp-sapphire: 32 114 180;
   --ctp-blue: 34 114 180;
   --ctp-lavender: 90 90 220;
+  /* text roles (tailwind.config.js textColor) */
+  --ctp-muted: 92 97 101;
+  --ctp-ink-mauve: 173 37 22;
+  --ctp-ink-red: 173 22 55;
+  --ctp-ink-maroon: 172 34 34;
+  --ctp-ink-peach: 135 87 6;
+  --ctp-ink-yellow: 130 87 12;
+  --ctp-ink-green: 16 106 68;
+  --ctp-ink-teal: 9 104 104;
+  --ctp-ink-sky: 10 96 148;
+  --ctp-ink-sapphire: 27 95 149;
+  --ctp-ink-blue: 28 95 149;
+  --ctp-ink-pink: 165 39 102;
+  --ctp-ink-lavender: 77 77 189;
+  --ctp-ink-flamingo: 163 58 47;
+  --ctp-ink-rosewater: 163 58 47;
 }
 
 html,

@@ -7,7 +7,7 @@ const button = cva(
   {
     variants: {
       variant: {
-        default: "bg-mauve text-crust hover:bg-mauve/90",
+        default: "bg-accent text-crust hover:bg-accent/90",
         ghost: "hover:bg-surface0 text-subtext hover:text-text",
         outline: "border border-surface1 hover:bg-surface0 text-text",
       },

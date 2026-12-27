@@ -31,21 +31,21 @@ export default function KanbanPage() {
   return (
     <div className="p-6">
       <h1 className="mb-1 text-2xl font-bold text-text">Board</h1>
-      <p className="mb-5 text-sm text-overlay0">Work your archive by status. Move cards with the buttons.</p>
+      <p className="mb-5 text-sm text-muted">Work your archive by status. Move cards with the buttons.</p>
 
       <div className="grid gap-4 md:grid-cols-3">
         {COLS.map((c) => (
           <div key={c.key} className="rounded-lg border border-surface0 bg-mantle/40 p-3">
             <div className="mb-3 flex items-center gap-2">
               <Badge variant="genre">{c.label}</Badge>
-              <span className="text-xs text-overlay0">{cols[c.key].length}</span>
+              <span className="text-xs text-muted">{cols[c.key].length}</span>
             </div>
             <div className="space-y-2">
               {cols[c.key].slice(0, 60).map((r) => (
                 <div key={r.id} className="rounded-md border border-surface0 bg-base p-2">
                   <button onClick={() => nav(`/reels?focus=${r.id}`)}
-                    className="line-clamp-2 text-left text-sm text-text hover:text-mauve">{r.title}</button>
-                  <div className="mt-1 flex items-center gap-1 text-overlay0">
+                    className="line-clamp-2 text-left text-sm text-text hover:text-accent">{r.title}</button>
+                  <div className="mt-1 flex items-center gap-1 text-muted">
                     <span className="mr-auto truncate text-xs">{r.author}</span>
                     <button title="Star" onClick={() => set(r.id, "starred", !r.starred)}
                       className={r.starred ? "text-yellow" : "hover:text-yellow"}>
@@ -58,7 +58,7 @@ export default function KanbanPage() {
                   </div>
                 </div>
               ))}
-              {cols[c.key].length === 0 && <p className="text-xs text-overlay0">empty</p>}
+              {cols[c.key].length === 0 && <p className="text-xs text-muted">empty</p>}
             </div>
           </div>
         ))}

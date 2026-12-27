@@ -29,18 +29,18 @@ export default function SearchPage() {
   return (
     <div className="p-6">
       <h1 className="mb-1 text-2xl font-bold text-text">Search</h1>
-      <p className="mb-4 text-sm text-overlay0">Semantic search across captions, transcripts, summaries & facts.</p>
+      <p className="mb-4 text-sm text-muted">Semantic search across captions, transcripts, summaries & facts.</p>
 
       <div className="relative mb-5 max-w-2xl">
-        <SearchIcon size={16} className="absolute left-3 top-3 text-overlay0" />
+        <SearchIcon size={16} className="absolute left-3 top-3 text-muted" />
         <Input ref={box} value={q} onChange={(e) => setQ(e.target.value)}
           placeholder="Ask anything — e.g. 'PhD interview tips', 'best RAG frameworks'…"
           className="pl-9" />
       </div>
 
-      {state === "loading" && <p className="text-sm text-overlay0">Searching…</p>}
+      {state === "loading" && <p className="text-sm text-muted">Searching…</p>}
       {state === "error" && <p className="text-sm text-red">Search index not ready — run extraction first.</p>}
-      {state === "done" && hits.length === 0 && <p className="text-sm text-overlay0">No matches for “{q}”.</p>}
+      {state === "done" && hits.length === 0 && <p className="text-sm text-muted">No matches for “{q}”.</p>}
 
       <div className="max-w-2xl space-y-2">
         {hits.map((h, i) => (
@@ -60,7 +60,7 @@ export default function SearchPage() {
                   onClick={(e) => { e.stopPropagation(); nav(`/reels?collection=${encodeURIComponent(c)}`); }}
                 />
               ))}
-              <span className="ml-auto text-xs text-overlay0">{h.score.toFixed(2)}</span>
+              <span className="ml-auto text-xs text-muted">{h.score.toFixed(2)}</span>
             </div>
             <p className="line-clamp-2 text-sm text-subtext">{h.text}</p>
           </div>

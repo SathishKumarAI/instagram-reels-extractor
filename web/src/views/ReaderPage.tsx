@@ -83,17 +83,17 @@ export default function ReaderPage() {
       <aside className="flex w-80 shrink-0 flex-col border-r border-surface0 bg-mantle">
         <div className="space-y-2 border-b border-surface0 p-3">
           <div className="flex items-center gap-2">
-            <Quote size={16} className="text-mauve" />
+            <Quote size={16} className="text-accent" />
             <h2 className="text-sm font-semibold text-text">Reader</h2>
-            <span className="ml-auto text-xs text-overlay0">{list.length}</span>
+            <span className="ml-auto text-xs text-muted">{list.length}</span>
           </div>
           <div className="flex items-center gap-1.5 rounded-md border border-surface0 bg-base px-2">
-            <Search size={13} className="text-overlay0" />
+            <Search size={13} className="text-muted" />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Filter…"
-              className="w-full bg-transparent py-1.5 text-sm text-text outline-none placeholder:text-overlay0"
+              className="w-full bg-transparent py-1.5 text-sm text-text outline-none placeholder:text-muted"
             />
           </div>
           <div className="flex gap-1.5">
@@ -123,16 +123,16 @@ export default function ReaderPage() {
                 }`}
               >
                 <div className="flex gap-2">
-                  <span className="mt-0.5 w-6 shrink-0 text-right font-mono text-[10px] text-overlay0">
+                  <span className="mt-0.5 w-6 shrink-0 text-right font-mono text-xs text-muted">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <div className="min-w-0">
                     {/* heading */}
-                    <div className={`line-clamp-2 text-sm font-medium ${active ? "text-mauve" : "text-text"}`}>
+                    <div className={`line-clamp-2 text-sm font-medium ${active ? "text-accent" : "text-text"}`}>
                       {r.title}
                     </div>
                     {/* side heading */}
-                    <div className="mt-0.5 truncate text-xs text-overlay0">
+                    <div className="mt-0.5 truncate text-xs text-muted">
                       {r.author}
                       {r.genre && <span className="text-subtext"> · {r.genre}</span>}
                       {r.timestamp && <span> · {fmtDate(r.timestamp)}</span>}
@@ -143,14 +143,14 @@ export default function ReaderPage() {
             );
           })}
           {list.length === 0 && (
-            <div className="p-6 text-center text-sm text-overlay0">No reels match.</div>
+            <div className="p-6 text-center text-sm text-muted">No reels match.</div>
           )}
         </div>
       </aside>
 
       {/* right: thesis-style paper */}
       <main className="flex-1 overflow-y-auto">
-        {sel ? <Paper id={sel} /> : <div className="p-16 text-center text-overlay0">Select a reel.</div>}
+        {sel ? <Paper id={sel} /> : <div className="p-16 text-center text-muted">Select a reel.</div>}
       </main>
     </div>
   );
@@ -167,7 +167,7 @@ function Paper({ id }: { id: string }) {
   }, [id, rev]);
   const reload = () => setRev((n) => n + 1);
 
-  if (!r) return <div className="p-16 text-center text-overlay0">Loading…</div>;
+  if (!r) return <div className="p-16 text-center text-muted">Loading…</div>;
 
   const links = extractLinks(r);
   const structured = Object.entries(r.structured ?? {}).filter(
@@ -182,7 +182,7 @@ function Paper({ id }: { id: string }) {
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-sm text-subtext">
           <span className="font-medium text-text">{r.author}</span>
           {r.timestamp && <span>· {fmtDate(r.timestamp)}</span>}
-          {r.genre && <span className="rounded bg-surface0 px-2 py-0.5 text-xs capitalize text-mauve">{r.genre}</span>}
+          {r.genre && <span className="rounded bg-surface0 px-2 py-0.5 text-xs capitalize text-accent">{r.genre}</span>}
           <ModelBadge
             backend={r.tokens?.backend ?? r.backend}
             model={r.tokens?.model ?? r.model}
@@ -199,14 +199,14 @@ function Paper({ id }: { id: string }) {
         </div>
         {(r.tags ?? []).length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-1.5 font-sans">
-            <Hash size={13} className="text-overlay0" />
+            <Hash size={13} className="text-muted" />
             {r.tags.map((t) => (
               <span key={t} className="rounded bg-surface0 px-2 py-0.5 text-xs text-subtext">#{t}</span>
             ))}
           </div>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-1.5 font-sans">
-          <span className="text-xs text-overlay0">Your tags</span>
+          <span className="text-xs text-muted">Your tags</span>
           <HandTags key={r.id} id={r.id} initial={r.annotation?.tags ?? []}
             onPick={(t) => navigate(`/reels?hand_tag=${encodeURIComponent(t)}`)} />
         </div>
@@ -241,7 +241,7 @@ function Paper({ id }: { id: string }) {
           <dl className="divide-y divide-surface0/50">
             {structured.map(([k, v]) => (
               <div key={k} className="grid grid-cols-[9rem_1fr] gap-3 py-2">
-                <dt className="font-sans text-xs uppercase tracking-wide text-overlay0">{k.replace(/_/g, " ")}</dt>
+                <dt className="font-sans text-xs uppercase tracking-wide text-muted">{k.replace(/_/g, " ")}</dt>
                 <dd className="text-[16px] text-subtext">
                   {Array.isArray(v) ? v.join(", ") : typeof v === "object" ? JSON.stringify(v) : String(v)}
                 </dd>
@@ -316,13 +316,13 @@ function ModelDiff({ id, onPromoted }: { id: string; onPromoted: () => void }) {
 
   return (
     <Sec label="Model diff">
-      <div className="mb-3 flex flex-wrap items-center gap-2 font-sans text-xs text-overlay0">
+      <div className="mb-3 flex flex-wrap items-center gap-2 font-sans text-xs text-muted">
         <select value={d.a} onChange={pick("a")} className={sel}>
           {d.available.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
         <span>{meta(va)}</span>
         <PromoteButton id={id} variant={d.a} onDone={onPromoted} />
-        <span className="text-overlay0">vs</span>
+        <span className="text-muted">vs</span>
         <select value={d.b} onChange={pick("b")} className={sel}>
           {d.available.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
@@ -334,20 +334,20 @@ function ModelDiff({ id, onPromoted }: { id: string; onPromoted: () => void }) {
       </div>
 
       <div className="grid grid-cols-2 gap-4 font-sans text-sm">
-        <Claims title={`Only ${d.a}`} colour="text-mauve" items={only_a} />
+        <Claims title={`Only ${d.a}`} colour="text-accent" items={only_a} />
         <Claims title={`Only ${d.b}`} colour="text-peach" items={only_b} />
       </div>
 
       {shared.length > 0 && (
         <details className="mt-3 font-sans text-sm">
-          <summary className="cursor-pointer text-xs uppercase tracking-wide text-overlay0">
+          <summary className="cursor-pointer text-xs uppercase tracking-wide text-muted">
             {shared.length} claims both models make
           </summary>
           <ul className="mt-2 space-y-2">
             {shared.map((s, i) => (
               <li key={i} className="rounded border border-surface0/60 p-2 text-subtext">
                 <div>{s.a}</div>
-                <div className="mt-1 text-overlay0">{s.b}</div>
+                <div className="mt-1 text-muted">{s.b}</div>
               </li>
             ))}
           </ul>
@@ -361,10 +361,10 @@ function Claims({ title, colour, items }: { title: string; colour: string; items
   return (
     <div>
       <h3 className={`mb-1.5 text-xs font-semibold uppercase tracking-wide ${colour}`}>
-        {title} <span className="text-overlay0">({items.length})</span>
+        {title} <span className="text-muted">({items.length})</span>
       </h3>
       {items.length === 0 ? (
-        <p className="text-xs text-overlay0">nothing the other model missed</p>
+        <p className="text-xs text-muted">nothing the other model missed</p>
       ) : (
         <ul className="space-y-1.5">
           {items.map((t, i) => (
@@ -379,7 +379,7 @@ function Claims({ title, colour, items }: { title: string; colour: string; items
 function Sec({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <section className="mb-8">
-      <h2 className="mb-2 font-sans text-xs font-semibold uppercase tracking-widest text-overlay0">{label}</h2>
+      <h2 className="mb-2 font-sans text-xs font-semibold uppercase tracking-widest text-muted">{label}</h2>
       {children}
     </section>
   );

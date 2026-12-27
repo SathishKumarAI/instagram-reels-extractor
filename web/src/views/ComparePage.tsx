@@ -34,7 +34,7 @@ function Metric({ label, a, b, better }: {
   );
   return (
     <div className="flex items-baseline justify-between gap-3 border-b border-surface0 py-1.5 text-sm last:border-0">
-      <span className="text-overlay0">{label}</span>
+      <span className="text-muted">{label}</span>
       <span className="flex gap-6 tabular-nums">{cell(a, "a")}{cell(b, "b")}</span>
     </div>
   );
@@ -48,10 +48,10 @@ function VariantCard({ v, name }: { v: Variant; name: string }) {
     <Card>
       <CardContent className="space-y-3 pt-5">
         <div className="flex items-center gap-2">
-          <Icon size={16} className="text-mauve" />
+          <Icon size={16} className="text-accent" />
           <span className="font-medium text-text">{name}</span>
-          <span className="text-xs text-overlay0">{v.model}</span>
-          <span className="ml-auto text-xs text-overlay0">
+          <span className="text-xs text-muted">{v.model}</span>
+          <span className="ml-auto text-xs text-muted">
             {v.elapsed_s}s · {v.frames} frames
             {Number(v.tokens?.cost_usd) > 0 ? ` · $${v.tokens.cost_usd}` : " · $0"}
           </span>
@@ -65,11 +65,11 @@ function VariantCard({ v, name }: { v: Variant; name: string }) {
         <ol className="space-y-1 text-xs text-subtext">
           {v.facts.map((f, i) => (
             <li key={i} className="flex gap-2">
-              <span className="text-overlay0">{i + 1}.</span>
+              <span className="text-muted">{i + 1}.</span>
               <span>{f.text}</span>
             </li>
           ))}
-          {v.facts.length === 0 && <li className="text-overlay0">no facts returned</li>}
+          {v.facts.length === 0 && <li className="text-muted">no facts returned</li>}
         </ol>
       </CardContent>
     </Card>
@@ -84,7 +84,7 @@ function Diff({ result }: { result: CompareResult }) {
       <div className={`mb-1.5 text-xs font-medium ${tone}`}>{title} ({items.length})</div>
       <ul className="space-y-1 text-xs text-subtext">
         {items.map((t, i) => <li key={i}>· {t}</li>)}
-        {items.length === 0 && <li className="text-overlay0">none</li>}
+        {items.length === 0 && <li className="text-muted">none</li>}
       </ul>
     </div>
   );
@@ -153,10 +153,10 @@ export default function ComparePage() {
   return (
     <div className="p-6">
       <div className="mb-1 flex items-center gap-2">
-        <Scale size={20} className="text-mauve" />
+        <Scale size={20} className="text-accent" />
         <h1 className="text-2xl font-bold text-text">Compare</h1>
       </div>
-      <p className="mb-5 text-sm text-overlay0">
+      <p className="mb-5 text-sm text-muted">
         Same reel, same frames, two models. The claim diff below is the part that matters —
         it shows what the free local model actually misses.
       </p>
@@ -174,12 +174,12 @@ export default function ComparePage() {
             ))}
           </select>
           <ModelSelect profiles={profiles} value={pair[0]} onChange={(v) => setPair([v, pair[1]])} />
-          <span className="text-xs text-overlay0">vs</span>
+          <span className="text-xs text-muted">vs</span>
           <ModelSelect profiles={profiles} value={pair[1]} onChange={(v) => setPair([pair[0], v])} />
           <Button onClick={runOne} disabled={busy || !reelId || pair[0] === pair[1]}>
             <Play size={14} /> {busy ? "Running both…" : "Compare this reel"}
           </Button>
-          <span className="text-xs text-overlay0">~35s — Claude is the slow half</span>
+          <span className="text-xs text-muted">~35s — Claude is the slow half</span>
         </CardContent>
       </Card>
 
@@ -192,7 +192,7 @@ export default function ComparePage() {
         <>
           <Card className="mb-4">
             <CardContent className="pt-5">
-              <div className="mb-2 flex justify-end gap-6 text-xs font-medium text-overlay0">
+              <div className="mb-2 flex justify-end gap-6 text-xs font-medium text-muted">
                 <span>{names[0]}</span><span>{names[1]}</span>
               </div>
               <Metric label="facts" a={va.facts.length} b={vb.facts.length} better="high" />
@@ -216,7 +216,7 @@ export default function ComparePage() {
         <CardContent className="pt-5">
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <span className="text-sm font-medium text-text">Scoreboard</span>
-            <span className="text-xs text-overlay0">
+            <span className="text-xs text-muted">
               {board?.reels_compared ?? 0} reel(s) compared
               {board?.avg_disagreement != null &&
                 ` · ${Math.round(board.avg_disagreement * 100)}% of claims disputed`}
@@ -230,7 +230,7 @@ export default function ComparePage() {
                 onChange={(e) => setN(Number(e.target.value))}
                 className="w-20"
               />
-              <span className="text-xs text-overlay0">
+              <span className="text-xs text-muted">
                 ≈ ${(n * 0.39).toFixed(2)} of Claude quota
               </span>
               {batch?.running ? (
@@ -251,14 +251,14 @@ export default function ComparePage() {
                   style={{ width: `${Math.round((batch.done / Math.max(1, batch.total)) * 100)}%` }}
                 />
               </div>
-              <div className="mt-1 text-xs text-overlay0">{batch.current || "starting…"}</div>
+              <div className="mt-1 text-xs text-muted">{batch.current || "starting…"}</div>
             </div>
           )}
 
           {board && board.backends.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="text-left text-xs uppercase text-overlay0">
+                <thead className="text-left text-xs uppercase text-muted">
                   <tr>
                     <th className="py-1 pr-3 font-medium">Backend</th>
                     <th className="py-1 pr-3 font-medium">Reels</th>
@@ -277,14 +277,14 @@ export default function ComparePage() {
                     <tr key={b.backend} className="border-t border-surface0">
                       <td className="py-1.5 pr-3">
                         <div className="text-text">{b.backend}</div>
-                        <div className="text-xs text-overlay0">{b.model}</div>
+                        <div className="text-xs text-muted">{b.model}</div>
                       </td>
                       <td className="py-1.5 pr-3 text-subtext">{b.reels}</td>
                       <td className="py-1.5 pr-3 text-subtext">{b.avg_facts}</td>
                       <td className="py-1.5 pr-3 text-subtext">{b.avg_tags}</td>
                       <td className="py-1.5 pr-3 text-subtext">{b.avg_summary_chars}</td>
                       <td className="py-1.5 pr-3 text-subtext">{b.avg_structured_fields}</td>
-                      <td className={`py-1.5 pr-3 ${b.empty ? "text-peach" : "text-overlay0"}`}>
+                      <td className={`py-1.5 pr-3 ${b.empty ? "text-peach" : "text-muted"}`}>
                         {b.empty ? `${b.empty}/${b.reels}` : "—"}
                       </td>
                       <td className="py-1.5 pr-3 text-subtext">{b.avg_seconds}</td>
@@ -300,12 +300,12 @@ export default function ComparePage() {
               </table>
             </div>
           ) : (
-            <p className="text-sm text-overlay0">
+            <p className="text-sm text-muted">
               Nothing compared yet. Run a batch — averages over one reel are not evidence.
             </p>
           )}
           {board && board.backends.length > 0 && (
-            <p className="mt-3 text-xs leading-5 text-overlay0">
+            <p className="mt-3 text-xs leading-5 text-muted">
               <span className="text-subtext">What the cost column means.</span>{" "}
               <code className="rounded bg-surface0 px-1">claude-cli</code> is the CLI's own
               <code className="ml-1 rounded bg-surface0 px-1">total_cost_usd</code> — what that

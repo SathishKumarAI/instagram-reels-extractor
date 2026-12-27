@@ -12,9 +12,9 @@ function Stat({ icon: Icon, label, value, sub }: { icon: LucideIcon; label: stri
   return (
     <Card>
       <CardContent className="pt-5">
-        <div className="mb-1 flex items-center gap-2 text-overlay0"><Icon size={16} /><span className="text-xs">{label}</span></div>
+        <div className="mb-1 flex items-center gap-2 text-muted"><Icon size={16} /><span className="text-xs">{label}</span></div>
         <div className="text-2xl font-bold text-text">{value}</div>
-        {sub && <div className="text-xs text-overlay0">{sub}</div>}
+        {sub && <div className="text-xs text-muted">{sub}</div>}
       </CardContent>
     </Card>
   );
@@ -38,11 +38,11 @@ export default function HomePage() {
       <div className="mb-5 flex items-center justify-between">
         <div>
           <h1 className="mb-1 text-2xl font-bold text-text">Overview</h1>
-          <p className="text-sm text-overlay0">Your Instagram knowledge base at a glance.</p>
+          <p className="text-sm text-muted">Your Instagram knowledge base at a glance.</p>
         </div>
         <button
           onClick={() => { if (reels.length) nav(`/reels?focus=${reels[Math.floor(Math.random() * reels.length)].id}`); }}
-          className="flex items-center gap-2 rounded-lg bg-surface0 px-3 py-2 text-sm text-subtext hover:bg-mauve/20 hover:text-mauve"
+          className="flex items-center gap-2 rounded-lg bg-surface0 px-3 py-2 text-sm text-subtext hover:bg-mauve/20 hover:text-accent"
         >
           <Shuffle size={15} /> Surprise me
         </button>
@@ -59,7 +59,7 @@ export default function HomePage() {
       {(stats?.by_model ?? []).length > 0 && (
         // M10: the Vision tokens tile is one blended number over Claude and local arms
         <div className="mt-4">
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-overlay0">Cost per model</h2>
+          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Cost per model</h2>
           <div className="space-y-1">
             {stats!.by_model.map((m) => (
               <div key={m.model} className="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-surface0">
@@ -78,18 +78,18 @@ export default function HomePage() {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <div>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-overlay0">Categories</h2>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Categories</h2>
           <div className="space-y-1.5">
             {(stats?.categories ?? []).map((c) => (
               <button key={c.genre} onClick={() => nav(`/reels`)} className="flex w-full items-center justify-between rounded-lg px-3 py-2 hover:bg-surface0">
                 <span className="flex items-center gap-2 text-text"><Badge variant="genre">{c.genre}</Badge></span>
-                <span className="text-sm text-overlay0">{c.reels} reels · ~${c.cost_usd.toFixed(2)}</span>
+                <span className="text-sm text-muted">{c.reels} reels · ~${c.cost_usd.toFixed(2)}</span>
               </button>
             ))}
           </div>
         </div>
         <div>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-overlay0">Recently added</h2>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Recently added</h2>
           <div className="grid grid-cols-4 gap-2">
             {recent.map((r) => (
               <button key={r.id} onClick={() => nav(`/reels?focus=${r.id}`)} className="overflow-hidden rounded-lg">
