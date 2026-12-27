@@ -21,14 +21,14 @@ PROMPT = (
 
 def synthesize_topics(cfg: Config, kb: Knowledge, max_notes: int = 30) -> Knowledge:
     """Fill each topic's `overview` via the configured text backend. Best-effort."""
-    backend = cfg.extract.vision_backend  # reuse the same backend choice
+    backend, model = cfg.extract.text_llm()
     for topic in kb.topics:
         notes = "\n".join(f"- {f.text}" for f in topic.facts[:max_notes])
         if not notes:
             continue
         prompt = PROMPT.format(topic=topic.name, notes=notes)
         try:
-            topic.overview = claude_text(prompt, backend=backend, model=cfg.extract.vision_model)
+            topic.overview = claude_text(prompt, backend=backend, model=model)
             log.info("knowledge: synthesised overview for '%s'", topic.name)
         except LLMError as e:
             log.warning("knowledge: overview skipped for '%s': %s", topic.name, e)

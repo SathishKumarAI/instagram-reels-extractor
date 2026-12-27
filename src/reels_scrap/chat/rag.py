@@ -79,12 +79,9 @@ def answer_question(
         return Answer(answer=None, citations=[], note="archive is empty — run extraction first")
 
     prompt = build_prompt(question, sources, history)
+    backend, model = cfg.extract.text_llm()
     try:
-        text = claude_text(
-            prompt,
-            backend=cfg.extract.vision_backend,
-            model=cfg.extract.vision_model,
-        )
+        text = claude_text(prompt, backend=backend, model=model)
     except LLMError as e:
         log.warning("chat: synthesis unavailable: %s", e)
         return Answer(answer=None, citations=citations, note=f"synthesis unavailable: {e}")
