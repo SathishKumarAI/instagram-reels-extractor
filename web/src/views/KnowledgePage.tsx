@@ -57,7 +57,7 @@ export default function KnowledgePage() {
                     className="rounded-md bg-surface0 px-2 py-1 text-xs text-subtext hover:text-text"
                     title={r.title}
                   >
-                    {r.title.slice(0, 24)}
+                    {(r.title || r.id).slice(0, 24)}
                   </Link>
                 ))}
               </div>
