@@ -1,5 +1,14 @@
 # Worklog
 
+## 2026-12-27: no-login paths (PR #21, PR #22) and the 2027-01 plan
+
+Full log: [sessions/2026-12-27-plan-2027-01.md](sessions/2026-12-27-plan-2027-01.md).
+
+- PR #21 (COD-725): `auth.instaloader_session`, sync logs in with its own session. 152 tests.
+- PR #22 (COD-727): `import-export`, saved reels from the data export, no login; URL ingest stops on the first 429. 153 tests.
+- `docs/PLAN-2027-01.md` + `docs/features/`: J8, J6, E2, M8/M10/M11/M12 specced; COD-728 to COD-734 in Todo.
+- Finding: the dead-letter has never stored a reason, although the docs said so. J8 fixes it.
+
 ## 2026-09-08 (later) — The session guard now stops the run (COD-177)
 
 The probe added in the P0 slice printed "every source will fail until this is fixed"
