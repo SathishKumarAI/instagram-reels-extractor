@@ -10,9 +10,13 @@ role, context in tags, ordered tasks with a check, rules, output format.
 | B1 | [B1-races-and-atomic-state.md](B1-races-and-atomic-state.md) | merged (wave 1) |
 | B2 | [B2-request-caching.md](B2-request-caching.md) | merged (wave 1) |
 | M1 | [M1-text-backend-and-grounding.md](M1-text-backend-and-grounding.md) | merged (wave 1) |
-| U2 | [U2-responsive-shell.md](U2-responsive-shell.md) | wave 2 |
-| B3 | [B3-fresh-knowledge-fail-fast-timings.md](B3-fresh-knowledge-fail-fast-timings.md) | wave 2 |
-| B4 | [B4-september-leftovers.md](B4-september-leftovers.md) | wave 2 |
+| U2 | [U2-responsive-shell.md](U2-responsive-shell.md) | merged #40 |
+| B3 | [B3-fresh-knowledge-fail-fast-timings.md](B3-fresh-knowledge-fail-fast-timings.md) | merged #36 |
+| B4 | [B4-september-leftovers.md](B4-september-leftovers.md) | merged #37 |
+| U3 | [U3-names-and-dialogs.md](U3-names-and-dialogs.md) | merged #43 |
+| B5 | [B5-split-sources.md](B5-split-sources.md) | merged #42 |
+| U4 | [U4-shared-primitives.md](U4-shared-primitives.md) | merged #44 |
+| M3 | [M3-index-gaps.md](M3-index-gaps.md) | merged #45 (rejected, measured) |
 
 The prompt for a later package is written when the package before it merges, so it
 starts from the code as it then is.
