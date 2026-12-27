@@ -6,7 +6,7 @@ Read this table instead of the code.
 |---|---|
 | `run`, `ingest-cmd`, `extract-cmd`, `render-cmd`, `collection`, `fetch-collection`, `consolidate` | `pipeline.py` |
 | `index`, `search`, `knowledge`, `ask` | `corpus.py` |
-| `add-source`, `list-sources`, `sync`, `discover`, `login` | `sources.py` |
+| `add-source`, `list-sources`, `sync`, `discover`, `login`, `import-export` | `sources.py` |
 | `bench sample|run|report`, `models list|pull` | `bench.py` |
 | `serve` | `serve.py` |
 | Console, `load_reels`, `open_in_browser` | `common.py` |
