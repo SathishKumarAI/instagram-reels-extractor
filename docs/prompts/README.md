@@ -17,6 +17,9 @@ role, context in tags, ordered tasks with a check, rules, output format.
 | B5 | [B5-split-sources.md](B5-split-sources.md) | merged #42 |
 | U4 | [U4-shared-primitives.md](U4-shared-primitives.md) | merged #44 |
 | M3 | [M3-index-gaps.md](M3-index-gaps.md) | merged #45 (rejected, measured) |
+| U8 | [U8-dialogs-replace-prompt.md](U8-dialogs-replace-prompt.md) | merged #47 |
+
+U5, U6, U7 and U9 are superseded by the UI kit's U0 to U5: see [../ui-kit/README.md](../ui-kit/README.md).
 
 The prompt for a later package is written when the package before it merges, so it
 starts from the code as it then is.
