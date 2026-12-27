@@ -5,19 +5,21 @@ Pure, deterministic, cheap: read every per-reel JSON record, group by genre
 provenance facts, top hashtags, and source-reel refs. Optional per-topic Claude
 synthesis lives in `synthesize.py` and is layered on top — never required here.
 
-Result is cached to `output/knowledge/knowledge.json` so the API serves it
-instantly and only rebuilds when reels change.
+Result is cached to `output/knowledge/knowledge.json` with the corpus signature
+it was built from, so the API serves it instantly and rebuilds it only when a
+record file changes (sync never has to remember to).
 """
 
 from __future__ import annotations
 
+import hashlib
 from collections import Counter
 from pathlib import Path
 
 from pydantic import BaseModel
 
 from ..config import Config
-from ..corpus import load_reels
+from ..corpus import corpus
 from ..models import Reel
 from ..observability import log
 
@@ -49,15 +51,21 @@ class Topic(BaseModel):
 class Knowledge(BaseModel):
     total_reels: int
     topics: list[Topic]
+    signature: str = ""             # hash of the corpus signature it was built from
 
 
 def knowledge_path(cfg: Config) -> Path:
     return cfg.knowledge_dir / "knowledge.json"
 
 
+def _signature(cfg: Config) -> tuple[str, list[Reel]]:
+    sig, reels = corpus(cfg)
+    return hashlib.sha1(repr(sig).encode()).hexdigest(), reels
+
+
 def build_knowledge(cfg: Config, max_facts_per_topic: int = 40) -> Knowledge:
     """Group reels by genre into topics; cache to output/knowledge/knowledge.json."""
-    reels = load_reels(cfg)
+    sig, reels = _signature(cfg)
     groups: dict[str, list[Reel]] = {}
     for r in reels:
         key = (r.genre or "uncategorized").strip().lower()
@@ -90,15 +98,22 @@ def build_knowledge(cfg: Config, max_facts_per_topic: int = 40) -> Knowledge:
             )
         )
 
-    kb = Knowledge(total_reels=len(reels), topics=topics)
+    kb = Knowledge(total_reels=len(reels), topics=topics, signature=sig)
     knowledge_path(cfg).write_text(kb.model_dump_json(indent=2), encoding="utf-8")
     log.info("knowledge: %d topics over %d reels", len(topics), len(reels))
     return kb
 
 
 def load_knowledge(cfg: Config, rebuild: bool = False) -> Knowledge:
-    """Return cached knowledge, building it if missing or rebuild=True."""
+    """Return cached knowledge; rebuild it if missing, stale, or rebuild=True.
+
+    Stale = built from a different corpus signature. A file from before the
+    signature existed has "" and so rebuilds once.
+    """
     p = knowledge_path(cfg)
     if rebuild or not p.exists():
         return build_knowledge(cfg)
-    return Knowledge.model_validate_json(p.read_text(encoding="utf-8"))
+    kb = Knowledge.model_validate_json(p.read_text(encoding="utf-8"))
+    if kb.signature != _signature(cfg)[0]:
+        return build_knowledge(cfg)
+    return kb

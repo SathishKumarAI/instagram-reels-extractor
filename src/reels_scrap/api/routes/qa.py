@@ -17,10 +17,17 @@ def build(cfg: Config, config_path: str) -> APIRouter:
     router = APIRouter()
 
     @router.get("/api/knowledge", response_model=Knowledge)
-    def knowledge(rebuild: bool = False) -> Knowledge:
+    def knowledge() -> Knowledge:
+        """Cached knowledge; refreshed by itself when any record file changed."""
         from ...knowledge import load_knowledge
 
-        return load_knowledge(cfg, rebuild=rebuild)
+        return load_knowledge(cfg)
+
+    @router.post("/api/knowledge/rebuild", response_model=Knowledge)
+    def knowledge_rebuild() -> Knowledge:
+        from ...knowledge import load_knowledge
+
+        return load_knowledge(cfg, rebuild=True)
 
     @router.get("/api/search", response_model=list[SearchHit])
     def search(q: str, k: int = 8, mode: str = "hybrid") -> list[SearchHit]:

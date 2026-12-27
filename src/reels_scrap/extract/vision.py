@@ -307,6 +307,8 @@ def _run_local(reel: Reel, cfg: Config, items) -> tuple[dict, dict, str]:
     """Try the local endpoint up to vision_max_retries; on total failure either
     fall back to claude-cli (vision_local_fallback=true) or re-raise. Returns
     (data, tokens, backend_used)."""
+    from ..ratelimit import DETERMINISTIC
+
     e = cfg.extract
     last: Exception | None = None
     for attempt in range(1, e.vision_max_retries + 1):
@@ -316,6 +318,10 @@ def _run_local(reel: Reel, cfg: Config, items) -> tuple[dict, dict, str]:
             run = _via_local_2pass if e.vision_local_two_pass else _via_local
             data, tokens = run(reel, cfg, items)
             return data, tokens, "local"
+        except DETERMINISTIC as ex:
+            last = ex       # another attempt fails the same way: go to the fallback now
+            log.warning("%s: local vision failed, not retrying: %r", reel.id, ex)
+            break
         except Exception as ex:
             last = ex
             log.warning("%s: local vision attempt %d/%d failed: %s",
