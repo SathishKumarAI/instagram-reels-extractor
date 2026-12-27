@@ -51,6 +51,18 @@ def test_chat_under_local_vision_sends_a_backend_claude_text_accepts(cfg, monkey
     assert seen["backend"] in {"claude-cli", "api"}
 
 
+def test_strict_local_sends_nothing_unless_text_backend_is_set(cfg, monkeypatch):
+    # config-local.yaml: local vision, no fallback. Chat must not egress by default.
+    cfg.extract.vision_backend, cfg.extract.vision_local_fallback = "local", False
+    called = []
+    monkeypatch.setattr(rag, "semantic_search", lambda c, q, k=8: HITS)
+    monkeypatch.setattr(rag, "claude_text", lambda p, **k: called.append(k) or "ok [AAA]")
+    ans = rag.answer_question(cfg, "what is coolify?")
+    assert called == [] and ans.answer is None and "text_backend" in ans.note
+    cfg.extract.text_backend = "claude-cli"  # the explicit opt-in
+    assert rag.answer_question(cfg, "what is coolify?").answer == "ok [AAA]"
+
+
 @pytest.mark.parametrize("vision,text,key,want", [
     ("claude-cli", "", "", "claude-cli"),   # config.yaml: unchanged
     ("api", "", "", "api"),

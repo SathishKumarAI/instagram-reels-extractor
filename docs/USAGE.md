@@ -178,7 +178,7 @@ Full comparison and the security rules: [INSTAGRAM-ACCESS.md](INSTAGRAM-ACCESS.m
 | `ocr` | `false` | on-screen text via easyocr; needs torch. Up to `OCR_LINES = 15` lines reach the prompt when on |
 | `vision` | `true` | genre + typed fields + provenance facts |
 | `vision_backend` | `claude-cli` | `claude-cli` \| `api` \| `local` \| `auto` |
-| `text_backend` | `""` | backend for chat answers and topic overviews: `claude-cli` \| `api` \| `auto`. Empty follows `vision_backend` when that is a Claude backend, else `claude-cli`, so chat works under `config-local.yaml`. That sends the question and retrieved notes to Claude; frames never go |
+| `text_backend` | `""` | backend for chat answers and topic overviews: `claude-cli` \| `api` \| `auto`. Empty follows `vision_backend` when that is a Claude backend, else `claude-cli`. **Strict local** (`vision_backend: local` with `vision_local_fallback: false`, as `config-local.yaml` sets) keeps chat and overviews off until you set this: they would send the question and retrieved notes to Claude (frames never go) |
 | `vision_local.base_url` | — | OpenAI-compatible endpoint, e.g. `http://127.0.0.1:11434/v1` |
 | `vision_local.model` | — | e.g. `reels-vision` (built by `scripts/ollama-vision.Modelfile`) |
 | `vision_local.timeout` | `240` | seconds; 6 frames at 720px on a 7B q8 |

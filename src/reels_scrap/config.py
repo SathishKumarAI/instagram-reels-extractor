@@ -154,8 +154,15 @@ class ExtractCfg(BaseModel):
         return self
 
     def text_llm(self) -> tuple[str, str]:
-        """(backend, model) for llm.claude_text. "auto" resolves as vision does."""
+        """(backend, model) for llm.claude_text. "auto" resolves as vision does.
+
+        Backend "" means text calls are off: strict local vision (no fallback) with no
+        `text_backend` set. Chat would otherwise send the question and notes to Claude
+        on a config chosen so that nothing leaves the machine (PRIVACY.md).
+        """
         claude = {"auto", "claude-cli", "api"}
+        if not self.text_backend and self.vision_backend == "local" and not self.vision_local_fallback:
+            return "", ExtractCfg.model_fields["vision_model"].default
         follows_vision = not self.text_backend and self.vision_backend in claude
         backend = self.text_backend or (self.vision_backend if follows_vision else "claude-cli")
         if backend == "auto":

@@ -38,6 +38,11 @@ class Answer(BaseModel):
 _CITE_RE = re.compile(r"\[([A-Za-z0-9_-]+)\]")
 
 
+TEXT_OFF = ("chat is off: this config is strict local (vision_local_fallback: false), so "
+            "nothing is sent to Claude. Set extract.text_backend: claude-cli to allow chat "
+            "to send the question and retrieved notes (never frames).")
+
+
 def answer_question(
     cfg: Config,
     question: str,
@@ -80,6 +85,8 @@ def answer_question(
 
     prompt = build_prompt(question, sources, history)
     backend, model = cfg.extract.text_llm()
+    if not backend:
+        return Answer(answer=None, citations=citations, note=TEXT_OFF)
     try:
         text = claude_text(prompt, backend=backend, model=model)
     except LLMError as e:

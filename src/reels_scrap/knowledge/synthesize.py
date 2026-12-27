@@ -22,6 +22,9 @@ PROMPT = (
 def synthesize_topics(cfg: Config, kb: Knowledge, max_notes: int = 30) -> Knowledge:
     """Fill each topic's `overview` via the configured text backend. Best-effort."""
     backend, model = cfg.extract.text_llm()
+    if not backend:
+        log.warning("knowledge: overviews skipped: strict local config and no extract.text_backend")
+        return kb
     for topic in kb.topics:
         notes = "\n".join(f"- {f.text}" for f in topic.facts[:max_notes])
         if not notes:
