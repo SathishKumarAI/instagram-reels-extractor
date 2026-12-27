@@ -188,7 +188,7 @@ Full comparison and the security rules: [INSTAGRAM-ACCESS.md](INSTAGRAM-ACCESS.m
 | `whisper_device` | `auto` | `auto` \| `cpu` \| `cuda` |
 | `whisper_language` | `""` | `""` = auto-detect; `en` forces English (less hallucination on music) |
 | `whisper_translate` | `true` | translate non-English speech to English |
-| `vision_model` | `claude-sonnet-4-6` | the Claude path only; `tokens.model` records what actually ran |
+| `vision_model` | `claude-haiku-5-5` | the one Claude model for new work, vision and text; passed to `claude -p --model` and the API. `tokens.model` records what actually ran |
 | `frame_every_sec` | `2` | sample one frame every N seconds |
 | `max_frames` | `6` | cap frames sent to vision |
 | `frame_max_width` | `720` | measured: 1440 loses to 720 on every metric |
