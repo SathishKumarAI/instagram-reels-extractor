@@ -13,7 +13,7 @@ import threading
 import time
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from pydantic import BaseModel
 
 from ...config import Config
@@ -35,7 +35,7 @@ class SourceIn(BaseModel):
 
 class SyncIn(BaseModel):
     backend: str = "claude-cli"       # any profile name — see GET /api/profiles
-    browser: str = "chrome"
+    browser: str = ""                 # empty = the config's auth, same as the CLI
     only: list[str] | None = None
     # skip the GPU transcript + OCR stages. Off by default: a UI-started sync used
     # to silently produce thinner records than the same sync from the CLI, and
@@ -232,7 +232,7 @@ def build(cfg: Config, config_path: str) -> APIRouter:
 
         def _job():
             from ...compare import cfg_for_backend
-            from ...ingest.collection import auth_blockers
+            from ...ingest.collection import auth_blockers, browser_spec
             from ...sources import poll_all
             c = cfg_for_backend(backend, config_path)
             if body.fast:
@@ -240,12 +240,13 @@ def build(cfg: Config, config_path: str) -> APIRouter:
             c.extract.vision = True
             # same guard as the CLI: a dead session fails every source identically,
             # and the Sync tab should say that once rather than 20 times
-            stale = auth_blockers(body.browser or "chrome")
+            spec = browser_spec(c, body.browser or None)
+            stale = auth_blockers(spec)
             if stale:
                 _SYNC.update(running=False, error=f"auth: {stale[0]}")
                 return
             try:
-                results = poll_all(c, config_path, browser=body.browser or "chrome",
+                results = poll_all(c, config_path, browser=spec,
                                    only=body.only or None)
                 _SYNC.update(
                     running=False,
@@ -329,5 +330,27 @@ def build(cfg: Config, config_path: str) -> APIRouter:
         why = (o and o.errors.get("ingest")) or "not downloaded, no error reported"
         resolve_dead(cfg.output_dir, source, rid, reason=why)
         return {"ok": False, "id": rid, "reason": why}
+
+    @router.post("/api/import-export")
+    async def import_export(request: Request, bg: BackgroundTasks) -> dict:
+        """Saved reels from an Instagram data export, no login. Body = the raw ZIP or JSON.
+
+        Raw bytes, not multipart, so the API needs no python-multipart dependency.
+        """
+        from ...ingest.export import MAX_EXPORT_BYTES, ingest_url_list, urls_from_export
+
+        raw = await request.body()
+        if len(raw) > MAX_EXPORT_BYTES:
+            raise HTTPException(413, "export too large: request only 'Saved', in JSON format")
+        try:
+            urls = urls_from_export(raw)
+        except Exception as e:
+            raise HTTPException(400, f"not a readable export: {e}") from None
+        if not urls:
+            raise HTTPException(400, "no reel links found: export 'Saved' in JSON format, not HTML")
+        bg.add_task(ingest_url_list, config_path, urls)
+        return {"found": len(urls),
+                "note": f"downloading {len(urls)} reel(s) in the background, no login. "
+                        "Private-account reels will fail. Run backfill for AI extraction."}
 
     return router

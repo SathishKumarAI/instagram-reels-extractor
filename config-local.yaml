@@ -18,6 +18,7 @@ source:
 auth:
   cookies_from_browser: "chrome"
   cookies_file: "cookies.txt"
+  # instaloader_session: "<username>"   # after `reels-scrap login <username>`; wins over cookies_file
   browser_profile: "Default"
 
 extract:

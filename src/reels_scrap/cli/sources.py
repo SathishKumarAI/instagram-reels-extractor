@@ -10,7 +10,8 @@ from __future__ import annotations
 import typer
 
 from ..config import Config
-from .common import browser_spec, console, open_in_browser
+from ..ingest.collection import browser_spec
+from .common import console, open_in_browser
 
 
 def register(app: typer.Typer) -> None:
@@ -109,7 +110,8 @@ def register(app: typer.Typer) -> None:
             console.print(f"[red]auth: {why}[/]")
         if stale:
             console.print("[dim]every source would fail the same way — re-export "
-                          "cookies.txt (see docs/INSTAGRAM-ACCESS.md), or "
+                          "cookies.txt or re-run `reels-scrap login` "
+                          "(see docs/INSTAGRAM-ACCESS.md), or "
                           "REELS_IGNORE_AUTH=1 to run anyway[/]")
             raise typer.Exit(4)
         console.print(f"[green]auth[/] ok ({spec})")
@@ -179,21 +181,48 @@ def register(app: typer.Typer) -> None:
     def login(username: str = typer.Argument(..., help="Your Instagram username")):
         """Create a local Instagram session (interactive). Password/2FA stay on your machine.
 
-        Stores an encrypted session under ~/.config/instaloader — this code only ever
-        LOADS that session, it never reads or stores your password.
+        Stores the session under ~/.config/instaloader (Windows:
+        %LOCALAPPDATA%/Instaloader). This code only ever LOADS that session; it never
+        reads or stores your password.
         """
         import subprocess
+        import sys
 
         console.print(
             f"[yellow]Launching interactive login for[/] {username}. "
             "Password is entered locally and never logged."
         )
-        rc = subprocess.call(["instaloader", "--login", username])
+        # the venv's own instaloader: the bare command is not on PATH unless the venv is
+        rc = subprocess.call([sys.executable, "-m", "instaloader", "--login", username])
         if rc == 0:
             console.print(
-                f"[green]✓ session saved.[/] Set in config.yaml: "
-                f"source.login=true, source.username={username}"
+                f"[green]✓ session saved.[/] For sync, set in your config: "
+                f"auth.instaloader_session: {username}"
             )
         else:
             console.print(f"[red]login failed (exit {rc}).[/]")
             raise typer.Exit(rc)
+
+    @app.command(name="import-export")
+    def import_export(
+        path: str = typer.Argument(..., help="Instagram data export: the ZIP, its folder, or a JSON file"),
+        config: str = typer.Option("config.yaml", "--config", "-c"),
+        dry_run: bool = typer.Option(False, "--dry-run", help="list the URLs, download nothing"),
+    ):
+        """Add saved reels from Instagram's "Download your information" export. No login.
+
+        Downloads and captions only. Reels from private accounts fail without a login
+        and go to the dead-letter. Run `extract-cmd --missing-vision` for vision.
+        """
+        from ..ingest.export import ingest_url_list, urls_from_export
+
+        urls = urls_from_export(path)
+        console.print(f"[cyan]export[/] {len(urls)} reel URL(s) in {path}")
+        if not urls:
+            console.print("[red]none found.[/] Export 'Saved' in JSON format, not HTML.")
+            raise typer.Exit(1)
+        if dry_run:
+            for u in urls:
+                console.print(f"  {u}")
+            return
+        ingest_url_list(config, urls)
