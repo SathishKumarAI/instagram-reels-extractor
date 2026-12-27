@@ -20,7 +20,9 @@ def ffmpeg_bin() -> str:
 
         return imageio_ffmpeg.get_ffmpeg_exe()
     except Exception as e:
-        raise RuntimeError(
+        # FileNotFoundError, not RuntimeError: with_retry treats it as fatal, so a
+        # missing binary fails each reel once instead of after every backoff
+        raise FileNotFoundError(
             "ffmpeg not found. Install via `pip install imageio-ffmpeg` or `./setup.sh`."
         ) from e
 

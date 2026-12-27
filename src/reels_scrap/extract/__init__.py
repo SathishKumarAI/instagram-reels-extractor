@@ -56,15 +56,18 @@ def extract_all(reel: Reel, cfg: Config) -> dict[str, str]:
 
         try:
             from ..ratelimit import vision_semaphore, with_retry
-            from .vision import add_summary
+            from .vision import _resolve_backend, add_summary
 
             # Gate vision to a small global concurrency + retry/backoff: parallel
             # `claude -p` calls throttle. Transcript/OCR above stay parallel.
+            # The local backend retries inside `_run_local`; a second loop here
+            # multiplied that to 9 attempts per reel.
+            local = _resolve_backend(e.vision_backend) == "local"
             sem = vision_semaphore(e.vision_concurrency)
             with sem:
                 with_retry(
                     lambda: add_summary(reel, cfg),
-                    attempts=e.vision_max_retries,
+                    attempts=1 if local else e.vision_max_retries,
                     backoff=e.vision_retry_backoff,
                     label=f"vision {reel.id}",
                     fatal=(GpuContended,),
