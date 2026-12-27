@@ -6,10 +6,13 @@ role, context in tags, ordered tasks with a check, rules, output format.
 
 | Package | Prompt | Status |
 |---|---|---|
-| U1 | [U1-contrast-type-floor.md](U1-contrast-type-floor.md) | wave 1 |
-| B1 | [B1-races-and-atomic-state.md](B1-races-and-atomic-state.md) | wave 1 |
-| B2 | [B2-request-caching.md](B2-request-caching.md) | wave 1 |
-| M1 | [M1-text-backend-and-grounding.md](M1-text-backend-and-grounding.md) | wave 1 |
+| U1 | [U1-contrast-type-floor.md](U1-contrast-type-floor.md) | merged (wave 1) |
+| B1 | [B1-races-and-atomic-state.md](B1-races-and-atomic-state.md) | merged (wave 1) |
+| B2 | [B2-request-caching.md](B2-request-caching.md) | merged (wave 1) |
+| M1 | [M1-text-backend-and-grounding.md](M1-text-backend-and-grounding.md) | merged (wave 1) |
+| U2 | [U2-responsive-shell.md](U2-responsive-shell.md) | wave 2 |
+| B3 | [B3-fresh-knowledge-fail-fast-timings.md](B3-fresh-knowledge-fail-fast-timings.md) | wave 2 |
+| B4 | [B4-september-leftovers.md](B4-september-leftovers.md) | wave 2 |
 
 The prompt for a later package is written when the package before it merges, so it
 starts from the code as it then is.
