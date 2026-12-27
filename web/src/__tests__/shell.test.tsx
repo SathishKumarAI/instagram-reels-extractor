@@ -36,7 +36,10 @@ let where = "";
 function Probe() { const l = useLocation(); where = l.pathname + l.search; return null; }
 
 beforeEach(() => {
-  vi.stubGlobal("fetch", vi.fn(async () => new Response("[]", { headers: { "Content-Type": "application/json" } })));
+  // /api/knowledge answers an object; "[]" for it crashed KnowledgeView once the lazy page loaded (CI, 2026-12-27)
+  vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL) => new Response(
+    String(url).includes("/api/knowledge") ? '{"total_reels":0,"topics":[]}' : "[]",
+    { headers: { "Content-Type": "application/json" } })));
   Element.prototype.scrollIntoView ??= vi.fn(); // jsdom has neither; Settings > AI uses both
   globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 });
