@@ -14,7 +14,7 @@ export const NAV: NavItem[] = [
   { to: "/", label: "Home", icon: Home },
   { to: "/library", label: "Library", icon: LayoutGrid },
   { to: "/research/ask", label: "Research", icon: MessagesSquare, base: "/research" },
-  { to: "/discover", label: "Discover", icon: Compass },
+  { to: "/discover/for-you", label: "Discover", icon: Compass, base: "/discover" },
   { to: "/settings", label: "Settings", icon: SlidersHorizontal },
 ];
 
@@ -32,12 +32,12 @@ export const CLASSIC: (NavItem & { next?: { to: string; label: string } })[] = [
   { to: "/knowledge", label: "Knowledge", icon: BookOpen, next: { to: "/research/knowledge", label: "Research Knowledge" } },
   { to: "/sources", label: "Sources", icon: Link2 },
   { to: "/sync", label: "Sync", icon: Activity },
-  { to: "/discover", label: "Discover", icon: Compass },
+  { to: "/discover", label: "Discover", icon: Compass, next: { to: "/discover/for-you", label: "Discover" } },
   { to: "/compare", label: "Compare", icon: Scale },
 ];
 
 /** The menu item a path belongs to: "/" only for Home, else its prefix. "/research"
- *  alone is the classic Ask page, not the Research menu item. */
+ *  alone is the classic Ask page, not the Research menu item (same for "/discover"). */
 export function activeFor(pathname: string): NavItem | undefined {
   if (pathname === "/") return NAV[0];
   return NAV.slice(1).find((i) => pathname === i.to || pathname.startsWith((i.base ?? i.to) + "/"));

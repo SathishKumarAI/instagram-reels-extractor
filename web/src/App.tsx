@@ -26,8 +26,9 @@ import SyncPage from "./views/SyncPage";
 import TablePage from "./views/TablePage";
 import TagsPage from "./views/TagsPage";
 
-// the Research area loads on its first visit, so the first page stays small
+// the Research and Discover areas load on their first visit, so the first page stays small
 const ResearchPage = lazy(() => import("./views/research/ResearchPage"));
+const DiscoverArea = lazy(() => import("./views/discover/DiscoverArea"));
 const area = (el: JSX.Element) => <Suspense fallback={<p role="status" className="p-8 text-sm text-subtext">Loading</p>}>{el}</Suspense>;
 
 // dev only: the parts gallery. vite build sets DEV false, so the route and its chunk are dropped
@@ -46,6 +47,7 @@ export default function App() {
             <Route path="/" element={<HomeView />} />
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/research/:tab" element={area(<ResearchPage />)} />
+            <Route path="/discover/:tab" element={area(<DiscoverArea />)} />
             {/* classic pages: every old page at its old address, for good (nav.ts CLASSIC) */}
             <Route path="/home" element={<HomePage />} />
             <Route path="/settings" element={<SettingsPage />} />

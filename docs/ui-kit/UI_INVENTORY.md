@@ -7,7 +7,8 @@ Example names, dates and numbers are invented. Repeated controls are listed once
 
 Added to the kit text. A line is ticked only after the control was tried in the browser in sample
 mode (U2, 2026-12-28: Home, Library views, reel window, phone Library; 172 lines. U3.1: Ask,
-Compare, Build, Knowledge, the Ask messages, phone Ask; 35 lines). The unticked
+Compare, Build, Knowledge, the Ask messages, phone Ask; 35 lines. U3.2: Discover, phone
+Discover; 6 lines). The unticked
 lines of those sections and why are in [UI_REPORT.md](UI_REPORT.md). Pictures are in
 `docs/archive/ui_0.1/mockups/` (local only, not in git).
 What the app has today for each section, after PLAN-2027-02 U1 to U4 and U8:
@@ -326,10 +327,10 @@ Picture: `docs/archive/ui_0.1/mockups/after-discover.png`
 **Cards and sections:** Discover; Forgotten; Like what you saved lately; Needs a note
 
 **Buttons**
-- [ ] Hide thumbnails
-- [ ] Surprise me
-- [ ] Not interested
-- [ ] Write a note
+- [x] Hide thumbnails
+- [x] Surprise me
+- [x] Not interested
+- [x] Write a note
 
 **Links:** For you; Try it list; Watercolour hills; Reading a floor plan; Lighting a small desk; Fixing a slipped bike chain; Repotting a houseplant; Starting tomatoes indoors; Keyboard shortcuts worth learning; No-knead bread
 
@@ -692,9 +693,9 @@ Picture: `docs/archive/ui_0.1/mockups/after-phone-discover.png`
 **Cards and sections:** Discover; Forgotten; Like what you saved lately
 
 **Buttons**
-- [ ] Surprise me
+- [x] Surprise me
 - [ ] Try it list
-- [ ] Not interested
+- [x] Not interested
 
 **Links:** Watercolour hills; Reading a floor plan; Repotting a houseplant; No-knead bread
 

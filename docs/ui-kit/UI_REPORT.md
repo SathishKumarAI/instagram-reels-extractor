@@ -25,6 +25,8 @@ Final sweep after U2.7: `measure-ui.js` on 22 routes x 7 themes x 1440 and 375 p
 |---|---|---|
 | U3.1 | Research at `/research/ask`, `/compare`, `/build`, `/knowledge` (with Topics and Things mentioned kinds). Ask keeps the thread and sends it as history, numbers its citations, quotes the exact passage in Sources and opens the reel window on it. Loaded on first visit (`React.lazy`) | 13 of 13 Ask messages caused in sample mode (table below); a scripted click on every button of the 4 tabs and Things mentioned: 74 clicks, each changed the page or showed a message, except two (Copy with sources needs a real click: tried by hand; All when All is already chosen); source 2 marks card 2, which opens the reel window on Key facts with the cited fact marked (test and browser) |
 
+| U3.2 | Discover at `/discover/for-you`, `/try-it`, `/instagram`. For you: Surprise me, Hide thumbnails, Forgotten and Like what you saved lately with a reason per reel, Not interested with Undo, Needs a note. Try it list "Coming soon" (G21). From Instagram is the classic Discover page itself (Q6). Loaded on first visit | 20 Surprise me presses in 60 sample reels: 20 different reels (test, and 20 presses in the browser); Save, No and Later still send `POST /api/discover/{id}/{accept,reject,snooze}` (test); a scripted click on every Discover button: 43 clicks, 0 did nothing. Find candidates was pressed in sample mode only, where the request is answered in the browser ("Sample mode: this runs nothing") |
+
 ### Ask messages (after-states.png), each caused in sample mode
 
 The words of a sample question cause each one (`SAMPLE_ASK` in `web/src/lib/sample/shim.ts`).
@@ -60,6 +62,17 @@ counted mid-animation colours as faults; the counted pass waits 1.5 s or turns t
 Typed text in every visible field (204 field checks): 0 below 4.5:1 (COD-750).
 `ui_selfcheck.js` on the 4 tabs, Things mentioned and the open reel window: `[]` each.
 
+### Checks after U3.2
+
+`measure-ui.js` on 7 Discover states (For you, with the reel window from Surprise me, with
+thumbnails hidden and one reel hidden; Try it list; From Instagram; the classic `/discover`;
+Research Ask) x 6 themes x 1440 and 375 px: 84 runs; the 4 faults were mid-animation colours
+behind the opening reel window, and a rerun of those states (24 runs) found 0. All other routes
+(17: Home, Library views, Settings, every classic page, not found): 204 runs, 0 faults. Typed
+text in fields: 216 checks, 0 under 4.5:1. `ui_selfcheck.js` on the 3 Discover tabs and the
+reel window: `[]` each. Production JS: main chunk 586.7 kB (was 580.6), `ResearchPage` 32.5 kB
+and `DiscoverArea` 7.3 kB load on first visit: 627.5 kB in all, 46.9 kB more than before U3.
+
 Bug found and fixed: the find-in-transcript mark (U2.2) drew `text-crust` on `bg-yellow`, which
 fails AA in the light themes. Now `text-text` on a yellow wash with a yellow underline
 (`components/reel/ReelTabs.tsx`); the cited passage uses it too.
@@ -82,7 +95,7 @@ exists the header links the two both ways ("Try the new ...", "Open the classic 
 | `/search` | Search | `/library?in=text` | none: the same hit list |
 | `/research` | Ask | `/research/ask` | Save, rate, scope (G13, G14, G11); the thread is kept only while Ask is open |
 | `/knowledge` | Knowledge | `/research/knowledge?kind=topics` | none: the same topics, facts and reels |
-| `/discover` | Discover | the Discover menu item opens it | For you and Try it list (U3.2) |
+| `/discover` | Discover | `/discover/instagram` shows this same page; the menu opens `/discover/for-you` | Try it list (G21) |
 | `/sources`, `/sync` | Sources, Sync | none yet | Settings > Import (U4.1) |
 | `/compare` | Compare models | none yet | Settings > AI > Compare models (U4.1) |
 
@@ -152,3 +165,5 @@ Library, reel window and phone sections:
 | Tools, Places, Products, Recipes, Links box, Show reels, Merge, Fix, Search tools ... | Research, Things mentioned | Coming soon (G19): the kind buttons toggle, but there is no list |
 | Try sample reels, Change limit, Use local AI | Messages | Coming soon (G31, G30, G28) |
 | Undo, Clear filters, Save now, Copy text, Keep mine, Keep the other, Show both, Unlock, Sign in, Forgot password, Password, Email | Messages | Not Research messages: Library and reel window (U2), Settings (U4), hosted mode |
+| Add from a reel, Change date, Write result, Remove, Set date, Read result, Try again, Done checkbox | Discover, Try it list | Coming soon: no task store (G21); only Add from a reel is drawn |
+| Try it list | phone Discover | The tab was tried at 1440 px, not at phone width |

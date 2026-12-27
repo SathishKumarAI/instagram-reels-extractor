@@ -32,3 +32,7 @@ result. Gap numbers G1 to G31 are from [UI_PLAN.md](UI_PLAN.md) section 3. Start
 | New outline, Write the rest, Read, Stop | Research Build | `POST /api/research/{outline,build}`, cancel | All. The kind, the reels and the outline edits work; Preview and Export Markdown give the outline only | G17 | U3.1 |
 | Rename topics | Research Knowledge | `PATCH /api/topics` | Topic overrides; topic names come from the reels' categories | G18 | U3.1 |
 | Things mentioned: list, Show reels, Merge, Fix | Research Knowledge | `GET/PATCH /api/things` | Entity extraction | G19 | U3.1 |
+| For you groups on the server; Not interested on every device | Discover For you | `GET /api/discover/library`, `POST /api/discover/hide` | Hidden list. Today the groups are worked out in the browser and Not interested is kept on this device (`views/discover/groups.ts`) | G20 | U3.2 |
+| "Not opened for 5 months" | Discover For you, Forgotten | `opened_at` in annotations | Open time per reel; the post date stands in ("Posted 9 months ago, still unread") | G2 | U3.2 |
+| "You saved 11 cooking reels this month and wrote no notes" | Discover For you, Needs a note | `has_note` on `ReelSummary`, `added_at` (G4) | The list carries no note; Write a note reads the 10 newest reels one by one to find one without | G4 | U3.2 |
+| Try it list: Add from a reel, Done, Set date, Change date, Write result, Read result, Try again, Remove | Discover Try it list | `/api/tasks` CRUD | Tasks; the list is empty and says "Coming soon" | G21 | U3.2 |

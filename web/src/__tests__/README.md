@@ -12,4 +12,5 @@ named for the failure it catches.
 | Home, Library views, the palette | `home`, `library`, `library-table`, `library-board-reader`, `palette` |
 | The reel window, hand tags | `reel-window.test.tsx`, `handtags.test.tsx` |
 | Research: reply meaning, citation numbers, the passage, Stop, history | `research.test.tsx` |
+| Discover: Surprise me, For you groups, Not interested, the harvest's routes | `discover.test.tsx` |
 | The classic Ask page | `chat.test.tsx` |
