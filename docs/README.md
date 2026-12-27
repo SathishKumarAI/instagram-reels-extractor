@@ -13,7 +13,8 @@
 | **Change the code** | [ARCHITECTURE.md](ARCHITECTURE.md) → the `change → file` table in the package README → [../CLAUDE.md](../CLAUDE.md) |
 | **Change what the model extracts** | [research/CAPTION-ABLATION-2026-08-20.md](research/CAPTION-ABLATION-2026-08-20.md) → `.claude/skills/measuring-extraction-changes/` |
 | **Publish this repo** | [PRIVACY.md](PRIVACY.md#before-making-the-repo-public) |
-| **Know where work stopped** | [../STATUS.md](../STATUS.md) → [WORKLOG.md](WORKLOG.md) |
+| **Know where work stopped** | [../STATUS.md](../STATUS.md) → [sessions/](sessions/) → [WORKLOG.md](WORKLOG.md) |
+| **Know what is being built next** | [PLAN-2027-01.md](PLAN-2027-01.md) → [features/README.md](features/README.md) |
 
 ## Operating the tool
 
@@ -35,7 +36,10 @@
 | [SCALING.md](SCALING.md) | How ~100 reels/hour is reached around a vision stage that throttles past 2 parallel calls |
 | [OPTIMIZATION.md](OPTIMIZATION.md) | Where the vision cost goes (frames, tokens) and which knobs actually move it |
 | [PRD.md](PRD.md) | The product intent: a private, searchable knowledge base you own |
-| [PLAN-2026-08.md](PLAN-2026-08.md) | The current requirements and phasing, written after the Windows port |
+| [PLAN-2027-01.md](PLAN-2027-01.md) | The current build plan: J8, J6, E2, Epic M leftovers, in order, with measured reasons |
+| [features/README.md](features/README.md) | One spec per planned feature: problem, behaviour, design, files, verification |
+| [sessions/](sessions/) | One log per working session: outcome, decisions, findings, next |
+| [PLAN-2026-08.md](PLAN-2026-08.md) | Historical: the previous plan, written after the Windows port |
 | [BACKLOG-120.md](BACKLOG-120.md) | The live feature list — 174 items across 12 epics, with priority/effort/value |
 | [WORKFLOW-RESEARCH.md](WORKFLOW-RESEARCH.md) | The 2026-08-04 diagnosis: why outputs read vague, and the transcript/OCR coverage gaps |
 | [WORKLOG.md](WORKLOG.md) | Dated session log — what changed, and what it measured |

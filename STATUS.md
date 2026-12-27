@@ -2,7 +2,11 @@
 
 Update this when you STOP working, not when you start.
 
-- **Last touched:** 2026-09-08 (on the **Windows** box, not the Rocky Linux one)
+- **Last touched:** 2026-12-27 (on the **Windows** box, not the Rocky Linux one)
+- **Start here:** [docs/sessions/2026-12-27-plan-2027-01.md](docs/sessions/2026-12-27-plan-2027-01.md).
+  The build plan is [docs/PLAN-2027-01.md](docs/PLAN-2027-01.md); next is J8 on
+  `feat/dead-letter-ui` (COD-728). Open PRs: #21 (instaloader session), #22 (data
+  export import), #23 (this plan). Sync is still blocked on a dead `cookies.txt`.
 - **Both of today's branches are merged to `main` and deleted** — PR **#16** (docs,
   COD-176) and PR **#17** (the session guard, COD-177), squashed as `fa9833e` and
   `583f2ad`. On `main`: **146 tests pass**, `ruff check src tests` clean,
