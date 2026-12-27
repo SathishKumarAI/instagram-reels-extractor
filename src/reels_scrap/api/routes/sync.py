@@ -13,7 +13,7 @@ import threading
 import time
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from pydantic import BaseModel
 
 from ...config import Config
@@ -255,6 +255,7 @@ def build(cfg: Config, config_path: str) -> APIRouter:
             raise HTTPException(400, "not an Instagram reel URL")
 
         def _job(u: str):
+            import os
             import tempfile
 
             from ...config import Config as _C
@@ -262,7 +263,9 @@ def build(cfg: Config, config_path: str) -> APIRouter:
             c = _C.load(config_path)
             c.extract.transcript = c.extract.ocr = c.extract.vision = False  # fast caption-only
             c.output.pdf = c.output.docs_site = False
-            f = Path(tempfile.mkstemp(suffix=".txt", dir=c.data_dir)[1])
+            fd, name = tempfile.mkstemp(suffix=".txt", dir=c.data_dir)
+            os.close(fd)  # an open handle makes the unlink below fail on Windows
+            f = Path(name)
             f.write_text(u + "\n", encoding="utf-8")
             c.source.type = "urls"
             c.source.urls_file = str(f)
@@ -276,5 +279,27 @@ def build(cfg: Config, config_path: str) -> APIRouter:
         return {"accepted": url,
                 "note": "downloading in background; refresh in a moment. "
                         "Run sync/backfill for AI extraction."}
+
+    @router.post("/api/import-export")
+    async def import_export(request: Request, bg: BackgroundTasks) -> dict:
+        """Saved reels from an Instagram data export, no login. Body = the raw ZIP or JSON.
+
+        Raw bytes, not multipart, so the API needs no python-multipart dependency.
+        """
+        from ...ingest.export import MAX_EXPORT_BYTES, ingest_url_list, urls_from_export
+
+        raw = await request.body()
+        if len(raw) > MAX_EXPORT_BYTES:
+            raise HTTPException(413, "export too large: request only 'Saved', in JSON format")
+        try:
+            urls = urls_from_export(raw)
+        except Exception as e:
+            raise HTTPException(400, f"not a readable export: {e}") from None
+        if not urls:
+            raise HTTPException(400, "no reel links found: export 'Saved' in JSON format, not HTML")
+        bg.add_task(ingest_url_list, config_path, urls)
+        return {"found": len(urls),
+                "note": f"downloading {len(urls)} reel(s) in the background, no login. "
+                        "Private-account reels will fail. Run backfill for AI extraction."}
 
     return router

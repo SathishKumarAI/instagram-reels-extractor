@@ -2,7 +2,15 @@
 
 Update this when you STOP working, not when you start.
 
-- **Last touched:** 2026-09-08 (on the **Windows** box, not the Rocky Linux one)
+- **Last touched:** 2026-12-27 (on the **Windows** box, not the Rocky Linux one)
+- **2026-12-27: saved reels can come from Instagram's data export, with no login**
+  (COD-727, branch `feat/export-importer`). `import-export <zip>` and an upload on
+  the Sources page read the export's saved JSON and download through yt-dlp with
+  auth forced off, caption only. URL ingest now stops on the first HTTP 429.
+  **153 tests pass, ruff and `tsc -b` clean.** Verified live: CLI `--dry-run` on a
+  synthetic export, API 400 on an HTML-only export, the card renders.
+  **Not verified:** a real export (none on disk) and a real anonymous download.
+  Next: request a Saved/JSON export and run `import-export --dry-run` on it.
 - **Both of today's branches are merged to `main` and deleted** — PR **#16** (docs,
   COD-176) and PR **#17** (the session guard, COD-177), squashed as `fa9833e` and
   `583f2ad`. On `main`: **146 tests pass**, `ruff check src tests` clean,

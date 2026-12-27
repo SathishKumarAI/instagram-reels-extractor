@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download, Link2, Play, Plus, RefreshCw } from "lucide-react";
+import { Download, Link2, Play, Plus, RefreshCw, Upload } from "lucide-react";
 
 function SyncPanel() {
   const [backend, setBackend] = useState("claude-cli");
@@ -103,6 +103,45 @@ function QuickAddReel() {
   );
 }
 
+function ImportExport() {
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const pick = async (file: File | undefined) => {
+    if (!file) return;
+    setBusy(true); setMsg("");
+    try {
+      setMsg((await api.importExport(file)).note);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "failed");
+    } finally { setBusy(false); }
+  };
+  return (
+    <Card className="mb-4">
+      <CardContent className="space-y-2 pt-5">
+        <div className="flex items-center gap-2 text-sm font-medium text-text">
+          <Upload size={16} /> Import saved reels, no login
+        </div>
+        <p className="text-xs text-overlay0">
+          In Instagram: Accounts Centre, Your information and permissions, Download your
+          information. Pick Saved, format JSON. Upload the ZIP you get by email.
+        </p>
+        <label className="inline-block">
+          <input
+            type="file"
+            accept=".zip,.json,application/zip,application/json"
+            disabled={busy}
+            onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }}
+            className="text-xs text-overlay0 file:mr-3 file:rounded-md file:border-0 file:bg-surface0 file:px-3 file:py-1.5 file:text-text"
+            aria-label="Instagram data export file"
+          />
+        </label>
+        {busy && <p className="text-xs text-overlay0">Reading export…</p>}
+        {msg && <p className="text-xs text-overlay0">{msg}</p>}
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function SourcesPage() {
   const [sources, setSources] = useState<Source[]>([]);
   const [url, setUrl] = useState("");
@@ -174,6 +213,7 @@ export default function SourcesPage() {
 
       {/* quick-add single reel */}
       <QuickAddReel />
+      <ImportExport />
 
       {/* add form */}
       <Card className="mb-6">

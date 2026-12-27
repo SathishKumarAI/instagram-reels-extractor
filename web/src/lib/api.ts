@@ -356,6 +356,12 @@ export const api = {
   annotate: (id: string, patch: Record<string, boolean | string>) =>
     post(`/api/reels/${id}/annotate`, patch),
   ingestUrl: (url: string) => post<{ accepted: string; note: string }>("/api/ingest", { url }),
+  // raw bytes, not multipart: the API reads the body as-is
+  importExport: async (file: File): Promise<{ found: number; note: string }> => {
+    const r = await fetch("/api/import-export", { method: "POST", body: file });
+    if (!r.ok) throw new Error(`${r.status}: ${(await r.text()).slice(0, 200)}`);
+    return r.json();
+  },
   renameTag: (from: string, to: string) =>
     post<{ reels_updated: number }>("/api/tags/rename", { from, to }),
   views: () => get<SavedView[]>("/api/views"),

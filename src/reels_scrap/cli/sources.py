@@ -197,3 +197,27 @@ def register(app: typer.Typer) -> None:
         else:
             console.print(f"[red]login failed (exit {rc}).[/]")
             raise typer.Exit(rc)
+
+    @app.command(name="import-export")
+    def import_export(
+        path: str = typer.Argument(..., help="Instagram data export: the ZIP, its folder, or a JSON file"),
+        config: str = typer.Option("config.yaml", "--config", "-c"),
+        dry_run: bool = typer.Option(False, "--dry-run", help="list the URLs, download nothing"),
+    ):
+        """Add saved reels from Instagram's "Download your information" export. No login.
+
+        Downloads and captions only. Reels from private accounts fail without a login
+        and go to the dead-letter. Run `extract-cmd --missing-vision` for vision.
+        """
+        from ..ingest.export import ingest_url_list, urls_from_export
+
+        urls = urls_from_export(path)
+        console.print(f"[cyan]export[/] {len(urls)} reel URL(s) in {path}")
+        if not urls:
+            console.print("[red]none found.[/] Export 'Saved' in JSON format, not HTML.")
+            raise typer.Exit(1)
+        if dry_run:
+            for u in urls:
+                console.print(f"  {u}")
+            return
+        ingest_url_list(config, urls)

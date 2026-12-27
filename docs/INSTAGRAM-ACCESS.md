@@ -71,6 +71,35 @@ config.
 Worth choosing when you would rather no credential material sat inside a project
 directory that you might zip, copy to another machine, or share.
 
+### 5. Instagram's own data export: saved reels, no login
+
+The user asks Instagram for their data and hands this tool the file. The tool
+never holds a credential.
+
+1. Instagram, then Accounts Centre, then **Your information and permissions**, then
+   **Download your information**. Pick only **Saved**, format **JSON** (HTML has no
+   usable links). Instagram emails a ZIP, usually within minutes to a few hours.
+2. Upload the ZIP on the **Sources** page ("Import saved reels, no login"), or:
+
+```bash
+PYTHONUTF8=1 .venv-win/Scripts/python.exe -m reels_scrap.cli import-export instagram-export.zip --dry-run
+PYTHONUTF8=1 .venv-win/Scripts/python.exe -m reels_scrap.cli import-export instagram-export.zip
+```
+
+3. Then run vision on the new reels: `extract-cmd -c config-local.yaml --missing-vision`.
+
+Limits, stated plainly:
+
+- **Reels from private accounts fail.** yt-dlp needs a login for those; they go to
+  the dead-letter with the reason.
+- **Not incremental by itself.** New saves need a new export.
+- **Anonymous downloads are rate-limited harder.** The run stops on the first
+  HTTP 429; re-run later and already-downloaded reels are skipped.
+
+The parser keeps every `instagram.com/reel|p|tv/<code>` link in the export's
+`saved` JSON files rather than reading one key layout, so a renamed key on
+Instagram's side does not silently yield zero reels.
+
 ### 4. No auth — public reels only
 
 The default. Put public reel URLs in `reels.txt` and run the pipeline; yt-dlp fetches

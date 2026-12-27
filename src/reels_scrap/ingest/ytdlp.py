@@ -105,6 +105,11 @@ def ingest_urls(
                 log.error("ingest failed %s: %s", url, e)
                 if failures is not None:
                     failures[rid_guess] = (url, str(e))
+                if "429" in str(e):
+                    # more requests are the last thing a rate limit needs; the rest
+                    # are not lost, resume skips what is already downloaded
+                    log.error("rate-limited (HTTP 429): stopping after %d reel(s)", len(reels))
+                    break
                 continue
             reel = _to_reel(info, data_dir)
             # find thumbnail written next to video
