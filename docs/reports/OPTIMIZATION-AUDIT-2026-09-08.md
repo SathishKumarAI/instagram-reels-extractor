@@ -36,8 +36,8 @@ Everything else in this report is unfiled: evidence for a decision, not a queue.
 
 ## Ranked summary
 
-| # | Finding | File | Effort | Payoff | Confidence |
-|---|---|---|---|---|---|
+| # | Finding | File | Effort | Payoff | Confidence | Status |
+|---|---|---|---|---|---|---|
 | 1 | `api` vision backend capped at `max_tokens=900` — 4.4× under the measured truncation floor | `extract/vision.py:197` | 1 line | Unblocks the cheapest cloud path; the planned 719-reel re-extract would otherwise burn money producing nothing | High |
 | 2 | Vision retries multiply: 3 outer × 3 inner = **9 attempts × 240 s** on one reel | `extract/__init__.py:65` + `extract/vision.py:312` | 1 line | Caps a single bad reel at ~12 min instead of ~37 | High |
 | 3 | 723 full-size thumbnails fetched on grid mount — **77.9 MB**, no `loading="lazy"` | `web/src/views/ReelsPage.tsx:311` | 2 attributes | ~97% of the initial pull | High |
@@ -49,7 +49,7 @@ Everything else in this report is unfiled: evidence for a decision, not a queue.
 | 9 | 755 cards / rows / sidebar buttons in the DOM, uncapped | `ReelsPage.tsx:287`, `TablePage.tsx:429`, `ReaderPage.tsx:112` | ~6 lines | Render cost of every keystroke | Medium |
 | 10 | `ReelsPage` is the one view whose filter/group/sort is **not** memoized | `web/src/views/ReelsPage.tsx:127` | 1 `useMemo` | Removes a re-sort + 8 KB join per keystroke; also fixes a listener churn | Medium |
 | 11 | `build_master_index` loads **727 records to read 54 thumbnails** | `docs.py:72` | 2 lines | 0.128 s → 0.010 s per sync | Medium |
-| 12 | `_log_tail` reads all of `run.log` to keep 150 lines, on every Sync poll | `api/routes/sync.py:55` | 3 lines | 10× per poll; grows to the 5 MB rotation ceiling | Medium |
+| 12 | `_log_tail` reads all of `run.log` to keep 150 lines, on every Sync poll | `api/routes/sync.py:55` | 3 lines | 10× per poll; grows to the 5 MB rotation ceiling | Medium | Fixed 2026-12-28 (B4): 8.66 ms to 0.13 ms on a 5.4 MB log |
 | 13 | Every sync re-renders and rewrites **99.6 MB** of collection HTML, new reels or not | `sources.py:389` | 3-line guard | ~100 MB of write amplification per sync | Medium |
 | 14 | 16,490 frames cached (**963.86 MB**) for 6 per reel ever sent to a model | `extract/frames.py:45` | see below | ~700 MB disk | Speculative |
 | 15 | `_via_api` records the model it *asked for*, not the one that answered | `extract/vision.py:203` | 1 line | The provenance bug PR #12 fixed for the CLI, still live on the API path | High |

@@ -22,6 +22,7 @@ from ...config import Config
 STAGES = ["enumerate", "ingest", "process", "site", "index"]
 _STAGE_RE = re.compile(r"\[(ingest|process|site|index)\]")
 _COUNT_RE = re.compile(r"\((\d+)/(\d+)\)")
+_TAIL_BYTES = 64 * 1024  # the last 150 lines of the real run.log are 14.4 KB
 
 # module-level status for the single background sync (polled by the UI)
 _SYNC: dict = {"running": False, "backend": "", "ingested": 0, "sources": 0, "error": ""}
@@ -53,8 +54,19 @@ def _log_tail(cfg: Config, lines: int) -> tuple[list[str], float | None]:
     p = cfg.output_dir / "run.log"
     if not p.exists():
         return [], None
-    tail = p.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:]
-    return tail, time.time() - p.stat().st_mtime
+    # polled every 2 s and the log grows to 5 MB before it rotates: read only the
+    # last 64 KB (audit 2026-09-08 #12), and widen only when that holds too few lines.
+    # Mid-file, the first line is cut, so drop it.
+    with p.open("rb") as f:
+        size, window = f.seek(0, 2), _TAIL_BYTES
+        while True:
+            start = max(0, size - window)
+            f.seek(start)
+            text = f.read().decode("utf-8", errors="replace").splitlines()[1 if start else 0:]
+            if not start or len(text) >= lines:
+                break
+            window *= 4
+    return text[-lines:], time.time() - p.stat().st_mtime
 
 
 def _stage_and_progress(tail: list[str]) -> tuple[str, dict]:
