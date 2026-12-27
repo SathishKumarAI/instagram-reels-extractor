@@ -1,4 +1,4 @@
-"""Console, and the three helpers more than one command group needs.
+"""Console, and the two helpers more than one command group needs.
 
 Imported first by `cli/__init__`, so the stdout reconfigure below happens before
 anything prints.
@@ -33,23 +33,3 @@ def open_in_browser(path: Path) -> None:
     import webbrowser
 
     webbrowser.open(path.resolve().as_uri())
-
-
-def browser_spec(cfg: Config, override: str | None = None) -> str:
-    """The browser (and profile) to read Instagram cookies from: `chrome` or
-    `chrome:Default`.
-
-    An explicit --browser wins, then an exported `auth.cookies_file` (the only
-    path that works on Windows once Chrome 127+ encrypts cookies app-bound),
-    then config `auth`. Naming the profile matters — without one yt-dlp picks the
-    most-recently-used profile, which is often not the one logged into Instagram.
-    """
-    spec = override or cfg.auth.cookies_file
-    if not spec:
-        name = cfg.auth.cookies_from_browser or "chrome"
-        spec = f"{name}:{cfg.auth.browser_profile}" if cfg.auth.browser_profile else name
-    if spec.endswith(".txt"):
-        # the yt-dlp download path reads cfg.auth directly, not this spec — point
-        # it at the same file so enumerate and download use one set of cookies
-        cfg.auth.cookies_file = spec
-    return spec

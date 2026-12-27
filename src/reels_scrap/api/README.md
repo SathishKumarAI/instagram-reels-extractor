@@ -9,7 +9,7 @@ Read this table instead of the code.
 | Hand-tag cleaning rules (trim, lowercase, 40 chars, 20 per reel) | `../userstate.py` `clean_tags` |
 | Search, RAG chat, aggregated knowledge | `routes/qa.py` |
 | `/api/stats` (totals, per genre, per model `by_model`), csv / md / xlsx export, token pricing | `routes/exports.py` |
-| Sources, starting a sync, Sync-tab status, single-URL ingest | `routes/sync.py` |
+| Sources, starting a sync, Sync-tab status, single-URL ingest, data-export import, dead-letter list / retry / dismiss | `routes/sync.py` |
 | Variant diff, compare a reel (409 on a busy GPU), promote a variant, batch, scoreboard, model profiles | `routes/compare.py` |
 | Which fields a promote swaps, and where the old record goes | `../promote.py` `PROMOTED_FIELDS` |
 | Discovery candidates and Save / No / Later | `routes/discover.py` |

@@ -17,6 +17,7 @@ build step, and the measured results.
 | `BENCH-<date>.md` | measured results + the written why-they-differ analysis |
 | `QUALITY-BADGE-2027-01.md` | the thin / ok / rich badge: live distribution and the chosen thresholds |
 | `../WORKFLOW-RESEARCH.md` | earlier diagnosis: transcript/OCR coverage gaps |
+| `SEARCH-HYBRID-2027-01.md` | hybrid vs dense vs BM25 on the live index: recall@8, MRR, latency, threats to validity |
 
 ## Method
 

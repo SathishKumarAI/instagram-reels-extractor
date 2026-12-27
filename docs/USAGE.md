@@ -56,7 +56,7 @@ All take `--config / -c` (default `config.yaml`).
 |---|---|---|
 | `sync` | Poll every enabled source, dedup against the pool, ingest only new reels, refresh docs + index + state. | `sync -c config-local.yaml` |
 | `sync --only <name>` | Limit to named source(s); repeatable. | `sync --only saved-all` |
-| `sync --retry-failed` | Re-attempt dead-lettered **ingest** failures. | `sync -c config.yaml --retry-failed` |
+| `sync --retry-failed` | Re-attempt dead-lettered **ingest** failures. Dismissed ids are skipped. One reel at a time: the Sync tab's Dead-letter card (Retry, Dismiss). | `sync -c config.yaml --retry-failed` |
 | `sync --backend <b>` | Override the vision backend for one run: `claude-cli` \| `api` \| `local`. | `sync --backend local` |
 | `sync --claude-only` | Skip CPU whisper + OCR, vision only — much faster. `--full` flips back. | `sync --claude-only` |
 | `add-source <url>` | Register a source in `sources.json`. | `add-source <url> --name topic-research --type collection` |
@@ -88,9 +88,10 @@ no longer counts it as new and will never revisit it; it stays summary-less unti
 
 | Command | What it does | Example |
 |---|---|---|
-| `search "<query>"` | Semantic search across summaries, structured fields, transcripts and facts. | `search "system design caching" -k 8` |
+| `search "<query>"` | Hybrid search (BM25 + dense, fused) across summaries, structured fields, transcripts and facts. `--mode dense` or `lexical` for one alone; the API takes `?mode=`. Why: [research/SEARCH-HYBRID-2027-01.md](research/SEARCH-HYBRID-2027-01.md). | `search "system design caching" -k 8` |
 | `ask "<question>"` | RAG answer with citations, from the CLI. | `ask "what did I save about pickleball dinks"` |
 | `serve` | FastAPI backend + built UI on one port (`--host`/`--port`/`--reload`). Binds `127.0.0.1`. | `serve -p 8000` |
+| `backup` | Snapshot `data/` + `output/` to `backup.dir` (hard links for unchanged files), then retention; `--list`, `--verify`. See [BACKUP.md](BACKUP.md). | `backup -c config-local.yaml` |
 | `collection <url>` | Saved collection → fetch, extract new, build a self-contained HTML doc, open it. Idempotent. | `collection <url>` |
 | `fetch-collection <url>` | Enumerate a collection into reel URLs (`--out`, default `reels.txt`). | `fetch-collection <url> -b chrome` |
 | `consolidate` | Rebuild every collection document + index from already-extracted data. | `consolidate` |
