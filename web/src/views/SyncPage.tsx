@@ -3,6 +3,8 @@ import { api, type SyncStatus } from "@/lib/api";
 import { ModelSelect, useProfiles } from "@/components/ModelSelect";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { Activity, Play } from "lucide-react";
 import { DeadLetterList } from "@/components/DeadLetterList";
 
@@ -117,7 +119,7 @@ function Pipeline({ s }: { s: SyncStatus }) {
 
 function SourceTable({ s }: { s: SyncStatus }) {
   const rows = s.source_state ?? [];
-  if (rows.length === 0) return <p className="text-sm text-muted">no sync has run yet.</p>;
+  if (rows.length === 0) return <EmptyState>No sync has run yet.</EmptyState>;
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
@@ -196,21 +198,22 @@ export default function SyncPage() {
 
   return (
     <div className="p-6">
-      <div className="mb-1 flex items-center gap-2">
-        <h1 className="text-2xl font-bold text-text">Sync</h1>
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs ${
-            live ? "bg-green/15 text-green" : "bg-surface0 text-muted"
-          }`}
-        >
-          <span className={`h-1.5 w-1.5 rounded-full ${live ? "animate-pulse bg-green" : "bg-overlay0"}`} />
-          {live ? "running" : "idle"}
-        </span>
-      </div>
-      <p className="mb-5 text-sm text-muted">
-        What the pipeline is doing right now. Follows syncs started here <em>and</em> from the
-        CLI — both write <code className="rounded bg-surface0 px-1">output/run.log</code>.
-      </p>
+      <PageHeader
+        subtitle={<>
+          What the pipeline is doing right now. Follows syncs started here <em>and</em> from the
+          CLI — both write <code className="rounded bg-surface0 px-1">output/run.log</code>.
+        </>}
+        actions={
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs ${
+              live ? "bg-green/15 text-green" : "bg-surface0 text-muted"
+            }`}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${live ? "animate-pulse bg-green" : "bg-overlay0"}`} />
+            {live ? "running" : "idle"}
+          </span>
+        }
+      />
 
       {/* act */}
       <Card className="mb-4">

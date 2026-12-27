@@ -8,6 +8,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, Menu, Palette, X } from "lucide-react";
 import { WhatsNew } from "@/components/WhatsNew";
 import { Dialog } from "@/components/ui/dialog";
+import { Select } from "@/components/ui/select";
 import { THEME_OPTIONS, type ThemeMode, loadTheme, saveTheme } from "@/lib/theme";
 import { SidebarNav } from "./Sidebar";
 import { titleFor } from "./nav";
@@ -20,16 +21,16 @@ function ThemeSelect() {
     <label className="flex items-center gap-1.5 text-xs text-muted">
       <Palette size={14} aria-hidden />
       <span className="sr-only sm:not-sr-only">Theme</span>
-      <select
+      <Select
         aria-label="Theme"
         value={theme}
         onChange={(e) => { const t = e.target.value as ThemeMode; setTheme(t); saveTheme(t); }}
-        className="max-w-[8.5rem] rounded-lg border border-surface0 bg-base px-2 py-1 text-sm text-text sm:max-w-none"
+        className="max-w-[8.5rem] sm:max-w-none"
       >
         {THEME_OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>
         ))}
-      </select>
+      </Select>
     </label>
   );
 }
@@ -89,11 +90,12 @@ export function Header() {
           <ArrowLeft size={18} />
         </button>
       )}
-      <p className="ml-1 min-w-0 flex-1 truncate text-sm font-medium text-text">
+      {/* the page's only h1: pages show a PageHeader (subtitle, actions), not a title */}
+      <h1 className="ml-1 min-w-0 flex-1 truncate text-sm font-medium text-text">
         {/* the group is context; below 640 px the label alone fits */}
         {title.group && <span className="hidden text-muted sm:inline">{title.group} / </span>}
         {title.label}
-      </p>
+      </h1>
       <WhatsNew />
       <ThemeSelect />
       {open && <NavDrawer onClose={close} />}

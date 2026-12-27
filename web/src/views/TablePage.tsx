@@ -4,6 +4,9 @@ import { api, type ReelSummary } from "@/lib/api";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
+import { Select } from "@/components/ui/select";
 import { CollectionChip } from "@/components/TagChip";
 import { ModelBadge } from "@/components/ModelBadge";
 import { fmtNum } from "@/lib/utils";
@@ -89,32 +92,21 @@ export default function TablePage() {
 
   return (
     <div className="p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-text">Table</h1>
-          <p className="text-sm text-muted">{rows.length} of {reels.length} reels · click a header to sort</p>
-        </div>
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <select
-            value={genre}
-            onChange={(e) => setGenre(e.target.value)}
-            className="max-w-full rounded-md border border-surface0 bg-base px-2 py-2 text-sm text-text"
-          >
+      <PageHeader
+        subtitle={<>{rows.length} of {reels.length} reels · click a header to sort</>}
+        actions={<>
+          <Select value={genre} onChange={(e) => setGenre(e.target.value)}>
             <option value="">All categories</option>
             {allGenres.map((g) => (
               <option key={g} value={g}>{g}</option>
             ))}
-          </select>
-          <select
-            value={account}
-            onChange={(e) => setAccount(e.target.value)}
-            className="max-w-full rounded-md border border-surface0 bg-base px-2 py-2 text-sm text-text"
-          >
+          </Select>
+          <Select value={account} onChange={(e) => setAccount(e.target.value)}>
             <option value="">All accounts</option>
             {allAccounts.map((a) => (
               <option key={a} value={a}>@{a}</option>
             ))}
-          </select>
+          </Select>
           <Input type="number" min={0} placeholder="min likes"
             value={minLikes || ""} onChange={(e) => setMinLikes(Number(e.target.value) || 0)}
             className="w-24" />
@@ -122,8 +114,8 @@ export default function TablePage() {
           <a href="/api/export.csv" download>
             <Button variant="default" size="sm"><Download size={15} /> Export CSV</Button>
           </a>
-        </div>
-      </div>
+        </>}
+      />
 
       {sel.size > 0 && (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-mauve/40 bg-mauve/10 px-3 py-2 text-sm">
@@ -202,7 +194,7 @@ export default function TablePage() {
           </tbody>
         </table>
         {rows.length === 0 && (
-          <div className="py-12 text-center text-sm text-muted">No reels match these filters.</div>
+          <EmptyState className="py-12 text-center">No reels match these filters.</EmptyState>
         )}
       </div>
     </div>

@@ -12,7 +12,10 @@ import { ModelSelect } from "@/components/ModelSelect";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Cloud, Cpu, Play, Scale, X } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
+import { Select } from "@/components/ui/select";
+import { Cloud, Cpu, Play, X } from "lucide-react";
 
 const ICON: Record<string, typeof Cloud> = { "claude-cli": Cloud, local: Cpu };
 
@@ -152,27 +155,23 @@ export default function ComparePage() {
 
   return (
     <div className="p-6">
-      <div className="mb-1 flex items-center gap-2">
-        <Scale size={20} className="text-accent" />
-        <h1 className="text-2xl font-bold text-text">Compare</h1>
-      </div>
-      <p className="mb-5 text-sm text-muted">
+      <PageHeader subtitle={<>
         Same reel, same frames, two models. The claim diff below is the part that matters —
         it shows what the free local model actually misses.
-      </p>
+      </>} />
 
       {/* act */}
       <Card className="mb-4">
         <CardContent className="flex flex-wrap items-center gap-3 pt-5">
-          <select
+          <Select
             value={reelId}
             onChange={(e) => setReelId(e.target.value)}
-            className="min-w-0 max-w-sm flex-1 rounded-md border border-surface0 bg-base px-3 py-2 text-sm text-text"
+            className="min-w-0 max-w-sm flex-1"
           >
             {reels.map((r) => (
               <option key={r.id} value={r.id}>{r.title?.slice(0, 70) || r.id}</option>
             ))}
-          </select>
+          </Select>
           <ModelSelect profiles={profiles} value={pair[0]} onChange={(v) => setPair([v, pair[1]])} />
           <span className="text-xs text-muted">vs</span>
           <ModelSelect profiles={profiles} value={pair[1]} onChange={(v) => setPair([pair[0], v])} />
@@ -301,9 +300,9 @@ export default function ComparePage() {
               </table>
             </div>
           ) : (
-            <p className="text-sm text-muted">
+            <EmptyState>
               Nothing compared yet. Run a batch — averages over one reel are not evidence.
-            </p>
+            </EmptyState>
           )}
           {board && board.backends.length > 0 && (
             <p className="mt-3 text-xs leading-5 text-muted">

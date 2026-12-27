@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, type ReelSummary } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { Archive, ArchiveRestore, Star } from "lucide-react";
 
 type ColKey = "unread" | "starred" | "archived";
@@ -30,8 +32,7 @@ export default function KanbanPage() {
 
   return (
     <div className="p-6">
-      <h1 className="mb-1 text-2xl font-bold text-text">Board</h1>
-      <p className="mb-5 text-sm text-muted">Work your archive by status. Move cards with the buttons.</p>
+      <PageHeader subtitle="Work your archive by status. Move cards with the buttons." />
 
       <div className="grid gap-4 md:grid-cols-3">
         {COLS.map((c) => (
@@ -58,7 +59,7 @@ export default function KanbanPage() {
                   </div>
                 </div>
               ))}
-              {cols[c.key].length === 0 && <p className="text-xs text-muted">empty</p>}
+              {cols[c.key].length === 0 && <EmptyState>Nothing here.</EmptyState>}
             </div>
           </div>
         ))}

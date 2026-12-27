@@ -1,24 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, type ReelSummary, type Stats } from "@/lib/api";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/ui/page-header";
+import { StatTile } from "@/components/ui/stat-tile";
 import { ModelBadge } from "@/components/ModelBadge";
-import { Clapperboard, Coins, FolderTree, Hash, Shuffle, Tag, type LucideIcon } from "lucide-react";
+import { Clapperboard, Coins, FolderTree, Hash, Shuffle, Tag } from "lucide-react";
 
 const fmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${n}`);
-
-function Stat({ icon: Icon, label, value, sub }: { icon: LucideIcon; label: string; value: string; sub?: string }) {
-  return (
-    <Card>
-      <CardContent className="pt-5">
-        <div className="mb-1 flex items-center gap-2 text-muted"><Icon size={16} /><span className="text-xs">{label}</span></div>
-        <div className="text-2xl font-bold text-text">{value}</div>
-        {sub && <div className="text-xs text-muted">{sub}</div>}
-      </CardContent>
-    </Card>
-  );
-}
 
 export default function HomePage() {
   const [stats, setStats] = useState<Stats | null>(null);
@@ -35,25 +24,24 @@ export default function HomePage() {
 
   return (
     <div className="p-6">
-      <div className="mb-5 flex items-center justify-between">
-        <div>
-          <h1 className="mb-1 text-2xl font-bold text-text">Overview</h1>
-          <p className="text-sm text-muted">Your Instagram knowledge base at a glance.</p>
-        </div>
-        <button
-          onClick={() => { if (reels.length) nav(`/reels?focus=${reels[Math.floor(Math.random() * reels.length)].id}`); }}
-          className="flex items-center gap-2 rounded-lg bg-surface0 px-3 py-2 text-sm text-subtext hover:bg-mauve/20 hover:text-accent"
-        >
-          <Shuffle size={15} /> Surprise me
-        </button>
-      </div>
+      <PageHeader
+        subtitle="Your Instagram knowledge base at a glance."
+        actions={
+          <button
+            onClick={() => { if (reels.length) nav(`/reels?focus=${reels[Math.floor(Math.random() * reels.length)].id}`); }}
+            className="flex items-center gap-2 rounded-lg bg-surface0 px-3 py-2 text-sm text-subtext hover:bg-mauve/20 hover:text-accent"
+          >
+            <Shuffle size={15} /> Surprise me
+          </button>
+        }
+      />
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        <Stat icon={Clapperboard} label="Reels" value={fmt(stats?.total_reels ?? reels.length)} sub={`${starred} starred`} />
-        <Stat icon={FolderTree} label="Categories" value={`${stats?.categories.length ?? 0}`} />
-        <Stat icon={Tag} label="Tags" value={`${stats?.top_tags.length ?? 0}+`} />
-        <Stat icon={Coins} label="Vision tokens" value={fmt((stats?.tokens_in ?? 0) + (stats?.tokens_out ?? 0))} sub={stats?.cost_usd ? `~$${stats.cost_usd.toFixed(2)}*` : ""} />
-        <Stat icon={Hash} label="Top tag" value={stats?.top_tags?.[0]?.[0] ?? "—"} sub={stats?.top_tags?.[0] ? `${stats.top_tags[0][1]} reels` : ""} />
+        <StatTile icon={Clapperboard} label="Reels" value={fmt(stats?.total_reels ?? reels.length)} sub={`${starred} starred`} />
+        <StatTile icon={FolderTree} label="Categories" value={`${stats?.categories.length ?? 0}`} />
+        <StatTile icon={Tag} label="Tags" value={`${stats?.top_tags.length ?? 0}+`} />
+        <StatTile icon={Coins} label="Vision tokens" value={fmt((stats?.tokens_in ?? 0) + (stats?.tokens_out ?? 0))} sub={stats?.cost_usd ? `~$${stats.cost_usd.toFixed(2)}*` : ""} />
+        <StatTile icon={Hash} label="Top tag" value={stats?.top_tags?.[0]?.[0] ?? "—"} sub={stats?.top_tags?.[0] ? `${stats.top_tags[0][1]} reels` : ""} />
       </div>
 
       {(stats?.by_model ?? []).length > 0 && (
