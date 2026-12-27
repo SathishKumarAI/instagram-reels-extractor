@@ -23,11 +23,14 @@ def build(cfg: Config, config_path: str) -> APIRouter:
         return load_knowledge(cfg, rebuild=rebuild)
 
     @router.get("/api/search", response_model=list[SearchHit])
-    def search(q: str, k: int = 8) -> list[SearchHit]:
+    def search(q: str, k: int = 8, mode: str = "hybrid") -> list[SearchHit]:
+        from ...search import MODES
         from ...search import search as do_search
 
+        if mode not in MODES:
+            raise HTTPException(400, f"mode must be one of {', '.join(MODES)}")
         try:
-            rows = do_search(cfg, q, k)
+            rows = do_search(cfg, q, k, mode=mode)
         except FileNotFoundError as e:
             raise HTTPException(409, "no search index — run extraction first") from e
         return hits(cfg, rows)
