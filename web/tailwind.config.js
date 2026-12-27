@@ -34,6 +34,20 @@ export default {
         sapphire: "rgb(var(--ctp-sapphire) / <alpha-value>)",
         blue: "rgb(var(--ctp-blue) / <alpha-value>)",
         lavender: "rgb(var(--ctp-lavender) / <alpha-value>)",
+        // accent = the mauve ink: accent text, and solid fills that carry text (buttons)
+        accent: "rgb(var(--ctp-ink-mauve) / <alpha-value>)",
+      },
+      // Text-only roles. A hue as text reads --ctp-ink-<hue>, a darker (light themes)
+      // or lighter (dark themes) copy that reaches 4.5:1 on base, cards and its own
+      // 15% chip tint; :root defaults each ink to its hue. Fills, borders and tints
+      // keep the hue. `muted` replaces overlay0 as text; overlay0 stays for borders
+      // and icons. Values live in src/index.css. Measure with web/scripts/measure-ui.js.
+      textColor: {
+        muted: "rgb(var(--ctp-muted) / <alpha-value>)",
+        ...Object.fromEntries(
+          ["mauve", "red", "maroon", "peach", "yellow", "green", "teal", "sky", "sapphire", "blue", "lavender", "pink", "flamingo", "rosewater"]
+            .map((h) => [h, `rgb(var(--ctp-ink-${h}) / <alpha-value>)`]),
+        ),
       },
       borderRadius: { lg: "0.75rem", xl: "1rem" },
     },

@@ -8,7 +8,7 @@ const badge = cva(
     variants: {
       variant: {
         default: "bg-surface0 text-subtext",
-        genre: "bg-mauve/15 text-mauve",
+        genre: "bg-mauve/15 text-accent",
         tag: "bg-blue/15 text-blue",
         score: "bg-green/15 text-green",
       },

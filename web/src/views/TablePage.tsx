@@ -92,7 +92,7 @@ export default function TablePage() {
       <div className="mb-4 flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-text">Table</h1>
-          <p className="text-sm text-overlay0">{rows.length} of {reels.length} reels · click a header to sort</p>
+          <p className="text-sm text-muted">{rows.length} of {reels.length} reels · click a header to sort</p>
         </div>
         <div className="flex items-center gap-2">
           <select
@@ -127,7 +127,7 @@ export default function TablePage() {
 
       {sel.size > 0 && (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-mauve/40 bg-mauve/10 px-3 py-2 text-sm">
-          <span className="font-medium text-mauve">{sel.size} selected</span>
+          <span className="font-medium text-accent">{sel.size} selected</span>
           <Button variant="ghost" size="sm" onClick={() => bulkFlag("starred", true)}><Star size={13} /> Star</Button>
           <Button variant="ghost" size="sm" onClick={() => bulkFlag("archived", true)}><Archive size={13} /> Archive</Button>
           <Button variant="ghost" size="sm" onClick={copySelected}><Copy size={13} /> Copy list</Button>
@@ -140,7 +140,7 @@ export default function TablePage() {
       <div className="overflow-x-auto rounded-lg border border-surface0">
         <table className="w-full border-collapse text-sm">
           <thead className="sticky top-0 bg-mantle">
-            <tr className="text-left text-overlay0">
+            <tr className="text-left text-muted">
               <th className="p-2"><input type="checkbox" checked={allSelected} onChange={selectAll} /></th>
               <th className="p-2 font-medium">#</th>
               {COLS.map((c) => (
@@ -165,9 +165,9 @@ export default function TablePage() {
                 className={`border-t border-surface0/50 hover:bg-surface0/40 ${sel.has(r.id) ? "bg-mauve/10" : ""}`}
               >
                 <td className="p-2"><input type="checkbox" checked={sel.has(r.id)} onChange={() => toggleSel(r.id)} /></td>
-                <td className="p-2 text-overlay0">{i + 1}</td>
+                <td className="p-2 text-muted">{i + 1}</td>
                 <td className="max-w-xs p-2">
-                  <button className="line-clamp-1 text-left text-text hover:text-mauve"
+                  <button className="line-clamp-1 text-left text-text hover:text-accent"
                     onClick={() => navigate(`/reels?focus=${r.id}`)}>{r.title}</button>
                 </td>
                 <td className="whitespace-nowrap p-2 text-subtext">{r.author}</td>
@@ -183,7 +183,7 @@ export default function TablePage() {
                 <td className="max-w-[16rem] p-2">
                   <div className="flex flex-wrap gap-1">
                     {r.tags.slice(0, 3).map((t) => (
-                      <span key={t} className="rounded bg-surface0 px-1 text-[10px] text-subtext">#{t}</span>
+                      <span key={t} className="rounded bg-surface0 px-1 text-xs text-subtext">#{t}</span>
                     ))}
                   </div>
                 </td>
@@ -200,7 +200,7 @@ export default function TablePage() {
           </tbody>
         </table>
         {rows.length === 0 && (
-          <div className="py-12 text-center text-sm text-overlay0">No reels match these filters.</div>
+          <div className="py-12 text-center text-sm text-muted">No reels match these filters.</div>
         )}
       </div>
     </div>

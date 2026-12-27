@@ -38,17 +38,17 @@ export function DeadLetterList({ live }: { live: boolean }) {
         <div className="mb-1 flex items-center gap-2 text-sm font-medium text-text">
           <Skull size={16} /> Dead-letter ({rows.length})
         </div>
-        <p className="mb-3 text-xs text-overlay0">
+        <p className="mb-3 text-xs text-muted">
           Reels a sync tried and could not download. Retry makes one Instagram request now.
           Dismiss stops later syncs from trying it.
         </p>
         {msg && <p className="mb-2 text-xs text-subtext">{msg}</p>}
         {rows.length === 0 ? (
-          <p className="text-xs text-overlay0">Nothing failed.</p>
+          <p className="text-xs text-muted">Nothing failed.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs text-overlay0">
+              <thead className="text-xs text-muted">
                 <tr>
                   <th className="py-1 pr-3 font-medium">Reel</th>
                   <th className="py-1 pr-3 font-medium">Source</th>
@@ -71,7 +71,7 @@ export function DeadLetterList({ live }: { live: boolean }) {
                       <td className="max-w-[16rem] truncate py-1.5 pr-3 text-xs text-peach sm:max-w-md" title={r.reason}>
                         {r.reason.split("\n")[0]}
                       </td>
-                      <td className="py-1.5 pr-3 text-xs text-overlay0">{r.at || "before 2027-01"}</td>
+                      <td className="py-1.5 pr-3 text-xs text-muted">{r.at || "before 2027-01"}</td>
                       <td className="whitespace-nowrap py-1.5">
                         <Button size="sm" variant="ghost" disabled={live || !!busy}
                           onClick={() => act(r, "retry")} aria-label={`Retry ${r.id} from ${r.source}`}>

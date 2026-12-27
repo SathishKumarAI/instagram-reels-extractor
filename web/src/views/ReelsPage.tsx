@@ -199,7 +199,7 @@ export default function ReelsPage() {
       <div className="mb-4 flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-text">Reels</h1>
-          <p className="text-sm text-overlay0">
+          <p className="text-sm text-muted">
             {reels.length} archived · {categories.length} {categories.length === 1 ? "category" : "categories"}
             {stats && stats.tokens_in + stats.tokens_out > 0 && (
               <span className="ml-2 inline-flex items-center gap-1 text-peach" title={stats.cost_note}>
@@ -267,16 +267,16 @@ export default function ReelsPage() {
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-overlay0">Views:</span>
+        <span className="text-muted">Views:</span>
         {views.map((v) => (
           <button key={v.name} onClick={() => applyView(v)}
-            className="rounded-full bg-surface0 px-3 py-1 text-xs text-subtext hover:bg-mauve/20 hover:text-mauve">
+            className="rounded-full bg-surface0 px-3 py-1 text-xs text-subtext hover:bg-mauve/20 hover:text-accent">
             {v.name}
           </button>
         ))}
         <Button variant="ghost" size="sm" onClick={saveCurrentView}>+ Save view</Button>
-        <span className="mx-1 text-overlay0">·</span>
-        <span className="text-overlay0">Export{expQ ? " (filtered)" : ""}:</span>
+        <span className="mx-1 text-muted">·</span>
+        <span className="text-muted">Export{expQ ? " (filtered)" : ""}:</span>
         <a href={`/api/export.csv${expQ}`} download><Button variant="ghost" size="sm"><Download size={13} /> CSV</Button></a>
         <a href={`/api/export.xlsx${expQ}`} download><Button variant="ghost" size="sm">XLSX</Button></a>
         <a href={`/api/export.md${expQ}`} download><Button variant="ghost" size="sm">MD</Button></a>
@@ -284,7 +284,7 @@ export default function ReelsPage() {
 
       {tag && (
         <div className="mb-4 flex items-center gap-2 text-sm">
-          <span className="text-overlay0">filtering tag</span>
+          <span className="text-muted">filtering tag</span>
           <Badge variant="genre">#{tag}</Badge>
           <Button variant="ghost" size="sm" onClick={() => setTag(null)}>clear</Button>
         </div>
@@ -297,7 +297,7 @@ export default function ReelsPage() {
           <section key={cat}>
             <div className="mb-3 flex items-center gap-2 border-b border-surface0 pb-2">
               <Badge variant="genre" className="capitalize">{cat}</Badge>
-              <span className="text-xs text-overlay0">{items.length} reels</span>
+              <span className="text-xs text-muted">{items.length} reels</span>
               {tk && tk.in + tk.out > 0 && (
                 <span className="inline-flex items-center gap-1 text-xs text-peach">
                   <Coins size={11} /> {fmtTok(tk.in)}/{fmtTok(tk.out)} tok
@@ -343,10 +343,10 @@ export default function ReelsPage() {
                       <QualityBadge quality={r.quality} why={r.quality_why} size="xs" />
                     </div>
                     <div className="line-clamp-2 text-sm font-medium text-text">{r.title}</div>
-                    <div className="mt-1 flex items-center gap-2 text-xs text-overlay0">
+                    <div className="mt-1 flex items-center gap-2 text-xs text-muted">
                       <span className="truncate">{r.author}</span>
                       {r.timestamp && (
-                        <span className="flex shrink-0 items-center gap-1 text-overlay0/80">
+                        <span className="flex shrink-0 items-center gap-1 text-muted">
                           <Calendar size={11} />{fmtDate(r.timestamp)}
                         </span>
                       )}
@@ -375,7 +375,7 @@ export default function ReelsPage() {
                           <button
                             key={t}
                             onClick={(e) => { e.stopPropagation(); setTag(t); }}
-                            className="rounded bg-surface0 px-1.5 py-0.5 text-[10px] text-subtext hover:bg-mauve/20 hover:text-mauve"
+                            className="rounded bg-surface0 px-1.5 py-0.5 text-xs text-subtext hover:bg-mauve/20 hover:text-accent"
                           >#{t}</button>
                         ))}
                       </div>
@@ -397,7 +397,7 @@ export default function ReelsPage() {
           );
         })}
         {categories.length === 0 && (
-          <div className="py-16 text-center text-overlay0">
+          <div className="py-16 text-center text-muted">
             {reels.length === 0 ? "No reels yet — add a source and run sync." : "No reels match these filters."}
           </div>
         )}

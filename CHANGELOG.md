@@ -12,6 +12,7 @@ bump needs its section here; `tests/test_changelog.py` fails without one.
 |---|---|
 | Sidebar shows the running version; its "What's new" dialog draws this file's section for that version | `GET /api/version`, `changelog.py`, `components/WhatsNew.tsx` |
 | FastAPI reported version 1.0; it now reports the package version | `api/app.py` |
+| All text is 12 px or larger and reaches WCAG AA in all 4 themes: `text-muted` replaces `text-overlay0`, hues as text read a per-theme ink, buttons fill with `accent` | `web/src/index.css`, `web/tailwind.config.js`, `web/scripts/measure-ui.js` |
 
 ## v0.1.0 (2026-12-28)
 

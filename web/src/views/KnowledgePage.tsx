@@ -13,7 +13,7 @@ export default function KnowledgePage() {
   }, []);
 
   if (err) return <Shell><p className="text-red">{err}</p></Shell>;
-  if (!kb) return <Shell><p className="text-overlay0">Loading…</p></Shell>;
+  if (!kb) return <Shell><p className="text-muted">Loading…</p></Shell>;
 
   return (
     <Shell sub={`${kb.total_reels} reels · ${kb.topics.length} topics`}>
@@ -39,7 +39,7 @@ export default function KnowledgePage() {
                 <ul className="mb-3 space-y-1.5">
                   {t.facts.slice(0, 5).map((f, i) => (
                     <li key={i} className="text-sm text-subtext">
-                      <span className="text-overlay0">•</span> {f.text}{" "}
+                      <span className="text-muted">•</span> {f.text}{" "}
                       <Link to={`/reels?focus=${f.reel_id}`} className="text-blue hover:underline">
                         [{f.reel_id}]
                       </Link>
@@ -72,7 +72,7 @@ function Shell({ children, sub }: { children: React.ReactNode; sub?: string }) {
     <div className="p-6">
       <div className="mb-5">
         <h1 className="text-2xl font-bold text-text">Knowledge Base</h1>
-        {sub && <p className="text-sm text-overlay0">{sub}</p>}
+        {sub && <p className="text-sm text-muted">{sub}</p>}
       </div>
       {children}
     </div>

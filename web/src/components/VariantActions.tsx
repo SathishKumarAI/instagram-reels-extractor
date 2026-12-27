@@ -9,7 +9,7 @@
 import { useState } from "react";
 import { api } from "@/lib/api";
 
-const btn = "rounded border border-surface0 px-2 py-0.5 font-sans text-xs text-subtext hover:border-mauve hover:text-mauve disabled:opacity-50";
+const btn = "rounded border border-surface0 px-2 py-0.5 font-sans text-xs text-subtext hover:border-mauve hover:text-accent disabled:opacity-50";
 
 /** The arm to compare against: local records re-run on Claude, everything else on local. */
 export const otherBackend = (backend: string) => (backend === "local" ? "claude-cli" : "local");

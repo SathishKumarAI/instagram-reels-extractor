@@ -52,7 +52,7 @@ export default function TagsPage() {
           {edit ? "Done" : "Edit tags"}
         </button>
       </div>
-      <p className="mb-3 text-sm text-overlay0">
+      <p className="mb-3 text-sm text-muted">
         {shown.length} of {tags.length} tags ·{" "}
         {edit ? "click a tag to rename, merge or delete it across every reel." : "click to filter reels."}{" "}
         Colour = the collection a tag mostly lives in; a split rail means it spans two.
@@ -93,7 +93,7 @@ export default function TagsPage() {
           />
         ))}
         {shown.length === 0 && (
-          <p className="text-sm text-overlay0">
+          <p className="text-sm text-muted">
             {tags.length ? "No tags in that collection." : "No tags yet — run a sync with vision on."}
           </p>
         )}

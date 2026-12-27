@@ -28,7 +28,7 @@ export function accentFor(name: string): Accent {
 
 // Tailwind needs literal class names to survive its scanner — no template strings.
 const TEXT: Record<Accent, string> = {
-  mauve: "text-mauve", green: "text-green", peach: "text-peach", blue: "text-blue",
+  mauve: "text-accent", green: "text-green", peach: "text-peach", blue: "text-blue",
   pink: "text-pink", yellow: "text-yellow", teal: "text-teal", lavender: "text-lavender",
   flamingo: "text-flamingo", sapphire: "text-sapphire", maroon: "text-maroon", sky: "text-sky",
 };
@@ -119,9 +119,9 @@ export function TagChip({
         ))}
       </span>
       <span className="pl-1.5 font-medium">#{tag}</span>
-      {count != null && <span className="text-overlay0">{count}</span>}
+      {count != null && <span className="text-muted">{count}</span>}
       {collections.length > 2 && (
-        <span className="text-overlay0" title={collections.map((c) => c.name).join(", ")}>
+        <span className="text-muted" title={collections.map((c) => c.name).join(", ")}>
           +{collections.length - 2}
         </span>
       )}
@@ -132,7 +132,7 @@ export function TagChip({
 export function CollectionLegend({ names }: { names: string[] }) {
   if (!names.length) return null;
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-overlay0">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
       <span>collections:</span>
       {names.map((n) => (
         <span key={n} className="inline-flex items-center gap-1.5">
