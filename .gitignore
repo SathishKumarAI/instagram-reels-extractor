@@ -18,6 +18,8 @@ reels_*.txt
 *.jpeg
 *.png
 *.webp
+# owner design kits and mockups, media, kept locally
+docs/archive/
 
 # python
 .venv/

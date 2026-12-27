@@ -40,6 +40,8 @@
 | [PRD.md](PRD.md) | The product intent: a private, searchable knowledge base you own |
 | [PLAN-2027-02.md](PLAN-2027-02.md) | The current plan: UI redesign, backend speed, ML quality; measured findings, packages in waves |
 | [prompts/README.md](prompts/README.md) | One build prompt per package, and the rules every build agent follows |
+| [ui-kit/README.md](ui-kit/README.md) | The owner's UI kit 0.1: target screens, control spec, tick-off list, prompts U0 to U5, and which features the app has today |
+| `archive/` (local only, gitignored) | The owner's design kit zips and mockup pictures; `archive/ui_0.1/mockups/` holds the pictures the UI kit names |
 | [PLAN-2027-01.md](PLAN-2027-01.md) | The current build plan: J8, J6, E2, Epic M leftovers, in order, with measured reasons |
 | [features/README.md](features/README.md) | One spec per planned feature: problem, behaviour, design, files, verification |
 | [sessions/](sessions/) | One log per working session: outcome, decisions, findings, next |
