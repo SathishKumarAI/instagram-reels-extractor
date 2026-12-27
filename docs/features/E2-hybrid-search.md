@@ -1,6 +1,6 @@
 # E2: hybrid search
 
-**Status:** planned. **Plane:** COD-730. **Branch:** `feat/hybrid-search`.
+**Status:** in review, PR #26. **Plane:** COD-730. **Branch:** `feat/hybrid-search`.
 
 ## Problem (measured 2026-12-27)
 

@@ -1,6 +1,6 @@
 # J8: dead-letter you can see and act on
 
-**Status:** planned. **Plane:** COD-728. **Branch:** `feat/dead-letter-ui`.
+**Status:** in review, PR #24. **Plane:** COD-728. **Branch:** `feat/dead-letter-ui`.
 
 ## Problem (measured 2026-12-27)
 

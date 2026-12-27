@@ -1,6 +1,6 @@
 # J6: backup with retention
 
-**Status:** planned. **Plane:** COD-729. **Branch:** `feat/backup`.
+**Status:** in review, PR #25. **Plane:** COD-729. **Branch:** `feat/backup`.
 
 ## Problem (measured 2026-12-27)
 

@@ -5,7 +5,8 @@ docs, and a local research UI. Everything runs on this machine.
 
 ## Read first
 - `STATUS.md` — where work stopped and what is next. Update it when you stop.
-- `docs/PLAN-2026-08.md` — current requirements and phasing.
+- `docs/PLAN-2027-01.md`: the current build plan; one spec per feature in `docs/features/`.
+- `docs/sessions/`: one log per session; the newest is where to start.
 - `docs/BACKLOG-120.md` — the feature list.
 - `docs/PRIVACY.md` — what must never leave the machine or enter git.
 
