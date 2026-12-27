@@ -3,6 +3,20 @@
 Update this when you STOP working, not when you start.
 
 - **Last touched:** 2026-12-27 (on the **Windows** box, not the Rocky Linux one)
+- **2026-12-25: sync can now log in with its own instaloader session** (COD-725,
+  branch `feat/instaloader-session`, PR open). `cookies.txt` was dead again (127 days
+  old, probe `Exceeded 30 redirects.`, exit 4, zero source requests). New
+  `auth.instaloader_session: <username>` wins over `cookies_file`; the probe, feed
+  paging, `discover`, the Sync tab and yt-dlp all read cookies from that session, in
+  memory. The Sync tab used to hardcode `chrome`; it now uses the config's auth like
+  the CLI. **152 tests pass, ruff clean.** **Not verified live:** no session exists
+  yet, and creating one needs your password.
+- **The next action is yours:** in your own terminal (it prompts for a password), run
+  `PYTHONUTF8=1 .venv-win/Scripts/python.exe -m reels_scrap.cli login <username>`,
+  set `auth.instaloader_session: "<username>"` in `config-local.yaml`, then run
+  `sync -c config-local.yaml`. Expect `auth ok (instaloader:<username>)` first.
+  Instagram sometimes refuses an instaloader login with a checkpoint; approve it in
+  the app and retry. Re-exporting `cookies.txt` still works as before.
 - **2026-12-27: saved reels can come from Instagram's data export, with no login**
   (COD-727, branch `feat/export-importer`). `import-export <zip>` and an upload on
   the Sources page read the export's saved JSON and download through yt-dlp with

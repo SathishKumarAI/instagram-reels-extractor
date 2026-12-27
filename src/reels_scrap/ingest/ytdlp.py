@@ -82,7 +82,9 @@ def ingest_urls(
 
     # private-reel access: authenticate yt-dlp with your IG session cookies
     auth = cfg.auth
-    if auth.cookies_file:
+    if auth.instaloader_session:
+        print(f"  ✓ using instaloader session for private access: {auth.instaloader_session}")
+    elif auth.cookies_file:
         ydl_opts["cookiefile"] = auth.cookies_file
         print(f"  ✓ using cookies file for private access: {auth.cookies_file}")
     elif auth.cookies_from_browser:
@@ -91,6 +93,14 @@ def ingest_urls(
         ydl_opts["cookiesfrombrowser"] = (auth.cookies_from_browser, profile, None, None)
         print(f"  ✓ using {auth.cookies_from_browser} cookies for private access")
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        if auth.instaloader_session:
+            # yt-dlp has no option for a cookie dict; fill its jar so no copy hits disk
+            from requests.cookies import create_cookie
+
+            from .collection import _cookies_from_instaloader
+
+            for k, v in _cookies_from_instaloader(auth.instaloader_session).items():
+                ydl.cookiejar.set_cookie(create_cookie(k, v, domain=".instagram.com"))
         for url in urls:
             # idempotent resume: skip if sidecar already exists
             rid_guess = _reel_id_from_url(url)

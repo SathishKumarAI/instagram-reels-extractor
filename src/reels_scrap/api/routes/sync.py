@@ -35,7 +35,7 @@ class SourceIn(BaseModel):
 
 class SyncIn(BaseModel):
     backend: str = "claude-cli"       # any profile name — see GET /api/profiles
-    browser: str = "chrome"
+    browser: str = ""                 # empty = the config's auth, same as the CLI
     only: list[str] | None = None
     # skip the GPU transcript + OCR stages. Off by default: a UI-started sync used
     # to silently produce thinner records than the same sync from the CLI, and
@@ -207,7 +207,7 @@ def build(cfg: Config, config_path: str) -> APIRouter:
 
         def _job():
             from ...compare import cfg_for_backend
-            from ...ingest.collection import auth_blockers
+            from ...ingest.collection import auth_blockers, browser_spec
             from ...sources import poll_all
             c = cfg_for_backend(backend, config_path)
             if body.fast:
@@ -215,12 +215,13 @@ def build(cfg: Config, config_path: str) -> APIRouter:
             c.extract.vision = True
             # same guard as the CLI: a dead session fails every source identically,
             # and the Sync tab should say that once rather than 20 times
-            stale = auth_blockers(body.browser or "chrome")
+            spec = browser_spec(c, body.browser or None)
+            stale = auth_blockers(spec)
             if stale:
                 _SYNC.update(running=False, error=f"auth: {stale[0]}")
                 return
             try:
-                results = poll_all(c, config_path, browser=body.browser or "chrome",
+                results = poll_all(c, config_path, browser=spec,
                                    only=body.only or None)
                 _SYNC.update(
                     running=False,
