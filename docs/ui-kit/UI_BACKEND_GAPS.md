@@ -19,3 +19,16 @@ result. Gap numbers G1 to G31 are from [UI_PLAN.md](UI_PLAN.md) section 3. Start
 | Continue (last 3 opened) | Home | `opened_at` in annotations | Open time per reel | G2 | U2.6 |
 | New collection | Home, Collections | `POST /api/collections` | Collections the app owns | G1 | U2.6 |
 | Review them: reels with no transcript | Home, needs attention | `GET /api/reels?needs_attention=1` | Today the card counts the dead-letter list and links the classic Sync page | none in G1 to G31 | U2.6 |
+| Streamed answer; Stop ends the run on the server | Research Ask | streamed `POST /api/chat`, `POST /api/research/{id}/cancel` | Run id. Today the reply comes whole: Stop ends the wait in the browser, and "writing" shows the received reply word by word | G10 | U3.1 |
+| Search in: a collection or chosen reels | Research Ask, question box | a scope on `POST /api/chat` | Reel id filter; today every question searches the whole library | G11 | U3.1 |
+| Open at 0:41 for a transcript passage | Research Ask, Sources | a time per citation for transcript rows | Fact citations have a time and open the window on the fact; transcript rows have none, so they say "Open passage" | G12 | U3.1 |
+| Helpful, Wrong | Research Ask | `POST /api/research/{id}/rating` | Rating store, answer id | G13 | U3.1 |
+| Save as note; Answers, Guides, Notes in Knowledge | Research Ask, Knowledge | `POST/GET /api/knowledge/items` | Saved items. Export in Ask writes the answer and sources to a Markdown file meanwhile | G14 | U3.1 |
+| "Answered on this computer. Nothing was sent out." | Research Ask, under an answer (not drawn) | `backend` and `model` on the `/api/chat` reply | Which text model answered; the screen does not guess | none in G1 to G31 | U3.1 |
+| "Not in your library" as a server verdict | Research Ask | a `covered` flag on the `/api/chat` reply | Today an answer that cites none of its sources counts as not covered (`views/research/ask.ts`) | none in G1 to G31 | U3.1 |
+| 80% and 100% of the monthly limit, Change limit, Use local AI | Research Ask messages | `PATCH /api/settings/budget`, a limit note on `/api/chat`, `PATCH /api/settings/ai` | Spend per month. The messages are built and read a note no server sends yet; sample mode causes them | G30, G28 | U3.1 |
+| Try sample reels | Research Ask, "Save your first reel" | `POST /api/library/sample` | A removable sample library | G31 | U3.1 |
+| Compare the table, Suggest columns, cell sources, Try a row again, Save to Knowledge, Copy, Export | Research Compare | `POST /api/research/{columns,compare}`, `GET /api/research/{id}/export` | All. Choosing reels and columns works; no result is ever drawn | G16 | U3.1 |
+| New outline, Write the rest, Read, Stop | Research Build | `POST /api/research/{outline,build}`, cancel | All. The kind, the reels and the outline edits work; Preview and Export Markdown give the outline only | G17 | U3.1 |
+| Rename topics | Research Knowledge | `PATCH /api/topics` | Topic overrides; topic names come from the reels' categories | G18 | U3.1 |
+| Things mentioned: list, Show reels, Merge, Fix | Research Knowledge | `GET/PATCH /api/things` | Entity extraction | G19 | U3.1 |

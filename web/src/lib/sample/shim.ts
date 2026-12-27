@@ -3,7 +3,9 @@
  *  never reaches the network; other requests (Vite, fonts) pass through. Writes
  *  change memory only and are gone on reload. Loaded by `main.tsx` only when
  *  `import.meta.env.DEV` and `VITE_SAMPLE=1`, so `vite build` drops this file.
- *  Add an endpoint: a row in ROUTES, matched top to bottom. */
+ *  Add an endpoint: a row in ROUTES, matched top to bottom.
+ *  Ask's messages are caused by words in the question (SAMPLE_ASK below); the reply
+ *  is invented here and no model, API or GPU is ever called. */
 import { api, type Candidate, type SavedView, type ReelDetail } from "@/lib/api";
 import { byId, deadLetter, reels, sources, thumb, SAMPLE_MARKER } from "./reels";
 
@@ -22,12 +24,52 @@ const candidates: Candidate[] = Array.from({ length: 5 }, (_, i) => ({
 }));
 const idle = { running: false, done: 0, total: 0, current: "", backends: [] as string[], errors: [] as string[] };
 
+// ranked by how many of the query's words a reel holds; a fact hit quotes the fact, as the index does
 function hits(q: string, k: number) {
-  const s = q.toLowerCase();
-  return reels.filter((r) => `${r.title} ${r.summary} ${r.tags.join(" ")}`.toLowerCase().includes(s)).slice(0, k).map((r, i) => ({
-    reel_id: r.id, title: r.title, url: r.url, kind: i % 2 ? "fact" : "summary", text: r.summary,
-    score: +(0.9 - i * 0.05).toFixed(2), timestamp: r.facts[0]?.timestamp ?? null, collections: r.collections,
-  }));
+  const words = q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2);
+  if (!words.length) return [];
+  return reels.map((r) => {
+    const text = `${r.title} ${r.summary} ${r.genre} ${r.tags.join(" ")} ${r.facts.map((f) => f.text).join(" ")}`.toLowerCase();
+    return { r, n: words.filter((w) => text.includes(w)).length };
+  }).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, k).map(({ r }, i) => {
+    const fact = i % 2 ? r.facts[0] : undefined;
+    return { reel_id: r.id, title: r.title, url: r.url, kind: fact ? "fact" : "summary", text: fact?.text ?? r.summary,
+      score: +(0.9 - i * 0.05).toFixed(2), timestamp: fact?.timestamp ?? null, collections: r.collections };
+  });
+}
+
+/** Words in an Ask question that cause each message in sample mode (after-states.png). */
+export const SAMPLE_ASK = {
+  slow: "answers after 6 s, so Searching and Stop can be seen",
+  offline: "the request fails as if the network were gone",
+  broken: "the server answers HTTP 500",
+  "ai off": "chat is off in the config",
+  "not running": "the text model does not answer",
+  "too big": "the model did not fit the graphics card",
+  "limit near": "an answer, with 80% of the monthly limit used",
+  "limit reached": "the monthly limit is reached",
+  empty: "the library is empty",
+  moon: "nothing in the library covers it",
+} as const;
+
+function chat(b: { question?: string }) {
+  const q = String(b.question ?? "").toLowerCase();
+  const has = (w: keyof typeof SAMPLE_ASK) => q.includes(w);
+  if (has("broken")) throw new HttpError(500, "Sample mode: an invented server error (asked for with the word broken).");
+  if (has("empty")) return { answer: null, citations: [], note: "archive is empty, run extraction first (sample mode)" };
+  const found = hits(q, 4);
+  const cites = (found.length && !has("moon") ? found : hits(reels[5].title, 1)).map((h) => ({ reel_id: h.reel_id, title: h.title, url: h.url, score: h.score, snippet: h.text, timestamp: h.timestamp, collections: h.collections }));
+  if (has("ai off")) return { answer: null, citations: cites, note: "chat is off: this config is strict local (sample mode)." };
+  if (has("not running")) return { answer: null, citations: cites, note: "synthesis unavailable: sample mode, the invented local model is not running" };
+  if (has("too big")) return { answer: null, citations: cites, note: "synthesis unavailable: sample mode, the model was offloaded to the processor (GPU busy)" };
+  if (has("limit reached")) return { answer: null, citations: cites, note: "Monthly limit reached: $10.00 of $10 (sample mode)." };
+  if (has("moon") || !found.length) return { answer: "None of the saved reels talks about this. This sample answer is invented.", citations: cites, note: null };
+  const [a, c] = [cites[0], cites[1] ?? cites[0]];
+  const at = (x: typeof a) => (x.timestamp === null ? `[${x.reel_id}]` : `[${x.reel_id} @ 0:${String(x.timestamp).padStart(2, "0")}]`);
+  return {
+    answer: `This sample answer is invented from your sample reels. The first one says to start slow and repeat daily ${at(a)}.\n\nAnother one adds a short method and why it works ${at(c)} [S99999].`,
+    citations: cites, note: has("limit near") ? "You have used 80% of your monthly limit: $8.00 of $10 (sample mode)." : null,
+  };
 }
 
 function stats() {
@@ -81,11 +123,7 @@ const ROUTES: [string, RegExp, Handler][] = [
   ["POST", /^\/api\/reels\/([^/]+)\/promote$/, (m, b) => ({ reel_id: m[1], promoted: b.variant, previous: "claude-cli" })],
   ["GET", /^\/api\/stats$/, stats],
   ["GET", /^\/api\/search$/, (_m, _b, q) => hits(q.get("q") ?? "", Number(q.get("k")) || 8)],
-  ["POST", /^\/api\/chat$/, (_m, b) => {
-    const cites = hits(String(b.question ?? "").split(/\s+/)[0] ?? "", 3);
-    return { answer: `Sample answer to "${b.question}". It is invented and cites sample reels only.`, note: null,
-      citations: cites.map((h) => ({ reel_id: h.reel_id, title: h.title, url: h.url, score: h.score, snippet: h.text, timestamp: h.timestamp, collections: h.collections })) };
-  }],
+  ["POST", /^\/api\/chat$/, (_m, b) => chat(b)],
   ["GET", /^\/api\/knowledge$/, () => ({ total_reels: reels.length, topics: ["cooking", "tech", "travel"].map((g) => {
     const xs = reels.filter((r) => r.genre === g);
     return { name: g, reel_count: xs.length, hashtags: [...new Set(xs.flatMap((r) => r.tags))].slice(0, 5), overview: `Invented overview of the ${g} reels.`,
@@ -153,10 +191,22 @@ const ROUTES: [string, RegExp, Handler][] = [
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
+const wait = (ms: number, signal?: AbortSignal | null) => new Promise<void>((done, fail) => {
+  if (signal?.aborted) return fail(new DOMException("Stopped", "AbortError"));
+  const t = setTimeout(done, ms);
+  signal?.addEventListener("abort", () => { clearTimeout(t); fail(new DOMException("Stopped", "AbortError")); });
+});
+
 /** Answer one `/api/` request from memory. Exported for the test. */
-export async function answer(method: string, url: URL, rawBody: unknown): Promise<Response> {
+export async function answer(method: string, url: URL, rawBody: unknown, signal?: AbortSignal | null): Promise<Response> {
   let body: any = {};
   if (typeof rawBody === "string") { try { body = JSON.parse(rawBody); } catch { body = {}; } }
+  if (url.pathname === "/api/chat") {
+    // a model takes time: Searching shows, and Stop can end the wait
+    const q = String(body.question ?? "").toLowerCase();
+    await wait(q.includes("slow") ? 6000 : 900, signal);
+    if (q.includes("offline")) throw new TypeError("Failed to fetch");
+  }
   for (const [verb, re, fn] of ROUTES) {
     const m = url.pathname.match(re);
     if (m && verb === method) {
@@ -174,7 +224,7 @@ export function installSample(): void {
     const url = new URL(href, location.href);
     if (url.origin !== location.origin || !url.pathname.startsWith("/api/")) return real(input, init);
     const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
-    return answer(method, url, init?.body);
+    return answer(method, url, init?.body, init?.signal ?? (input instanceof Request ? input.signal : null));
   };
   // pictures and video are <img>/<video> src, not fetch: point them at drawn SVGs, never /api/media
   api.media = (id, kind) => (kind === "thumbnail" ? thumb(id) : "data:,");

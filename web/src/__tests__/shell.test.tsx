@@ -67,7 +67,10 @@ describe("shell", () => {
   it("titles a route by its menu item, a classic page as Classic, an unknown one as not found", () => {
     expect(titleFor("/")).toEqual({ label: "Home" });
     expect(titleFor("/library")).toEqual({ label: "Library" });
-    expect(titleFor("/research")).toEqual({ label: "Research" });
+    expect(titleFor("/research/ask")).toEqual({ label: "Research" });
+    expect(titleFor("/research/knowledge")).toEqual({ label: "Research" });
+    // the bare old addresses are the classic pages, kept next to the new areas
+    expect(titleFor("/research")).toEqual({ group: "Classic", label: "Ask" });
     expect(titleFor("/sync")).toEqual({ group: "Classic", label: "Sync" });
     expect(titleFor("/nope")).toEqual({ label: "Page not found" });
   });

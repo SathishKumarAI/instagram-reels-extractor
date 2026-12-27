@@ -358,9 +358,11 @@ export const api = {
   knowledge: () => get<Knowledge>("/api/knowledge"),
   search: (q: string, k = 8) =>
     get<SearchHit[]>(`/api/search?q=${encodeURIComponent(q)}&k=${k}`),
-  chat: async (question: string, history: { role: string; content: string }[] = []) => {
+  // `signal` lets Stop end the wait; the server finishes its run anyway (G10)
+  chat: async (question: string, history: { role: string; content: string }[] = [], signal?: AbortSignal) => {
     const r = await fetch("/api/chat", {
       method: "POST",
+      signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, history, k: 8 }),
     });

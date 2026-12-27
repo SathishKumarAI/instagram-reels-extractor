@@ -1,8 +1,9 @@
 /** The middle of the reel window: five tabs (Summary, Transcript, Key facts, Text
  *  and caption, AI details), each with its Copy button and its empty message. Ported
  *  from the UI kit onto our Button, EmptyState and Tabs. Does not own the tab choice
- *  (the window keeps it across reels) or the run-again buttons (passed as `aiActions`). */
-import { useState, type ReactNode } from "react";
+ *  (the window keeps it across reels) or the run-again buttons (passed as `aiActions`).
+ *  `passage`: a cited passage (Research sources); its fact or transcript words are marked. */
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Copy, Search } from "lucide-react";
 import type { ReelDetail } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ModelBadge } from "@/components/ModelBadge";
 import { QualityBadge } from "@/components/QualityBadge";
-import { clock, factLines, splitMatches } from "./format";
+import { clock, factLines, holdsPassage, passageAt, splitMatches } from "./format";
 
 export const TAB_NAMES = ["Summary", "Transcript", "Key facts", "Text and caption", "AI details"] as const;
 export type TabName = (typeof TAB_NAMES)[number];
@@ -18,20 +19,27 @@ export type TabName = (typeof TAB_NAMES)[number];
 interface Props {
   reel: ReelDetail; tab: TabName; onTab: (tab: TabName) => void;
   onSeek?: (seconds: number) => void; onCopy: (text: string, what: string) => void; aiActions?: ReactNode;
+  passage?: string;
 }
 
-function Facts({ facts, onSeek }: { facts: ReelDetail["facts"]; onSeek?: (s: number) => void }) {
+// text-text on a light yellow wash: dark ink in light themes, light ink in dark ones (text-crust on bg-yellow failed AA in latte)
+const MARK = "rounded bg-yellow/25 px-0.5 text-text underline decoration-yellow decoration-2 underline-offset-2";
+
+function Facts({ facts, onSeek, marked = -1 }: { facts: ReelDetail["facts"]; onSeek?: (s: number) => void; marked?: number }) {
+  const cited = useRef<HTMLLIElement>(null);
+  useEffect(() => { cited.current?.scrollIntoView?.({ block: "center" }); }, [marked]);
   return (
     <ul className="space-y-3">
       {facts.map((fact, i) => {
         const time = clock(fact.timestamp);
         return (
-          <li key={i} className="flex items-start gap-3">
+          <li key={i} ref={i === marked ? cited : undefined} aria-current={i === marked || undefined}
+            className={i === marked ? "-mx-2 flex items-start gap-3 rounded-lg border-2 border-accent p-2" : "flex items-start gap-3"}>
             {time && (onSeek
               ? <button type="button" aria-label={`Play from ${time}`} onClick={() => onSeek(fact.timestamp!)}
                   className="min-h-8 min-w-14 shrink-0 rounded-lg bg-surface0 px-2 text-sm font-semibold tabular-nums text-text hover:bg-surface1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">{time}</button>
               : <span className="min-w-14 shrink-0 rounded-lg bg-surface0 py-1 text-center text-sm font-semibold tabular-nums text-text">{time}</span>)}
-            <span className="pt-1 leading-relaxed text-text">{fact.text}</span>
+            <span className="pt-1 leading-relaxed text-text">{i === marked && <span className="sr-only">Cited passage: </span>}{fact.text}</span>
           </li>
         );
       })}
@@ -43,8 +51,11 @@ const CopyButton = ({ children, onClick }: { children: string; onClick: () => vo
   <Button variant="plain" onClick={onClick}><Copy size={16} aria-hidden />{children}</Button>
 );
 
-export function ReelTabs({ reel, tab, onTab, onSeek, onCopy, aiActions }: Props) {
-  const [query, setQuery] = useState("");
+export function ReelTabs({ reel, tab, onTab, onSeek, onCopy, aiActions, passage }: Props) {
+  const at = passage ? passageAt(reel, passage) : null;
+  // a passage found in the transcript starts as the find-in-transcript words, so it is marked
+  const [query, setQuery] = useState(at?.tab === "Transcript" ? passage!.trim().slice(0, 120) : "");
+  const citedSummary = !!passage && holdsPassage(reel.summary, passage);
   const parts = splitMatches(reel.transcript_text, query);
   const hits = parts.filter((p) => p.hit).length;
   const screenText = reel.ocr_text.filter((line) => line.trim());
@@ -61,7 +72,7 @@ export function ReelTabs({ reel, tab, onTab, onSeek, onCopy, aiActions }: Props)
       <TabsList aria-label="Reel content">{TAB_NAMES.map((name) => <TabsTrigger key={name} value={name}>{name}</TabsTrigger>)}</TabsList>
 
       <TabsContent value="Summary" className="space-y-5">
-        {reel.summary ? <p className="text-lg leading-relaxed text-text">{reel.summary}</p>
+        {reel.summary ? <p className="text-lg leading-relaxed text-text">{citedSummary ? <mark className={MARK}><span className="sr-only">Cited passage: </span>{reel.summary}</mark> : reel.summary}</p>
           : <EmptyState title="No summary yet">The transcript or caption may still help.</EmptyState>}
         {reel.facts.length > 0 && <section className="space-y-3"><h3 className="font-semibold text-text">Key facts</h3><Facts facts={reel.facts.slice(0, 4)} onSeek={onSeek} />
           {reel.facts.length > 4 && <Button variant="quiet" onClick={() => onTab("Key facts")}>Show all {reel.facts.length} facts</Button>}</section>}
@@ -83,14 +94,14 @@ export function ReelTabs({ reel, tab, onTab, onSeek, onCopy, aiActions }: Props)
           </p>
           {/* no times: the app stores transcripts without them, and times are never invented */}
           <p className="max-w-prose whitespace-pre-wrap leading-relaxed text-text">
-            {parts.map((p, i) => p.hit ? <mark key={i} className="rounded bg-yellow px-0.5 text-crust">{p.text}</mark> : p.text)}
+            {parts.map((p, i) => p.hit ? <mark key={i} className={MARK}>{p.text}</mark> : p.text)}
           </p>
         </> : <EmptyState title="No speech in this reel" actions={<>
           <Button variant="plain" onClick={() => onTab("Text and caption")}>Show text and caption</Button>{aiActions}</>}>Text and caption may still help.</EmptyState>}
       </TabsContent>
 
       <TabsContent value="Key facts" className="space-y-5">
-        {reel.facts.length ? <><Facts facts={reel.facts} onSeek={onSeek} /><CopyButton onClick={() => onCopy(factLines(reel), "Key facts")}>Copy facts</CopyButton></>
+        {reel.facts.length ? <><Facts facts={reel.facts} onSeek={onSeek} marked={at?.fact} /><CopyButton onClick={() => onCopy(factLines(reel), "Key facts")}>Copy facts</CopyButton></>
           : <EmptyState title="No key facts found" actions={<Button variant="plain" onClick={() => onTab("Summary")}>Read summary</Button>}>The summary covers what was said.</EmptyState>}
       </TabsContent>
 

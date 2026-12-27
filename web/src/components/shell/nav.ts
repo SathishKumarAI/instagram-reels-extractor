@@ -5,13 +5,15 @@
  *  and an entry here; a new place for a classic page goes in its `next`. */
 import { Activity, BookOpen, Clapperboard, Compass, Home, KanbanSquare, LayoutGrid, Link2, MessagesSquare, Scale, ScrollText, Search, SlidersHorizontal, Table2, Tag, type LucideIcon } from "lucide-react";
 
-export type NavItem = { to: string; label: string; icon: LucideIcon };
+/** `base`: the path prefix a menu item owns when its `to` is one page inside it
+ *  ("/research/ask" opens Research, every "/research/..." marks it). */
+export type NavItem = { to: string; label: string; icon: LucideIcon; base?: string };
 
 /** The menu: sidebar from 768 px, bottom bar below it. */
 export const NAV: NavItem[] = [
   { to: "/", label: "Home", icon: Home },
   { to: "/library", label: "Library", icon: LayoutGrid },
-  { to: "/research", label: "Research", icon: MessagesSquare },
+  { to: "/research/ask", label: "Research", icon: MessagesSquare, base: "/research" },
   { to: "/discover", label: "Discover", icon: Compass },
   { to: "/settings", label: "Settings", icon: SlidersHorizontal },
 ];
@@ -26,18 +28,19 @@ export const CLASSIC: (NavItem & { next?: { to: string; label: string } })[] = [
   { to: "/table", label: "Table", icon: Table2, next: { to: "/library?view=table", label: "Library Table" } },
   { to: "/board", label: "Board", icon: KanbanSquare, next: { to: "/library?view=board", label: "Library Board" } },
   { to: "/search", label: "Search", icon: Search, next: { to: "/library?in=text", label: "Library search" } },
-  { to: "/research", label: "Ask", icon: MessagesSquare },
-  { to: "/knowledge", label: "Knowledge", icon: BookOpen },
+  { to: "/research", label: "Ask", icon: MessagesSquare, next: { to: "/research/ask", label: "Research Ask" } },
+  { to: "/knowledge", label: "Knowledge", icon: BookOpen, next: { to: "/research/knowledge", label: "Research Knowledge" } },
   { to: "/sources", label: "Sources", icon: Link2 },
   { to: "/sync", label: "Sync", icon: Activity },
   { to: "/discover", label: "Discover", icon: Compass },
   { to: "/compare", label: "Compare", icon: Scale },
 ];
 
-/** The menu item a path belongs to: "/" only for Home, else the longest prefix. */
+/** The menu item a path belongs to: "/" only for Home, else its prefix. "/research"
+ *  alone is the classic Ask page, not the Research menu item. */
 export function activeFor(pathname: string): NavItem | undefined {
   if (pathname === "/") return NAV[0];
-  return NAV.slice(1).find((i) => pathname === i.to || pathname.startsWith(i.to + "/"));
+  return NAV.slice(1).find((i) => pathname === i.to || pathname.startsWith((i.base ?? i.to) + "/"));
 }
 
 /** The classic page at this exact path, if it is one. */
