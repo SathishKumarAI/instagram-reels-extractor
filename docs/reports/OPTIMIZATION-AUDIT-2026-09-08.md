@@ -38,7 +38,7 @@ Everything else in this report is unfiled: evidence for a decision, not a queue.
 
 | # | Finding | File | Effort | Payoff | Confidence | Status |
 |---|---|---|---|---|---|---|
-| 1 | `api` vision backend capped at `max_tokens=900` — 4.4× under the measured truncation floor | `extract/vision.py:197` | 1 line | Unblocks the cheapest cloud path; the planned 719-reel re-extract would otherwise burn money producing nothing | High |
+| 1 | `api` vision backend capped at `max_tokens=900`, 4.4× under the measured truncation floor | `extract/vision.py:197` | 1 line | Unblocks the cheapest cloud path; the planned 719-reel re-extract would otherwise burn money producing nothing | High | Fixed 2026-12-28 (B4): 8000 on the vision and text `api` paths, checked with a stubbed client |
 | 2 | Vision retries multiply: 3 outer × 3 inner = **9 attempts × 240 s** on one reel | `extract/__init__.py:65` + `extract/vision.py:312` | 1 line | Caps a single bad reel at ~12 min instead of ~37 | High |
 | 3 | 723 full-size thumbnails fetched on grid mount — **77.9 MB**, no `loading="lazy"` | `web/src/views/ReelsPage.tsx:311` | 2 attributes | ~97% of the initial pull | High |
 | 4 | Compare tab recomputes the corpus-wide scoreboard every 3 s forever | `web/src/views/ComparePage.tsx:119` | 1 line | ~1.9 s CPU + 130 MB of reads per idle minute | High |
@@ -52,7 +52,7 @@ Everything else in this report is unfiled: evidence for a decision, not a queue.
 | 12 | `_log_tail` reads all of `run.log` to keep 150 lines, on every Sync poll | `api/routes/sync.py:55` | 3 lines | 10× per poll; grows to the 5 MB rotation ceiling | Medium | Fixed 2026-12-28 (B4): 8.66 ms to 0.13 ms on a 5.4 MB log |
 | 13 | Every sync re-renders and rewrites **99.6 MB** of collection HTML, new reels or not | `sources.py:389` | 3-line guard | ~100 MB of write amplification per sync | Medium | Fixed 2026-12-28 (B4): no-op pass 1.04 s and 104.4 MB written to 0.07 s and 0 MB; `sync --rebuild-docs` forces it |
 | 14 | 16,490 frames cached (**963.86 MB**) for 6 per reel ever sent to a model | `extract/frames.py:45` | see below | ~700 MB disk | Speculative |
-| 15 | `_via_api` records the model it *asked for*, not the one that answered | `extract/vision.py:203` | 1 line | The provenance bug PR #12 fixed for the CLI, still live on the API path | High |
+| 15 | `_via_api` records the model it *asked for*, not the one that answered | `extract/vision.py:203` | 1 line | The provenance bug PR #12 fixed for the CLI, still live on the API path | High | Fixed 2026-12-28 (B4): `tokens.model` is `msg.model` on the vision and text `api` paths |
 | 16 | `vision_semaphore` is fixed at the first limit the process ever sees | `ratelimit.py:28` | 2 lines | Long-lived API server only | Speculative |
 | 17 | Sync page polls at a fixed 2 s while its own comment describes a backoff | `web/src/views/SyncPage.tsx:163` | 3 lines | ~21 MB/min of server file reads on an idle sync | Medium |
 
