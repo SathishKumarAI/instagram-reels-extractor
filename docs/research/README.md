@@ -17,6 +17,7 @@ build step, and the measured results.
 | `BENCH-<date>.md` | measured results + the written why-they-differ analysis |
 | `QUALITY-BADGE-2027-01.md` | the thin / ok / rich badge: live distribution and the chosen thresholds |
 | `../WORKFLOW-RESEARCH.md` | earlier diagnosis: transcript/OCR coverage gaps |
+| `MODEL-REBENCH-2027-01.md` | M5: qwen3vl-8b vs reels-vision under the v2 prompt; keep reels-vision (sponsorship 6/17 to 2/17, 2x slower) |
 | `SEARCH-HYBRID-2027-01.md` | hybrid vs dense vs BM25 on the live index: recall@8, MRR, latency, threats to validity |
 | `GROUNDING-2027-01.md` | share of facts the caption, transcript and on-screen text do not support, per arm; threshold and threats |
 
