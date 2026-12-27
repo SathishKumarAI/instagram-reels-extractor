@@ -240,7 +240,7 @@ export default function SyncPage() {
       <div className="mb-4">{s && <Pipeline s={s} />}</div>
 
       {/* review */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
         <Card>
           <CardContent className="pt-5">
             <div className="mb-3 flex items-center gap-2 text-sm font-medium text-text">

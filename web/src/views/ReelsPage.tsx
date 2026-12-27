@@ -8,14 +8,15 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
-import { TextDialog } from "@/components/ui/text-dialog";
+import { ConfirmDialog, TextDialog } from "@/components/ui/text-dialog";
+import { DEFAULTS, filtersToView, viewToFilters } from "./library/filters";
 import { CollectionChip } from "@/components/TagChip";
 import { ModelBadge } from "@/components/ModelBadge";
 import { HandTagChip } from "@/components/HandTags";
 import { QualityBadge } from "@/components/QualityBadge";
 import { ReelDrawer } from "./ReelDrawer";
 import { fmtNum } from "@/lib/utils";
-import { Archive, Calendar, Coins, Download, Heart, MessageCircle, Star } from "lucide-react";
+import { Archive, Calendar, Coins, Download, Heart, MessageCircle, Star, X } from "lucide-react";
 
 const fmtTok = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${n}`);
 
@@ -74,6 +75,8 @@ export default function ReelsPage() {
     if (t) setTag(t);
     const c = params.get("collection");
     if (c) setCollection(c);
+    const g = params.get("genre"); // COD-745: the Overview category rows link here
+    if (g) setGenre(g);
     const h = params.get("hand_tag");
     if (h) setHandTag(h);
   }, [params]);
@@ -88,16 +91,20 @@ export default function ReelsPage() {
     setNaming(false);
     const name = raw.trim();
     if (!name) return;
-    api.saveView(name, { genre, account, collection, model, tag: tag ?? "", hand_tag: handTag, status, sort }).then(setViews).catch(() => {});
+    // COD-749: every field, the search and the date included (filters.ts owns the list)
+    api.saveView(name, filtersToView({ ...DEFAULTS, q, genre, account, collection, model, tag: tag ?? "", hand_tag: handTag, status, sort, period })).then(setViews).catch(() => {});
   };
   const applyView = (v: SavedView) => {
-    const f = v.filters;
-    setGenre(f.genre ?? ""); setAccount(f.account ?? ""); setCollection(f.collection ?? "");
-    setModel(f.model ?? "");
-    setHandTag(f.hand_tag ?? "");
-    setTag(f.tag || null); setStatus((f.status as typeof status) ?? "all");
-    setSort((f.sort as Sort) ?? "likes");
+    // COD-749: a missing field keeps its default (sort newest first), never "likes"
+    const f = viewToFilters(v);
+    setQ(f.q); setGenre(f.genre); setAccount(f.account); setCollection(f.collection);
+    setModel(f.model); setHandTag(f.hand_tag); setTag(f.tag || null); setPeriod(f.period);
+    setStatus((["all", "starred", "unread", "archived"].includes(f.status) ? f.status : "all") as typeof status);
+    setSort(f.sort);
   };
+  // COD-746: a saved view can be deleted, after a confirm
+  const [doomed, setDoomed] = useState<string | null>(null);
+  const deleteView = (name: string) => { setDoomed(null); api.deleteView(name).then(setViews).catch(() => {}); };
 
   const tokByCat = useMemo(() => {
     const m = new Map<string, { in: number; out: number; cost: number }>();
@@ -269,12 +276,21 @@ export default function ReelsPage() {
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted">Views:</span>
         {views.map((v) => (
-          <button key={v.name} onClick={() => applyView(v)}
-            className="rounded-full bg-surface0 px-3 py-1 text-xs text-subtext hover:bg-mauve/20 hover:text-accent">
-            {v.name}
-          </button>
+          <span key={v.name} className="inline-flex items-center rounded-full bg-surface0 text-xs text-subtext">
+            <button onClick={() => applyView(v)} className="rounded-l-full py-1 pl-3 pr-1 hover:bg-mauve/20 hover:text-accent">
+              {v.name}
+            </button>
+            <button onClick={() => setDoomed(v.name)} aria-label={`Delete view ${v.name}`} className="rounded-r-full py-1 pl-1 pr-2 hover:text-red">
+              <X size={12} />
+            </button>
+          </span>
         ))}
         <Button variant="ghost" size="sm" onClick={() => setNaming(true)}>+ Save view</Button>
+        {doomed && (
+          <ConfirmDialog title="Delete view" confirmLabel={`Delete "${doomed}"`} onConfirm={() => deleteView(doomed)} onCancel={() => setDoomed(null)}>
+            This removes the saved view "{doomed}". Your reels do not change.
+          </ConfirmDialog>
+        )}
         {naming && (
           <TextDialog title="Save view" label="Name for this filter" onSave={saveCurrentView} onCancel={() => setNaming(false)} />
         )}

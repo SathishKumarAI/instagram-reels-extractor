@@ -33,6 +33,9 @@ const SPECIAL: Partial<ReelDetail>[] = [
   { title: "Reel with no picture", genre: "science", thumbnail_path: null },
   { title: "A thin record: the model found almost nothing", genre: "music", summary: "", facts: [], quality: "thin", quality_why: "0 facts, no summary" },
   { title: "Einfache Übungen für den Rücken im Büro", genre: "fitness", transcript_language: "German", transcript_translated: true },
+  // the reel window's messages: not read by a model yet; no speech, no text, no caption
+  { title: "Saved yesterday, not read by a model yet", genre: "tech", backend: "", model: "", summary: "", facts: [], quality: "thin", quality_why: "not processed" },
+  { title: "A silent reel: no speech, no text, no caption", genre: "music", transcript_text: "", ocr_text: [], caption: "" },
 ];
 
 function svgThumb(id: string, n: number, title: string): string {
@@ -54,7 +57,7 @@ function makeReel(n: number): ReelDetail {
   const id = `S${String(n + 1).padStart(5, "0")}`;
   const genre = special.genre ?? pick(GENRES);
   const author = pick(AUTHORS);
-  const [backend, model] = pick(MODELS);
+  const [backend, model] = "backend" in special ? [special.backend!, special.model!] : pick(MODELS);
   const title = special.title ?? `${genre[0].toUpperCase()}${genre.slice(1)} idea ${n + 1}: ${pick(["a quick start", "the one trick", "five mistakes", "what I wish I knew", "a weekend plan"])}`;
   const tags = [pick(TAGS), pick(TAGS)].filter((t, i, a) => a.indexOf(t) === i);
   const facts = special.facts ?? Array.from({ length: 2 + Math.floor(r() * 5) }, (_, i) => ({
@@ -77,15 +80,15 @@ function makeReel(n: number): ReelDetail {
     starred, read, archived, hand_tags,
     quality: special.quality ?? (facts.length >= 5 ? "rich" : "ok"),
     quality_why: special.quality_why ?? `${facts.length} facts`,
-    caption: `Invented caption for reel ${n + 1}. #${tags.join(" #")}`,
+    caption: special.caption ?? `Invented caption for reel ${n + 1}. #${tags.join(" #")}`,
     hashtags: tags,
     summary: special.summary ?? `An invented ${genre} reel by ${author}. It shows a short method and why it works.`,
     structured: { steps: String(2 + (n % 4)) },
     facts,
-    transcript_text: `This is an invented transcript for sample reel ${n + 1}. Nothing here is real.`,
+    transcript_text: special.transcript_text ?? `This is an invented transcript for sample reel ${n + 1}. Nothing here is real.`,
     transcript_language: special.transcript_language ?? "English",
     transcript_translated: special.transcript_translated ?? false,
-    ocr_text: ["SAMPLE", `STEP ${1 + (n % 3)}`],
+    ocr_text: special.ocr_text ?? ["SAMPLE", `STEP ${1 + (n % 3)}`],
     video_path: null, pdf_path: null,
     tokens: { input: tin, output: tout, backend, model },
     annotation: { starred, read, archived, tags: hand_tags, note: "" },

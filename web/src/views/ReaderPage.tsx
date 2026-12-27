@@ -153,7 +153,9 @@ export default function ReaderPage() {
   );
 }
 
-function Paper({ id }: { id: string }) {
+/** One reel as a paper. Also the Library Reader's body; the classic page passes no
+ *  handlers, so a collection or tag click opens the classic Reels page as before. */
+export function Paper({ id, onCollection, onHandTag }: { id: string; onCollection?: (c: string) => void; onHandTag?: (t: string) => void }) {
   const [r, setR] = useState<ReelDetail | null>(null);
   // bumped after a re-run or a promote, so the record and the diff re-fetch
   const [rev, setRev] = useState(0);
@@ -189,7 +191,7 @@ function Paper({ id }: { id: string }) {
           <QualityBadge quality={r.quality} why={r.quality_why} />
           <RerunButton id={r.id} backend={r.tokens?.backend ?? r.backend} onDone={reload} />
           {(r.collections ?? []).map((c) => (
-            <CollectionChip key={c} name={c} onClick={() => navigate(`/reels?collection=${encodeURIComponent(c)}`)} />
+            <CollectionChip key={c} name={c} onClick={() => (onCollection ? onCollection(c) : navigate(`/reels?collection=${encodeURIComponent(c)}`))} />
           ))}
           <a href={r.url} target="_blank" className="inline-flex items-center gap-1 text-blue hover:underline">
             <ExternalLink size={12} /> source
@@ -206,7 +208,7 @@ function Paper({ id }: { id: string }) {
         <div className="mt-3 flex flex-wrap items-center gap-1.5 font-sans">
           <span className="text-xs text-muted">Your tags</span>
           <HandTags key={r.id} id={r.id} initial={r.annotation?.tags ?? []}
-            onPick={(t) => navigate(`/reels?hand_tag=${encodeURIComponent(t)}`)} />
+            onPick={(t) => (onHandTag ? onHandTag(t) : navigate(`/reels?hand_tag=${encodeURIComponent(t)}`))} />
         </div>
       </header>
 

@@ -2,19 +2,23 @@
  *  name. Owns the modal behaviour: focus moves in on open, Tab and Shift+Tab stay
  *  inside, Escape closes from any element (inputs too), a backdrop click closes, and
  *  focus returns to the opener on close. Does not own the look: each caller passes
- *  its own backdrop and panel classes. Used by ReelDrawer, the nav drawer in
- *  shell/Header and WhatsNew. */
+ *  its own backdrop and panel classes. Dialogs stack: only the top one hears keys,
+ *  so Escape in a confirm opened over the reel window closes the confirm only.
+ *  Used by the reel window, the palette, sheets, text dialogs and WhatsNew. */
 import { useEffect, useRef, type ReactNode } from "react";
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),video[controls],[tabindex]:not([tabindex="-1"])';
 
-export function Dialog({ label, labelledBy, onClose, className, panelClassName, children }: {
+const stack: object[] = [];
+
+export function Dialog({ label, labelledBy, onClose, className, panelClassName, focusPanel, children }: {
   label?: string;            // aria-label; or pass labelledBy, the id of a visible title
   labelledBy?: string;
   onClose: () => void;
   className?: string;        // the backdrop
   panelClassName?: string;
+  focusPanel?: boolean;      // start focus on the panel, not its first control (whose tooltip would open)
   children: ReactNode;
 }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -24,9 +28,11 @@ export function Dialog({ label, labelledBy, onClose, className, panelClassName, 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     const items = () => [...(panel.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
-    (items()[0] ?? panel.current)?.focus();
-    // shortcut: every open dialog hears the key; fine while no two dialogs can be open at once
+    ((focusPanel ? null : items()[0]) ?? panel.current)?.focus();
+    const me = {};
+    stack.push(me);
     const onKey = (e: KeyboardEvent) => {
+      if (stack[stack.length - 1] !== me) return;
       if (e.key === "Escape") { e.preventDefault(); closeRef.current(); return; }
       if (e.key !== "Tab" || !panel.current) return;
       const list = items();
@@ -42,9 +48,10 @@ export function Dialog({ label, labelledBy, onClose, className, panelClassName, 
     window.addEventListener("keydown", onKey, true);
     return () => {
       window.removeEventListener("keydown", onKey, true);
+      stack.splice(stack.indexOf(me), 1);
       if (opener?.isConnected) opener.focus();
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className={className} onClick={() => closeRef.current()}>

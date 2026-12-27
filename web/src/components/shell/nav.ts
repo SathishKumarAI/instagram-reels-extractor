@@ -1,47 +1,66 @@
-/** The navigation map: groups, labels and icons for every top-level route.
- *  Owns what the sidebar lists and the title the header shows. Does not own the
- *  routes themselves (`App.tsx`). Add a page: a `<Route>` in `App.tsx` and an entry here. */
-import { Activity, BookOpen, Clapperboard, Compass, Home, KanbanSquare, Link2, MessagesSquare, Scale, ScrollText, Search, Table2, Tag, type LucideIcon } from "lucide-react";
+/** The navigation map: the UI kit's 5 menu items, the classic pages (every old page,
+ *  kept at its old address for good: owner decision 2026-12-28, "old pages + new
+ *  design"), the links between a classic page and its new place, and the header
+ *  title. Does not own the routes (`App.tsx`). Add a page: a `<Route>` in `App.tsx`
+ *  and an entry here; a new place for a classic page goes in its `next`. */
+import { Activity, BookOpen, Clapperboard, Compass, Home, KanbanSquare, LayoutGrid, Link2, MessagesSquare, Scale, ScrollText, Search, SlidersHorizontal, Table2, Tag, type LucideIcon } from "lucide-react";
 
 export type NavItem = { to: string; label: string; icon: LucideIcon };
 
-export const HOME: NavItem = { to: "/home", label: "Overview", icon: Home };
-
-export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
-  {
-    title: "Library",
-    items: [
-      { to: "/reels", label: "Reels", icon: Clapperboard },
-      { to: "/reader", label: "Reader", icon: ScrollText },
-      { to: "/tags", label: "Tags", icon: Tag },
-      { to: "/table", label: "Table", icon: Table2 },
-      { to: "/board", label: "Board", icon: KanbanSquare },
-    ],
-  },
-  {
-    title: "Research",
-    items: [
-      { to: "/search", label: "Search", icon: Search },
-      { to: "/research", label: "Ask", icon: MessagesSquare },
-      { to: "/knowledge", label: "Knowledge", icon: BookOpen },
-    ],
-  },
-  {
-    title: "Ingest",
-    items: [
-      { to: "/sources", label: "Sources", icon: Link2 },
-      { to: "/sync", label: "Sync", icon: Activity },
-      { to: "/discover", label: "Discover", icon: Compass },
-    ],
-  },
-  { title: "Lab", items: [{ to: "/compare", label: "Compare", icon: Scale }] },
+/** The menu: sidebar from 768 px, bottom bar below it. */
+export const NAV: NavItem[] = [
+  { to: "/", label: "Home", icon: Home },
+  { to: "/library", label: "Library", icon: LayoutGrid },
+  { to: "/research", label: "Research", icon: MessagesSquare },
+  { to: "/discover", label: "Discover", icon: Compass },
+  { to: "/settings", label: "Settings", icon: SlidersHorizontal },
 ];
 
-/** Group and label for a path ("Library", "Reels"); Home and unknown paths are "Overview". */
+/** Every old page, at its old address. `next` is its place in the new design, when
+ *  one exists; the header then shows "Try the new ..." on the classic page. */
+export const CLASSIC: (NavItem & { next?: { to: string; label: string } })[] = [
+  { to: "/home", label: "Overview", icon: Home, next: { to: "/", label: "Home" } },
+  { to: "/reels", label: "Reels", icon: Clapperboard, next: { to: "/library", label: "Library" } },
+  { to: "/reader", label: "Reader", icon: ScrollText, next: { to: "/library?view=reader", label: "Library Reader" } },
+  { to: "/tags", label: "Tags", icon: Tag, next: { to: "/library?manage=tags", label: "Manage tags" } },
+  { to: "/table", label: "Table", icon: Table2, next: { to: "/library?view=table", label: "Library Table" } },
+  { to: "/board", label: "Board", icon: KanbanSquare, next: { to: "/library?view=board", label: "Library Board" } },
+  { to: "/search", label: "Search", icon: Search, next: { to: "/library?in=text", label: "Library search" } },
+  { to: "/research", label: "Ask", icon: MessagesSquare },
+  { to: "/knowledge", label: "Knowledge", icon: BookOpen },
+  { to: "/sources", label: "Sources", icon: Link2 },
+  { to: "/sync", label: "Sync", icon: Activity },
+  { to: "/discover", label: "Discover", icon: Compass },
+  { to: "/compare", label: "Compare", icon: Scale },
+];
+
+/** The menu item a path belongs to: "/" only for Home, else the longest prefix. */
+export function activeFor(pathname: string): NavItem | undefined {
+  if (pathname === "/") return NAV[0];
+  return NAV.slice(1).find((i) => pathname === i.to || pathname.startsWith(i.to + "/"));
+}
+
+/** The classic page at this exact path, if it is one. */
+export const classicAt = (pathname: string) => CLASSIC.find((i) => pathname === i.to);
+
+/** The header title. A menu path is its menu label; another classic page is "Classic / Reels". */
 export function titleFor(pathname: string): { group?: string; label: string } {
-  for (const g of NAV_GROUPS) {
-    const item = g.items.find((i) => pathname === i.to || pathname.startsWith(i.to + "/"));
-    if (item) return { group: g.title, label: item.label };
-  }
-  return { label: HOME.label };
+  const menu = activeFor(pathname);
+  if (menu) return { label: menu.label };
+  const classic = classicAt(pathname);
+  if (classic) return { group: "Classic", label: classic.label };
+  return { label: "Page not found" };
+}
+
+/** The classic page a new page stands in for ("/library?view=table" is Table), for the
+ *  header's "Open the classic ... page" link. The Library with no view is Reels. */
+export function classicFor(pathname: string, search: string) {
+  const here = new URLSearchParams(search);
+  return CLASSIC.find((c) => {
+    if (!c.next) return false;
+    const [path, query = ""] = c.next.to.split("?");
+    if (path !== pathname) return false;
+    if (query) return [...new URLSearchParams(query)].every(([k, v]) => here.get(k) === v);
+    return !["manage", "in"].some((k) => here.has(k)) && (here.get("view") ?? "grid") === "grid";
+  });
 }

@@ -69,7 +69,7 @@ export default function HomePage() {
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Categories</h2>
           <div className="space-y-1.5">
             {(stats?.categories ?? []).map((c) => (
-              <button key={c.genre} onClick={() => nav(`/reels`)} className="flex w-full items-center justify-between rounded-lg px-3 py-2 hover:bg-surface0">
+              <button key={c.genre} onClick={() => nav(`/reels?genre=${encodeURIComponent(c.genre)}`)} className="flex w-full items-center justify-between rounded-lg px-3 py-2 hover:bg-surface0">
                 <span className="flex items-center gap-2 text-text"><Badge variant="genre">{c.genre}</Badge></span>
                 <span className="text-sm text-muted">{c.reels} reels · ~${c.cost_usd.toFixed(2)}</span>
               </button>

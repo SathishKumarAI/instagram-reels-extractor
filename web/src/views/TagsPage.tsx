@@ -9,7 +9,8 @@ import { ConfirmDialog, TextDialog } from "@/components/ui/text-dialog";
 
 type Sort = "count" | "alpha";
 
-export default function TagsPage() {
+// `onPick`: what a tag click does outside edit mode; the classic page opens /reels?tag=
+export default function TagsPage({ onPick }: { onPick?: (tag: string) => void } = {}) {
   const [tags, setTags] = useState<TagRow[]>([]);
   const [edit, setEdit] = useState(false);
   const [msg, setMsg] = useState("");
@@ -37,7 +38,7 @@ export default function TagsPage() {
   }, [tags, filter, sort]);
 
   const onTag = (t: string) => {
-    if (!edit) { nav(`/reels?tag=${encodeURIComponent(t)}`); return; }
+    if (!edit) { if (onPick) onPick(t); else nav(`/reels?tag=${encodeURIComponent(t)}`); return; }
     setEditing(t);
   };
 

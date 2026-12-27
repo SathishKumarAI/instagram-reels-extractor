@@ -1,19 +1,18 @@
-/** The bar above every page: menu button (below 768 px), Back, the page title,
- *  the version chip and the theme select. Owns the mobile navigation drawer:
- *  open state and closing it on navigation. The modal behaviour (focus trap,
- *  Escape, focus back to the menu button) is `components/ui/dialog.tsx`.
- *  Does not own the links in it (`Sidebar.tsx`) or the title map (`nav.ts`). */
-import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, Menu, Palette, X } from "lucide-react";
+/** The bar above every page: Back (not on Home), the page title, the link between a
+ *  classic page and its new place (both ways), the version chip and the theme select.
+ *  Below 768 px the menu is the bottom bar (`Sidebar.tsx` BottomBar), so there is no
+ *  menu button or drawer here. Does not own the links or the title map (`nav.ts`). */
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ArrowLeft, Palette } from "lucide-react";
 import { WhatsNew } from "@/components/WhatsNew";
-import { Dialog } from "@/components/ui/dialog";
 import { Select } from "@/components/ui/select";
 import { THEME_OPTIONS, type ThemeMode, loadTheme, saveTheme } from "@/lib/theme";
-import { SidebarNav } from "./Sidebar";
-import { titleFor } from "./nav";
+import { classicAt, classicFor, titleFor } from "./nav";
 
-const ICON_BTN = "inline-flex items-center justify-center rounded-md p-1.5 text-subtext transition-colors hover:bg-surface0 hover:text-text";
+const SWITCH = "block min-h-11 min-w-0 max-w-[45%] shrink truncate rounded-md px-2 leading-[2.75rem] text-sm font-semibold text-accent underline underline-offset-4 hover:bg-surface0";
+
+const ICON_BTN = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-1.5 text-subtext transition-colors hover:bg-surface0 hover:text-text";
 
 function ThemeSelect() {
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
@@ -35,54 +34,24 @@ function ThemeSelect() {
   );
 }
 
-function NavDrawer({ onClose }: { onClose: () => void }) {
-  return (
-    <Dialog
-      label="Navigation"
-      onClose={onClose}
-      className="fixed inset-0 z-40 bg-crust/60 md:hidden"
-      panelClassName="flex h-full w-64 max-w-[85vw] flex-col border-r border-surface0 bg-mantle p-3"
-    >
-      <button onClick={onClose} aria-label="Close navigation" className={`${ICON_BTN} mb-2 self-end`}>
-        <X size={18} />
-      </button>
-      <SidebarNav variant="drawer" />
-    </Dialog>
-  );
-}
-
 export function Header() {
   const navigate = useNavigate();
   const loc = useLocation();
-  const [open, setOpen] = useState(false);
-  const menuBtn = useRef<HTMLButtonElement>(null);
-  const isHome = loc.pathname === "/home" || loc.pathname === "/";
+  const isHome = loc.pathname === "/";
   // loc.key === "default" means the page was landed on directly (no prior
   // history entry), so Back falls back to Home instead of doing nothing.
   const canBack = loc.key !== "default";
   const title = titleFor(loc.pathname);
-
-  const close = useRef(() => { setOpen(false); menuBtn.current?.focus(); }).current;
-  // a link in the drawer navigates; the drawer closes with it
-  useEffect(() => { setOpen(false); }, [loc.pathname]);
+  const next = classicAt(loc.pathname)?.next;
+  const classic = classicFor(loc.pathname, loc.search);
 
   return (
     // Not inside the scroll container, so it stays on screen without `sticky`. No
-    // backdrop-blur: it would make this the containing block of the fixed dialogs below.
+    // backdrop-blur: it would make this the containing block of fixed dialogs.
     <header className="flex shrink-0 items-center gap-1 border-b border-surface0 bg-base/80 px-3 py-2 md:px-6">
-      <button
-        ref={menuBtn}
-        onClick={() => setOpen(true)}
-        aria-label="Open navigation"
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        className={`${ICON_BTN} md:hidden`}
-      >
-        <Menu size={18} />
-      </button>
       {!isHome && (
         <button
-          onClick={() => (canBack ? navigate(-1) : navigate("/home"))}
+          onClick={() => (canBack ? navigate(-1) : navigate("/"))}
           aria-label="Back"
           title="Back"
           className={ICON_BTN}
@@ -96,9 +65,10 @@ export function Header() {
         {title.group && <span className="hidden text-muted sm:inline">{title.group} / </span>}
         {title.label}
       </h1>
+      {next && <Link to={next.to} className={SWITCH}>Try the new {next.label}</Link>}
+      {classic && <Link to={classic.to} className={SWITCH}>Open the classic {classic.label} page</Link>}
       <WhatsNew />
       <ThemeSelect />
-      {open && <NavDrawer onClose={close} />}
     </header>
   );
 }

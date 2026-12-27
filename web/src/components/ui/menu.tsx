@@ -14,7 +14,7 @@ export function Menu({ trigger, items }: { trigger: ReactNode; items: MenuItem[]
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>{trigger}</Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align="end" sideOffset={6} className="z-40 min-w-48 rounded-xl border border-surface1 bg-mantle p-1.5 shadow-xl">
+        <Popover.Content align="end" sideOffset={6} className="z-[60] min-w-48 rounded-xl border border-surface1 bg-mantle p-1.5 shadow-xl">
           {items.map((it) => (
             <button key={it.label} type="button" disabled={it.disabled} onClick={() => { it.onSelect(); setOpen(false); }}
               className={cn("flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm hover:bg-surface0 focus-visible:bg-surface0 disabled:cursor-not-allowed disabled:opacity-50",

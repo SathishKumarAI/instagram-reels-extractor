@@ -25,7 +25,7 @@ export function Choice({ label, options, value, onChange, icon, wide, disabled }
         </Button>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align="start" sideOffset={6} className="z-40 w-72 overflow-hidden rounded-xl border border-surface1 bg-mantle shadow-xl">
+        <Popover.Content align="start" sideOffset={6} className="z-[60] w-72 overflow-hidden rounded-xl border border-surface1 bg-mantle shadow-xl">
           <Command label={label}>
             {options.length > 7 && <Command.Input autoFocus placeholder={`Find ${label.toLowerCase()}`} className="h-11 w-full border-b border-surface0 bg-transparent px-4 text-sm text-text outline-none placeholder:text-muted" />}
             <Command.List className="max-h-72 overflow-y-auto p-1.5">
