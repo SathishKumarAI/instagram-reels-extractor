@@ -145,7 +145,8 @@ The contract **is** the Pydantic schemas in `api/schemas.py` (spec §4) — one 
 | `GET /api/health` | `{ status: "ok" }` | liveness check |
 | `GET /api/reels` | `[ReelSummary]` — card-grid fields | card grid |
 | `GET /api/reels/{id}` | full record: `summary`, `structured`, `facts[]` (with `timestamp`/`frame`), `transcript`, `ocr`, `caption`, `media_url`, `pdf_url` | detail drawer |
-| `GET /api/knowledge` | `{ topics: [{ name, genre, overview?, facts[], reels[] }] }` | `overview` present only if synthesis enabled |
+| `GET /api/knowledge` | `{ topics: [{ name, genre, overview?, facts[], reels[] }] }` | `overview` present only if synthesis enabled; rebuilt by itself when a record file changes |
+| `POST /api/knowledge/rebuild` | same as `GET /api/knowledge` | forces a rebuild; `GET` no longer takes `?rebuild=true` |
 | `GET /api/search?q=&k=` | `[{ reel_id, title, url, score, kind, snippet, timestamp? }]` | empty index → **409** |
 | `POST /api/chat` | `{ answer, citations: [{ reel_id, title, url, score, snippet }] }` | on Claude failure → `answer=null`, `note` set, citations still returned |
 | `GET /api/media/{id}/{kind}` | binary video / thumbnail stream | `kind` selects the media variant; backs the embedded `<video>` |
