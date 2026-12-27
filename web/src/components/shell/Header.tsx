@@ -10,7 +10,7 @@ import { Select } from "@/components/ui/select";
 import { THEME_OPTIONS, type ThemeMode, loadTheme, saveTheme } from "@/lib/theme";
 import { classicAt, classicFor, titleFor } from "./nav";
 
-const SWITCH = "inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-2 text-sm font-semibold text-accent underline underline-offset-4 hover:bg-surface0";
+const SWITCH = "block min-h-11 min-w-0 max-w-[45%] shrink truncate rounded-md px-2 leading-[2.75rem] text-sm font-semibold text-accent underline underline-offset-4 hover:bg-surface0";
 
 const ICON_BTN = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-1.5 text-subtext transition-colors hover:bg-surface0 hover:text-text";
 

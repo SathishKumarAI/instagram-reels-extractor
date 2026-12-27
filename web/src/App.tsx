@@ -13,6 +13,7 @@ import KanbanPage from "./views/KanbanPage";
 import KnowledgePage from "./views/KnowledgePage";
 import ReaderPage from "./views/ReaderPage";
 import ReelsPage from "./views/ReelsPage";
+import LibraryPage from "./views/library/LibraryPage";
 import ResearchChat from "./views/ResearchChat";
 import SearchPage from "./views/SearchPage";
 import SourcesPage from "./views/SourcesPage";
@@ -37,7 +38,7 @@ export default function App() {
           <Routes>
             {/* the new design */}
             <Route path="/" element={<HomePage />} />
-            <Route path="/library" element={<ReelsPage newWindow />} />
+            <Route path="/library" element={<LibraryPage />} />
             {/* classic pages: every old page at its old address, for good (nav.ts CLASSIC) */}
             <Route path="/home" element={<HomePage />} />
             <Route path="/settings" element={<SettingsPage />} />

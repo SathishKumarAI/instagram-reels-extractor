@@ -20,12 +20,12 @@ export const NAV: NavItem[] = [
  *  one exists; the header then shows "Try the new ..." on the classic page. */
 export const CLASSIC: (NavItem & { next?: { to: string; label: string } })[] = [
   { to: "/home", label: "Overview", icon: Home },
-  { to: "/reels", label: "Reels", icon: Clapperboard },
+  { to: "/reels", label: "Reels", icon: Clapperboard, next: { to: "/library", label: "Library" } },
   { to: "/reader", label: "Reader", icon: ScrollText },
-  { to: "/tags", label: "Tags", icon: Tag },
+  { to: "/tags", label: "Tags", icon: Tag, next: { to: "/library?manage=tags", label: "Manage tags" } },
   { to: "/table", label: "Table", icon: Table2 },
   { to: "/board", label: "Board", icon: KanbanSquare },
-  { to: "/search", label: "Search", icon: Search },
+  { to: "/search", label: "Search", icon: Search, next: { to: "/library?in=text", label: "Library search" } },
   { to: "/research", label: "Ask", icon: MessagesSquare },
   { to: "/knowledge", label: "Knowledge", icon: BookOpen },
   { to: "/sources", label: "Sources", icon: Link2 },
