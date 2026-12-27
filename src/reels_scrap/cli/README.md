@@ -6,11 +6,12 @@ Read this table instead of the code.
 |---|---|
 | `run`, `ingest-cmd`, `extract-cmd`, `render-cmd`, `collection`, `fetch-collection`, `consolidate` | `pipeline.py` |
 | `index`, `search`, `knowledge`, `ask` | `corpus.py` |
-| `add-source`, `list-sources`, `sync`, `discover`, `login` | `sources.py` |
+| `add-source`, `list-sources`, `sync`, `discover`, `login`, `import-export` | `sources.py` |
 | `bench sample|run|report`, `models list|pull` | `bench.py` |
 | `serve` | `serve.py` |
 | `backup` (snapshot, `--list`, `--verify`) | `backup.py`; the work is in `../backup.py` |
-| Console, `load_reels`, `open_in_browser`, `browser_spec` | `common.py` |
+| Console, `load_reels`, `open_in_browser` | `common.py` |
+| Which Instagram auth a run uses (`browser_spec`) | `../ingest/collection.py` |
 | Which modules are registered, and in what order | `__init__.py` |
 
 ## Rules that keep the table true

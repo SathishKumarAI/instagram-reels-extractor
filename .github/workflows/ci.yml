@@ -56,8 +56,11 @@ jobs:
           # copy of one. Source code that merely NAMES the concept is not: the
           # cookies-file loader's own test (tests/test_cookies_file.py) tripped this
           # gate, so the security check has been red on every run since it landed —
-          # and a check that is always red is a check nobody reads.
-          if git ls-files | grep -viE '\.(py|ts|tsx)$|\.env\.example$' \
+          # and a check that is always red is a check nobody reads. Markdown under
+          # docs/ is excluded for the same reason: docs/sessions/ (one log per
+          # working session, 2026-12-27) is a name, not a credential. Values are
+          # still caught by the history scan below, whatever the file is called.
+          if git ls-files | grep -viE '\.(py|ts|tsx)$|\.env\.example$|^docs/.*\.md$' \
                           | grep -iE 'cookies|session|secret|credential'; then
             echo "::error::a credential-looking file is tracked"; exit 1
           fi
