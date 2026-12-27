@@ -220,6 +220,15 @@ export interface VersionInfo {
   changelog: { version: string; date: string; intro: string[]; sections: ChangelogSection[] } | null;
 }
 
+/** `GET /api/health` (never `deep=true` from the UI: that probes Instagram). Each
+ *  check has `ok` and its own readings: disk `free_gb`, search_index `indexed`,
+ *  `not_indexed`, `age_hours`, cookies `age_days`, local_vision `url`, `error`. */
+export interface Health {
+  ok: boolean;
+  reels: number;
+  checks: Record<string, { ok: boolean } & Record<string, unknown>>;
+}
+
 /** A reel a sync could not ingest. `reason` is the first 300 chars of the error. */
 export interface DeadReel {
   source: string;
@@ -387,6 +396,7 @@ export const api = {
   syncStatus: () => get<SyncStatus>("/api/sync/status"),
   deadLetter: () => get<DeadReel[]>("/api/dead-letter"),
   version: () => get<VersionInfo>("/api/version"),
+  health: () => get<Health>("/api/health"),
   retryDead: (source: string, id: string) =>
     post<{ ok: boolean; id: string; reason?: string }>(
       `/api/dead-letter/${encodeURIComponent(source)}/${encodeURIComponent(id)}/retry`),

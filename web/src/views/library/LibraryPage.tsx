@@ -9,7 +9,7 @@ import * as Popover from "@radix-ui/react-popover";
 import { Download, Eye, EyeOff, KanbanSquare, LayoutGrid, Plus, ScrollText, Star, Table2 } from "lucide-react";
 import { toast } from "sonner";
 import { api, type Stats } from "@/lib/api";
-import { HIDE_THUMBS, useDeviceSetting } from "@/lib/device";
+import { CARD_DETAILS, DETAILS, HIDE_THUMBS, useDeviceSetting } from "@/lib/device";
 import { Button } from "@/components/ui/button";
 import { Choice, type Option } from "@/components/ui/choice";
 import { Switch, ViewSwitch } from "@/components/ui/controls";
@@ -64,7 +64,7 @@ export default function LibraryPage() {
   const { params, filters, view, set, setParam, clear, replaceAll } = useLibraryFilters();
   const [stats, setStats] = useState<Stats | null>(null);
   const [hide, setHide] = useDeviceSetting(HIDE_THUMBS, "show", ["show", "hide"] as const);
-  const [details, setDetails] = useDeviceSetting<Details>("reels-card-details", "simple", ["simple", "full"]);
+  const [details, setDetails] = useDeviceSetting<Details>(CARD_DETAILS, "simple", DETAILS);
   const [adding, setAdding] = useState(false);
   const [textHits, setTextHits] = useState<string[]>([]);
   const search = useRef<HTMLInputElement>(null);

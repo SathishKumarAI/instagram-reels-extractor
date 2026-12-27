@@ -9,7 +9,7 @@ The page primitives. A page composes these; it does not restyle them.
 | The line shown for nothing, loading or an error; with `title`, the kit's card with next-step `actions` | `empty-state.tsx` |
 | One headline number in a card | `stat-tile.tsx` |
 | Modal behaviour: focus trap, Escape, focus return | `dialog.tsx` |
-| Ask for a line of text, or a yes or no before an action that cannot be undone (never the browser prompt) | `text-dialog.tsx` |
+| Ask for a line of text, or a yes or no before an action that cannot be undone (never the browser prompt); `Shell`, the frame of any small form dialog | `text-dialog.tsx` |
 | Card, badge, text input | `card.tsx`, `badge.tsx`, `input.tsx` |
 | Every button: the old looks, the kit looks `main` `plain` `quiet` `on` `danger` (44 px), and `IconButton` | `button.tsx` |
 | A hint on hover and focus (Radix Tooltip); `IconButton` uses it | `tooltip.tsx` |

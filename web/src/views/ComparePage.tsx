@@ -107,7 +107,8 @@ function Diff({ result }: { result: CompareResult }) {
   );
 }
 
-export default function ComparePage() {
+/** The classic Compare page; Settings > AI shows it too (`embedded`: no page padding). */
+export default function ComparePage({ embedded = false }: { embedded?: boolean } = {}) {
   const [reels, setReels] = useState<ReelSummary[]>([]);
   const [reelId, setReelId] = useState("");
   const [result, setResult] = useState<CompareResult | null>(null);
@@ -154,7 +155,7 @@ export default function ComparePage() {
   const [va, vb] = names.map((k) => result!.variants[k]);
 
   return (
-    <div className="p-6">
+    <div className={embedded ? "" : "p-6"}>
       <PageHeader subtitle={<>
         Same reel, same frames, two models. The claim diff below is the part that matters —
         it shows what the free local model actually misses.

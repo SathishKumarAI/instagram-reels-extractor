@@ -19,7 +19,7 @@ Known only from the menu and Overview page. U0 must add everything inside each p
 | Today | New place | Step | Status | Here |
 |---|---|---|---|---|
 | Overview: total reels, starred, categories, tags, top tag | Home > Your library | E2 | PLANNED | present: 5 stat tiles, `HomePage.tsx` with `ui/stat-tile.tsx` |
-| Overview: vision tokens, total cost, cost by category | Settings > Usage | M1, M2 | PLANNED | present: `HomePage.tsx`, data from `GET /api/stats` (`api/routes/exports.py`) |
+| Overview: vision tokens, total cost, cost by category | Settings > Usage | M1, M2 | PLANNED | present: `HomePage.tsx`, data from `GET /api/stats` (`api/routes/exports.py`); since U4.2 also Settings > Usage, `views/settings/UsageTab.tsx` |
 | Overview: category list that opens reels | Home > Collections and Library filter | E2 | PLANNED | different: each row opens `/reels` without the category filter (bug, filed as COD-745), `HomePage.tsx` |
 | Overview: recently added | Home | E2 | PLANNED | present: last 8, `HomePage.tsx` |
 | Surprise me | Home button and Discover | E2, E6 | PLANNED | different: random reel from the whole list, no "avoid the last 20", `HomePage.tsx` |
@@ -32,11 +32,11 @@ Known only from the menu and Overview page. U0 must add everything inside each p
 | Starred reels | Library filter and item panel | E3 | PLANNED | different: Status filter and card button; not in the reel drawer, `ReelsPage.tsx` |
 | Knowledge | Research > Knowledge | R6 | PLANNED | present: `KnowledgePage.tsx` |
 | Discover | Discover | E6 | PLANNED | present: `DiscoverPage.tsx` |
-| Sources | Settings > Import | E7 | PLANNED | present: `SourcesPage.tsx` |
+| Sources | Settings > Import | E7 | PLANNED | present: `SourcesPage.tsx`; since U4.1 also in Settings > Import, `views/settings/ImportTab.tsx` |
 | Sync | Settings > Import, private edition only, off by default | E7 | PLANNED | present: own page, and a Sync now card on Sources too, `SyncPage.tsx`, `SourcesPage.tsx` |
-| Compare, which compares AI models | Settings > AI > Compare models. Research > Compare is a new, different feature | R6 | PLANNED | present: `ComparePage.tsx` |
+| Compare, which compares AI models | Settings > AI > Compare models. Research > Compare is a new, different feature | R6 | PLANNED | present: `ComparePage.tsx`; since U4.1 also in Settings > AI, `views/settings/AiTab.tsx` |
 | Research | Research > Ask | R5 | PLANNED | present: nav label is "Ask", `ResearchChat.tsx` |
-| Themes: Catppuccin dark and light, Databricks dark and light, System | Settings > Appearance, with the new light and dark as defaults | E1, E4 | PLANNED | present: select in the header bar, not the sidebar, `shell/Header.tsx`, `lib/theme.ts` |
+| Themes: Catppuccin dark and light, Databricks dark and light, System | Settings > Appearance, with the new light and dark as defaults | E1, E4 | PLANNED | present: 7 radio cards in Settings > Appearance since U4.1 (the header select is gone), `views/settings/AppearanceTab.tsx`, `lib/theme.ts` |
 | Old page addresses | Redirects | E2 | PLANNED | missing: only `/` goes to `/home`; no page has moved yet, `App.tsx` |
 
 ## 1b. Found in the code on December 27
@@ -58,7 +58,7 @@ The first plan was made before the code was read. These exist today and must sta
 | Reader: abstract, details, links, model diff | Reader and reel window (no picture for links or model diff) | E3 | PLANNED | present: also Re-run on the other model and Promote, `ReaderPage.tsx`, `VariantActions.tsx` |
 | Compare: compares AI models on the same reels, with batch run and scoreboard | Must stay as its own page: Settings > AI > Compare models (no picture) | R6 | PLANNED | present: batch with Stop, scoreboard with empty and cost columns, `ComparePage.tsx` |
 | Discover: Save, No, Later | Keep these choices in Discover (no picture) | E6 | PLANNED | present: also request budget and the stop reason, `DiscoverPage.tsx` |
-| Overview: cost per model | Settings > Usage (no picture) | M2 | PLANNED | present: `HomePage.tsx` |
+| Overview: cost per model | Settings > Usage (no picture) | M2 | PLANNED | present: `HomePage.tsx`; since U4.2 also `views/settings/UsageTab.tsx` |
 | Sources: list of saved-collection addresses, reload, sync one source, model for this run, quick add, import without login | Settings > Import (partly drawn) | E7 | PLANNED | present: also Enabled or Disabled per source, `SourcesPage.tsx`, `ModelSelect.tsx` |
 | Sync: live log, results by source with seen, new, ingested and dead | Settings > Import > Sync details (no picture) | E7 | PLANNED | present: also the stage list and the dead-letter list, `SyncPage.tsx` |
 | What's new message | Settings and menu (no picture) | E4 | PLANNED | present: version chip in the header opens it, `WhatsNew.tsx`, `GET /api/version` |

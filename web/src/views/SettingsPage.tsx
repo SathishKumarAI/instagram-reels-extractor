@@ -1,17 +1,21 @@
-/** Settings until U4 builds its 7 tabs. Its first section is "Classic pages": every
- *  old page at its old address (`nav.ts` CLASSIC; owner decision 2026-12-28, old pages
- *  stay for good next to the new design), with its new place when there is one. Also
- *  the not-found page. Owns no setting itself. */
+/** `/settings`, the menu's Settings: the tab row of the Settings area (`settings/tabs.ts`;
+ *  each tab is its own address, `settings/SettingsArea.tsx`), then "Classic pages":
+ *  every old page at its old address (`nav.ts` CLASSIC; owner decision 2026-12-28, old
+ *  pages stay for good next to the new design), with its new place when there is one.
+ *  Also the not-found page. Owns no setting itself. */
 import { Link } from "react-router-dom";
 import { PageHeader } from "@/components/ui/page-header";
+import { AreaTabs } from "@/components/shell/AreaTabs";
 import { CLASSIC } from "@/components/shell/nav";
+import { settingsLinks } from "./settings/tabs";
 
 const LINK = "flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold text-text hover:bg-surface0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent";
 
 export default function SettingsPage() {
   return (
-    <div className="mx-auto max-w-3xl p-4 md:p-10">
-      <PageHeader subtitle="The theme is in the bar at the top. Import, AI, Usage and Appearance come as Settings tabs in U4; until then the classic Sources, Sync and Compare pages do that work." />
+    <div className="mx-auto max-w-3xl space-y-6 p-4 md:p-10">
+      <AreaTabs label="Settings" tabs={settingsLinks} />
+      <PageHeader subtitle="Choose a tab above: Import and sync, AI, Rules, Storage, Privacy, Usage (tokens and cost) and Appearance (with the theme). Below are the pages of the earlier design." />
       <section aria-labelledby="classic">
         <h2 id="classic" className="mb-2 text-lg font-semibold text-text">Classic pages</h2>
         <p className="mb-3 text-sm text-subtext">Every page of the earlier design, at its old address. They stay next to the new design.</p>

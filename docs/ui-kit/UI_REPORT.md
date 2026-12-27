@@ -2,7 +2,7 @@
 
 What each step of the kit built, what stays where it was, and what is still missing. U5 completes
 this file; U2 starts it (2026-12-28, branch `feat/ui-kit-u2`); U3 adds to it (branch
-`feat/ui-kit-u3`). All checks used sample mode (`VITE_SAMPLE=1`), never the real library.
+`feat/ui-kit-u3`); U4 adds Settings, Usage and dialogs (branch `feat/ui-kit-u4`). All checks used sample mode (`VITE_SAMPLE=1`), never the real library.
 
 ## U2: menu, Home, Library, reel window, palette
 
@@ -77,6 +77,86 @@ Bug found and fixed: the find-in-transcript mark (U2.2) drew `text-crust` on `bg
 fails AA in the light themes. Now `text-text` on a yellow wash with a yellow underline
 (`components/reel/ReelTabs.tsx`); the cited passage uses it too.
 
+## U4: Settings, Usage and dialogs
+
+Branch `feat/ui-kit-u4`, 2026-12-27.
+
+| Increment | Built | Acceptance, measured |
+|---|---|---|
+| U4.1 | Settings at `/settings/import`, `/ai`, `/rules`, `/storage`, `/privacy`, `/appearance` (loaded on first visit). `/settings` shows the same tab row and Classic pages. Import is made of the classic Sources and Sync pages' own parts (`QuickAddReel`, `ImportExport`, `SourcesPage` with `backend` set, `SyncPage` with `model` set); AI shows the model list, a local AI check from `GET /api/health` and the classic Compare page itself. Appearance: 7 themes, Card details, Reader text size. The theme select left the header (L21) | Plan rows 152 to 172: 21 of 21 present (`settings.test.tsx`, one assertion per row); in the browser every Import and AI button was pressed once in sample mode. Theme: chosen with a real click, the page reloaded, `data-theme` and the checked card were still `kit-dark`. The rendered `main` of `/sources`, `/sync`, `/compare` and `/home` is byte-identical before and after the change |
+
+| U4.2 | Usage at `/settings/usage` from `/api/stats` (all-time totals, cost by model, cost by category; bars or "Show as tables"), Compare models runs from `/api/compare/scoreboard`, and each reel's tokens with Failed only (the dead-letter list) and Details. One reel at `/settings/usage/<id>`: words, tokens, time and cost of the stored version, the 4 texts (and on-screen text) with Copy, Run again and Compare versions. Dialogs Run again, Compare versions (Keep version 1, 2), Export (What, Format), Delete everything (type DELETE). Cost left the new Home; the classic `/home` keeps it | Every number of the classic Overview is on the new Home or on Usage: 27 numbers on `/home`, 26 found as they are, and the Tags tile's "10+" (the capped top-tag list) is the full tag count on Home (`usage.test.tsx`, and the same diff in the browser). The new Home shows no `$` figure |
+
+### Dialogs of after-dialogs.png
+
+| Dialog | Where | State |
+|---|---|---|
+| Add a reel | Home, Library, Ask | Built in U2 (one link; several links and files wait for G26) |
+| Search everything | Ctrl/Cmd+K, every page | Built in U2.7 |
+| Save this search | Library | Built in U2.3 |
+| Manage tags, Merge | Library side panel (the classic Tags page) | Built in U2; Undo waits for G7 |
+| New collection, Add to collection | Home, reel window, Table | Coming soon (G1) |
+| Run again | One reel page | Built in U4.2: a model, then `POST /api/reels/{id}/compare`; Start from a later step waits for G23 |
+| Compare versions, Keep version 1 or 2 | One reel page | Built in U4.2: `/variants/diff`, `/promote` |
+| Export | Privacy > Your data | Built in U4.2: `/api/export.{csv,md,xlsx}`; notes and own tags are not in the export yet |
+| Delete everything? | Privacy > Your data | Built in U4.2; Delete library works only with DELETE typed, then says Coming soon (G31): nothing is deleted |
+| Get another model | Settings > AI | Coming soon (G28) |
+| Trash | Settings > Storage, Open trash | Coming soon (G6) |
+| Write result | Discover, Try it list | Coming soon (G21) |
+| Connect a computer | Account | Waiting: hosted mode only (Q15) |
+
+### Privacy settings and the server
+
+Owner rule: a setting that affects privacy must be enforced by the server. None of these is
+yet, so each shows "Coming soon" with the reason and no switch at all, neither on nor off
+(`settings.test.tsx` counts 0 switches on the Privacy tab).
+
+| Setting | Server-enforced | Shown as |
+|---|---|---|
+| Hide thumbnails when the app opens | No (G29) | Coming soon; per-device Hide thumbnails on Home, Library, Discover is named |
+| Lock after 10 minutes | No (G29) | Coming soon; the tab says the server answers only 127.0.0.1 |
+| Use an outside AI service | No (G29) | Coming soon; the tab says the model of each run decides what leaves |
+| Allow video frames | No (G29) | Coming soon |
+| Where AI runs (AI tab) | No (G28) | 3 cards, none chosen, all disabled, with the reason |
+
+### Checks after U4.1
+
+`measure-ui.js` on the 7 Settings addresses and the classic `/sources`, `/sync`, `/compare`
+x 7 themes x 1440 and 375 px (a same-origin frame of that width, transitions off, 120 ms
+after each theme): 140 runs, 0 faults. Typed text in fields: 112 checks, 0 under 4.5:1. `ui_selfcheck.js` on the 7 addresses: `[]` each.
+
+### Checks after U4.2
+
+`measure-ui.js` on every route (37: Home, the Library's 6 states, Research's 4 tabs, Discover's
+3 tabs, `/settings`, its 7 tabs and one reel page, the 13 classic pages, not found) x 7 themes
+x 1440 and 375 px: 518 runs, 0 faults. The 4 new dialogs open x 6 palettes x 2 widths: 48
+runs, 0 faults. Typed text in fields: 448 checks, 0 under 4.5:1. `ui_selfcheck.js` on
+`/settings`, Usage, the one reel page, Privacy, Import, AI, Home and the 4 open dialogs: `[]`
+each. Copy on the one reel page was pressed by hand: it reads "Copied".
+
+### Inventory lines not ticked (U4 sections)
+
+| Line | Section | Why not ticked |
+|---|---|---|
+| Check links, Upload export, How to get it, Upload files, Set up phone sharing, Review list, Cancel, Import 32 reels, Pause, Retry 2, Details, Automatic sync, Sync settings, Review duplicates, Review links, Links box | Settings, Import | The classic cards stand in (Add one link, the export file field, Retry in Sync details); preview, history, own files, schedule and clean up are Coming soon (G26, G27). The file upload was not tried: it sends a file |
+| On this computer, Outside AI service, No AI, model per role, Test, Get another model, Work hours, When another program needs the card, Service, Monthly limit | AI settings | Coming soon (G28, G25, G30): no request changes them |
+| Edit, Undo last run, Rule switch, Preview matches, Save rule, When, Then, Words, Collection | Rules | Coming soon (G31) |
+| All 10 buttons | Storage | Coming soon (G31, G6, G28); Check now (free disk) works but has no line |
+| Hide thumbnails when the app opens, Lock after 10 minutes, Use an outside AI service, Allow video frames | Privacy | Coming soon (G29), no switch drawn |
+| Export, Delete library | Privacy | Export opens the dialog (tried), its link downloads a file and was not followed; Delete library deletes nothing (G31) |
+| Today, This month, Export usage, Pause background work | Usage | Coming soon (G22, G25) |
+| Most expensive first | Usage | "Most tokens first" instead: no cost per reel (G23) |
+| Correct text | One reel | Coming soon (G23) |
+| Close; Upload export, Upload files, Check links; Save search, Rename, Merge, Delete, Done, Merge tags; Create collection, New collection, Add 3 reels; Download 8 GB, Delete now, Restore, Save result, New code; Links box, Search or jump to, Name, Find a tag, Start from, How did it go?, What would you change? | Dialogs | Dialogs of U2 (not tried again in U4), Coming soon ones (G1, G6, G21, G28, G26), or not built (Account). The dialogs here close with Cancel and Escape; there is no X |
+| Everything | Account and plan | Not built (Q15) |
+| Links | phone Settings | The tab row scrolls sideways at 375 px; measured, not tapped |
+
+### Waiting
+
+| Page | Why |
+|---|---|
+| Account and plan (after-account) | Not built (owner Q15): there is no hosted mode; the API binds 127.0.0.1 and has no sign-in |
+
 ## Old addresses
 
 Owner decision 2026-12-28, "a combination of both: old pages + new design": **no old address
@@ -86,7 +166,7 @@ exists the header links the two both ways ("Try the new ...", "Open the classic 
 
 | Old address | Renders | New place (header link) | What the new place does not do yet |
 |---|---|---|---|
-| `/home` | Overview | `/` Home | Cost moves to Settings > Usage in U4.2; until then both show it |
+| `/home` | Overview | `/` Home | Cost is on Settings > Usage since U4.2; the classic Overview still shows it |
 | `/reels` | Reels with the old drawer | `/library` | Grid selection checkboxes (Table has them) |
 | `/table` | Table | `/library?view=table` | Show more: replaced by virtual rows |
 | `/board` | Board, now with a Read column (COD-747) | `/library?view=board` | Category moves (G5) |
@@ -96,8 +176,8 @@ exists the header links the two both ways ("Try the new ...", "Open the classic 
 | `/research` | Ask | `/research/ask` | Save, rate, scope (G13, G14, G11); the thread is kept only while Ask is open |
 | `/knowledge` | Knowledge | `/research/knowledge?kind=topics` | none: the same topics, facts and reels |
 | `/discover` | Discover | `/discover/instagram` shows this same page; the menu opens `/discover/for-you` | Try it list (G21) |
-| `/sources`, `/sync` | Sources, Sync | none yet | Settings > Import (U4.1) |
-| `/compare` | Compare models | none yet | Settings > AI > Compare models (U4.1) |
+| `/sources`, `/sync` | Sources, Sync | `/settings/import` (back: Sources from the header, Sync from Sync details) | Import preview, history, own files (G26); automatic sync |
+| `/compare` | Compare models | `/settings/ai`, the same page in the Compare models card | none |
 
 No old page component was deleted. `views/ReelDrawer.tsx` stays: the classic `/reels` uses it.
 
@@ -111,6 +191,8 @@ No old page component was deleted. `views/ReelDrawer.tsx` stays: the classic `/r
 | COD-745 | Overview category rows opened the reels unfiltered | U2.6, new Home and classic `/home` (and `/reels` reads `?genre=`) |
 | new | `text-base` is a colour here (`base`), not a size: the Home search and the palette field drew typed text white on white | U2.7; `class-names.test.ts` now fails on it |
 | new | Two open dialogs both closed on one Escape | U2.2, `dialog.tsx` keeps a stack |
+| COD-748 | A source's own Sync always ran on `claude-cli`, whatever model was chosen | U4.1, classic `/sources` and Settings > Import (`settings.test.tsx` fails without the fix) |
+| new | Sample mode's sync status claimed 60 new reels after a "sync" that ran nothing | U4.1, `lib/sample/shim.ts` (sample only) |
 | COD-750, not fixed | `measure-ui.js` does not measure the text inside an input, so it missed the white-on-white bug | filed in Backlog |
 
 ## Differences from the pictures
@@ -127,7 +209,9 @@ No old page component was deleted. `views/ReelDrawer.tsx` stays: the classic `/r
 | after-reel-window: Play from 0:12 | A time on each key fact; a button only when a video is saved | Sample reels have no video, so the button was not tried |
 | after-home: Continue | "Coming soon" card | G2 |
 | after-phone-library: Grid view, Select | The view switch and the Table's checkboxes | One switch for all widths |
-| Header at 390 px | Title, the classic link, version and theme share one row; the title truncates | U4 moves the theme to Settings |
+| Header at 390 px | Title, the classic link, version and theme share one row; the title truncates | Since U4.1 the theme is in Settings > Appearance, so the row has room |
+| after-import: Paste links box, Check links | One link and Add (the classic Quick-add card) | `POST /api/ingest` takes one URL (G26) |
+| after-import, after-ai-settings: card titles | The classic cards keep their titles (Quick-add one reel, Import saved reels) | They are the classic parts themselves, so the two places cannot drift |
 
 ## Inventory lines not ticked (U2 sections)
 

@@ -30,10 +30,11 @@ export const CLASSIC: (NavItem & { next?: { to: string; label: string } })[] = [
   { to: "/search", label: "Search", icon: Search, next: { to: "/library?in=text", label: "Library search" } },
   { to: "/research", label: "Ask", icon: MessagesSquare, next: { to: "/research/ask", label: "Research Ask" } },
   { to: "/knowledge", label: "Knowledge", icon: BookOpen, next: { to: "/research/knowledge", label: "Research Knowledge" } },
-  { to: "/sources", label: "Sources", icon: Link2 },
-  { to: "/sync", label: "Sync", icon: Activity },
+  // both open Settings > Import; its header link goes back to Sources, its Sync details link to Sync
+  { to: "/sources", label: "Sources", icon: Link2, next: { to: "/settings/import", label: "Import settings" } },
+  { to: "/sync", label: "Sync", icon: Activity, next: { to: "/settings/import", label: "Import settings" } },
   { to: "/discover", label: "Discover", icon: Compass, next: { to: "/discover/for-you", label: "Discover" } },
-  { to: "/compare", label: "Compare", icon: Scale },
+  { to: "/compare", label: "Compare", icon: Scale, next: { to: "/settings/ai", label: "AI settings" } },
 ];
 
 /** The menu item a path belongs to: "/" only for Home, else its prefix. "/research"

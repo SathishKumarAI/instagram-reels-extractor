@@ -157,9 +157,12 @@ function SourceTable({ s }: { s: SyncStatus }) {
   );
 }
 
-export default function SyncPage() {
+/** The classic Sync page; Settings > Import shows it too and passes `model`, so its
+ *  Sync now and each saved list's Sync use one model choice. */
+export default function SyncPage({ model }: { model?: [string, (b: string) => void] } = {}) {
   const [s, setS] = useState<SyncStatus | null>(null);
-  const [backend, setBackend] = useState("claude-cli");
+  const own = useState("claude-cli");
+  const [backend, setBackend] = model ?? own;
   const [err, setErr] = useState("");
   const profiles = useProfiles();
 
@@ -197,7 +200,7 @@ export default function SyncPage() {
   const report = s?.report;
 
   return (
-    <div className="p-6">
+    <div className={model ? "" : "p-6"}>
       <PageHeader
         subtitle={<>
           What the pipeline is doing right now. Follows syncs started here <em>and</em> from the

@@ -10,8 +10,11 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
 import { Download, Link2, Play, Plus, RefreshCw, Upload } from "lucide-react";
 
-function SyncPanel() {
-  const [backend, setBackend] = useState("claude-cli");
+/** The classic Sources page. Settings > Import (`settings/ImportTab.tsx`) shows its
+ *  QuickAddReel and ImportExport cards, and the page itself with `backend` set: then
+ *  only the add form and the list, whose Sync uses that model. The model chosen in Sync
+ *  now is also the model of each source's own Sync (COD-748). */
+function SyncPanel({ backend, setBackend }: { backend: string; setBackend: (b: string) => void }) {
   const profiles = useProfiles();
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState<string>("");
@@ -70,7 +73,7 @@ function SyncPanel() {
   );
 }
 
-function QuickAddReel() {
+export function QuickAddReel() {
   const [url, setUrl] = useState("");
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState(false);
@@ -107,7 +110,7 @@ function QuickAddReel() {
   );
 }
 
-function ImportExport() {
+export function ImportExport() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -147,7 +150,9 @@ function ImportExport() {
   );
 }
 
-export default function SourcesPage() {
+export default function SourcesPage({ backend: chosen }: { backend?: string } = {}) {
+  const [own, setOwn] = useState("claude-cli");
+  const backend = chosen ?? own;
   const [sources, setSources] = useState<Source[]>([]);
   const [url, setUrl] = useState("");
   const [name, setName] = useState("");
@@ -183,7 +188,7 @@ export default function SourcesPage() {
     setSyncing(name);
     setSyncMsg((m) => ({ ...m, [name]: "starting…" }));
     try {
-      await api.sync("claude-cli", [name]);
+      await api.sync(backend, [name]);
       const poll = setInterval(async () => {
         try {
           const st = await api.syncStatus();
@@ -202,7 +207,9 @@ export default function SourcesPage() {
   };
 
   return (
-    <div className="p-6">
+    <div className={chosen ? "" : "p-6"}>
+      {/* in Settings > Import (`chosen` set) these four live in their own cards */}
+      {!chosen && <>
       <PageHeader subtitle={<>
         Instagram saved-collection URLs to pull from. Saved to{" "}
         <code className="rounded bg-surface0 px-1">sources.json</code> — every{" "}
@@ -211,11 +218,12 @@ export default function SourcesPage() {
       </>} />
 
       {/* sync now with backend choice */}
-      <SyncPanel />
+      <SyncPanel backend={own} setBackend={setOwn} />
 
       {/* quick-add single reel */}
       <QuickAddReel />
       <ImportExport />
+      </>}
 
       {/* add form */}
       <Card className="mb-6">

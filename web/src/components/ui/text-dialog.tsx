@@ -10,7 +10,9 @@ import { Input } from "./input";
 const BACKDROP = "fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-crust/60 p-4";
 const PANEL = "my-24 w-full max-w-md rounded-xl border border-surface0 bg-base p-5 shadow-xl";
 
-function Shell({ id, title, onCancel, children, actions }: {
+/** The frame of a small form dialog: title, body, Cancel and the caller's actions.
+ *  Exported for the Settings dialogs (`views/settings/dialogs.tsx`). */
+export function Shell({ id, title, onCancel, children, actions }: {
   id: string; title: string; onCancel: () => void; children: ReactNode; actions: ReactNode;
 }) {
   return (

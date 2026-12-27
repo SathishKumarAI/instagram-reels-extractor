@@ -3,22 +3,20 @@
  *  the Library filtered to it), Saved searches, Your library and the reels that need
  *  attention. Every number is a link, and its count is worked out with the Library's
  *  own filter (`library/filters.ts`), so the list it opens shows the same number.
- *  Vision tokens and cost stay here until Settings > Usage (U4.2). The classic
- *  Overview stays at /home. */
+ *  Vision tokens and cost left Home in U4.2 for Settings > Usage (`settings/UsageTab.tsx`);
+ *  the classic Overview at /home still shows them. */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Plus, Search, Shuffle } from "lucide-react";
 import { toast } from "sonner";
-import { api, type DeadReel, type ReelSummary, type SavedView, type Stats, type TagRow } from "@/lib/api";
+import { api, type DeadReel, type ReelSummary, type SavedView, type TagRow } from "@/lib/api";
 import { HIDE_THUMBS, useDeviceSetting } from "@/lib/device";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TextDialog } from "@/components/ui/text-dialog";
-import { ModelBadge } from "@/components/ModelBadge";
 import { applyFilters, DEFAULTS, viewToFilters, writeFilters, type LibFilters } from "../library/filters";
 import { pickSurprise } from "./surprise";
 
-const tok = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${n}`);
 const ROW = "flex min-h-11 items-center justify-between gap-3 border-b border-surface0 px-1 text-[15px] text-text hover:bg-surface0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent";
 
 /** The Library address for these filters. */
@@ -38,7 +36,6 @@ function Num({ to, label, value }: { to: string; label: string; value: string | 
 
 export default function HomeView() {
   const [reels, setReels] = useState<ReelSummary[]>([]);
-  const [stats, setStats] = useState<Stats | null>(null);
   const [views, setViews] = useState<SavedView[]>([]);
   const [tags, setTags] = useState<TagRow[] | null>(null);
   const [dead, setDead] = useState<DeadReel[]>([]);
@@ -50,7 +47,6 @@ export default function HomeView() {
 
   useEffect(() => {
     api.reels().then((r) => { setReels(r); setState("ready"); }).catch(() => setState("error"));
-    api.stats().then(setStats).catch(() => setStats(null));
     api.views().then(setViews).catch(() => setViews([]));
     api.tags().then(setTags).catch(() => setTags(null));
     api.deadLetter().then(setDead).catch(() => setDead([]));
@@ -65,7 +61,6 @@ export default function HomeView() {
     const top = [...tagCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
     return { genres, collections, tags: tagCount.size, top };
   }, [reels]);
-  const costOf = new Map((stats?.categories ?? []).map((c) => [c.genre, c.cost_usd]));
 
   const search = (e: React.FormEvent) => { e.preventDefault(); if (q.trim()) nav(libraryLink({ q: q.trim() }, { in: "text" })); };
   const surprise = () => { const id = pickSurprise(reels.map((r) => r.id)); if (id) nav(libraryLink({}, { reel: id })); else setAdding(true); };
@@ -120,25 +115,11 @@ export default function HomeView() {
               </ul>
             </section>
           )}
-          {stats && (
-            // stays on Home until Settings > Usage exists (U4.2): no number from the classic Overview is dropped
-            <section aria-labelledby="home-usage" className="space-y-2">
-              <h2 id="home-usage" className="text-lg font-semibold text-text">AI use</h2>
-              <p className="text-sm text-subtext" title={stats.cost_note}>
-                Vision tokens: {tok(stats.tokens_in + stats.tokens_out)} ({tok(stats.tokens_in)} in, {tok(stats.tokens_out)} out){stats.cost_usd > 0 && `, about $${stats.cost_usd.toFixed(2)}*`}
-              </p>
-              <ul className="divide-y divide-surface0 rounded-xl border border-surface0 bg-mantle">
-                {stats.by_model.map((m) => (
-                  <li key={m.model}>
-                    <Link to={libraryLink({ model: m.model === "(no provenance)" ? "none" : m.model, status: "everything" })} className="flex min-h-11 flex-wrap items-center justify-between gap-2 px-3 text-sm text-text hover:bg-surface0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
-                      <span className="flex min-w-0 items-center gap-2"><ModelBadge backend={m.backend} model={m.model} size="xs" /><span className="truncate">{m.model}</span></span>
-                      <span className="tabular-nums text-subtext">{count(reels, { model: m.model === "(no provenance)" ? "none" : m.model, status: "everything" })} reels, {tok(m.tokens_in)} in, {tok(m.tokens_out)} out, ${m.cost_usd.toFixed(2)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <section aria-labelledby="home-usage" className="space-y-2">
+            <h2 id="home-usage" className="text-lg font-semibold text-text">AI use</h2>
+            <p className="text-sm text-subtext">Tokens and cost, per model, per category and per reel, are in Settings.</p>
+            <Link to="/settings/usage" className="inline-flex min-h-11 items-center rounded-lg border border-surface1 bg-mantle px-4 text-sm font-semibold text-text hover:bg-surface0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">Open Usage</Link>
+          </section>
         </div>
 
         <aside aria-label="Your library at a glance" className="space-y-8">
@@ -150,7 +131,7 @@ export default function HomeView() {
             {lib.genres.filter((g) => g !== "uncategorized").sort().map((g) => (
               <Link key={g} to={libraryLink({ genre: g })} className={ROW}>
                 <span className="capitalize">{g}</span>
-                <span className="tabular-nums"><span className="font-semibold">{count(reels, { genre: g })}</span>{costOf.has(g) && <span className="ml-2 text-sm text-subtext">~${costOf.get(g)!.toFixed(2)}</span>}</span>
+                <span className="font-semibold tabular-nums">{count(reels, { genre: g })}</span>
               </Link>
             ))}
           </Side>
