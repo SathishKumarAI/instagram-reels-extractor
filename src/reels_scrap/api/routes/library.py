@@ -35,6 +35,7 @@ def build(cfg: Config, config_path: str) -> APIRouter:
             s.starred, s.read, s.archived = (
                 bool(a.get("starred")), bool(a.get("read")), bool(a.get("archived")),
             )
+            s.hand_tags = list(a.get("tags") or [])
             out.append(s)
         return out
 

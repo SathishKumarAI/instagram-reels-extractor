@@ -4,6 +4,7 @@ import { api, type ReelDetail, type ReelSummary, type VariantsDiff } from "@/lib
 import { ExternalLink, Hash, Quote, Search } from "lucide-react";
 import { CollectionChip } from "@/components/TagChip";
 import { ModelBadge } from "@/components/ModelBadge";
+import { HandTags } from "@/components/HandTags";
 
 // Text-only "thesis" reader: left = sortable/filterable index of reels
 // (heading + sub-heading), right = the reel's full text as a long-form paper.
@@ -197,6 +198,11 @@ function Paper({ id }: { id: string }) {
             ))}
           </div>
         )}
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 font-sans">
+          <span className="text-xs text-overlay0">Your tags</span>
+          <HandTags key={r.id} id={r.id} initial={r.annotation?.tags ?? []}
+            onPick={(t) => navigate(`/reels?hand_tag=${encodeURIComponent(t)}`)} />
+        </div>
       </header>
 
       {/* abstract = summary */}

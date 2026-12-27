@@ -32,6 +32,7 @@ class ReelSummary(BaseModel):
     starred: bool = False
     read: bool = False
     archived: bool = False
+    hand_tags: list[str] = []   # the owner's tags from annotations.json, never model output
 
 
 class CategoryStat(BaseModel):

@@ -5,7 +5,8 @@ Read this table instead of the code.
 | Change | File |
 |---|---|
 | CORS, router order, serving `web/dist` | `app.py` |
-| Reels list/detail, annotations, saved views, tags, media | `routes/library.py` |
+| Reels list/detail, annotations (flags, note, hand `tags`), saved views, tags, media | `routes/library.py` |
+| Hand-tag cleaning rules (trim, lowercase, 40 chars, 20 per reel) | `../userstate.py` `clean_tags` |
 | Search, RAG chat, aggregated knowledge | `routes/qa.py` |
 | `/api/stats`, csv / md / xlsx export, token pricing | `routes/exports.py` |
 | Sources, starting a sync, Sync-tab status, single-URL ingest | `routes/sync.py` |

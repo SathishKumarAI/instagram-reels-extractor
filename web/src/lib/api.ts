@@ -22,6 +22,8 @@ export interface ReelSummary {
   starred: boolean;
   read: boolean;
   archived: boolean;
+  /** the owner's hand tags (annotations.json), never model output */
+  hand_tags: string[];
 }
 
 export interface SavedView {
@@ -65,7 +67,7 @@ export interface ReelDetail extends ReelSummary {
   video_path: string | null;
   pdf_path: string | null;
   tokens: { input?: number; output?: number; backend?: string; model?: string };
-  annotation: { note?: string; starred?: boolean; read?: boolean; archived?: boolean };
+  annotation: { note?: string; starred?: boolean; read?: boolean; archived?: boolean; tags?: string[] };
 }
 
 export interface TopicReel {
@@ -353,7 +355,7 @@ export const api = {
     post<BatchStatus>("/api/compare/batch", { n, backends, only_missing: true }),
   compareStatus: () => get<BatchStatus>("/api/compare/status"),
   compareCancel: () => post<BatchStatus>("/api/compare/cancel"),
-  annotate: (id: string, patch: Record<string, boolean | string>) =>
+  annotate: (id: string, patch: Record<string, boolean | string | string[]>) =>
     post(`/api/reels/${id}/annotate`, patch),
   ingestUrl: (url: string) => post<{ accepted: string; note: string }>("/api/ingest", { url }),
   renameTag: (from: string, to: string) =>

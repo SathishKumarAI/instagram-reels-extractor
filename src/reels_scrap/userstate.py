@@ -4,8 +4,11 @@ Kept SEPARATE from the reel records in `data/` (which are extracted facts): user
 state is subjective and shouldn't pollute or get overwritten by re-extraction.
 Two small JSON stores under output/:
 
-    annotations.json  ->  {reel_id: {starred, read, archived, note}}
-    views.json        ->  [{name, filters:{genre,account,tag,sort,status}}]
+    annotations.json  ->  {reel_id: {starred, read, archived, note, tags}}
+    views.json        ->  [{name, filters:{genre,account,tag,hand_tag,sort,status}}]
+
+`tags` here are the owner's hand tags. `Reel.tags` is model output and a
+re-extraction overwrites it, so a hand tag must never be written there.
 """
 from __future__ import annotations
 
@@ -16,6 +19,8 @@ ANNOTATIONS = "annotations.json"
 VIEWS = "views.json"
 
 _FLAGS = ("starred", "read", "archived")
+HAND_TAG_MAX_LEN = 40
+HAND_TAGS_MAX = 20
 
 
 def _path(output_dir: Path, name: str) -> Path:
@@ -27,8 +32,21 @@ def load_annotations(output_dir: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
+def clean_tags(raw) -> list[str]:
+    """Hand tags as stored: trimmed, lowercased, <=40 chars, unique, at most 20."""
+    out: list[str] = []
+    for t in raw if isinstance(raw, list) else []:
+        t = str(t).strip().lower()[:HAND_TAG_MAX_LEN].strip()
+        if t and t not in out:
+            out.append(t)
+    return out[:HAND_TAGS_MAX]
+
+
 def annotate(output_dir: Path, reel_id: str, patch: dict) -> dict:
-    """Merge a patch ({starred?/read?/archived?/note?}) into a reel's annotation."""
+    """Merge a patch ({starred?/read?/archived?/note?/tags?}) into a reel's annotation.
+
+    `tags` replaces the reel's whole hand-tag list: the UI sends the list it shows.
+    """
     data = load_annotations(output_dir)
     cur = data.get(reel_id, {})
     for k in _FLAGS:
@@ -36,6 +54,8 @@ def annotate(output_dir: Path, reel_id: str, patch: dict) -> dict:
             cur[k] = bool(patch[k])
     if "note" in patch:
         cur["note"] = str(patch["note"])[:2000]
+    if "tags" in patch:
+        cur["tags"] = clean_tags(patch["tags"])
     data[reel_id] = cur
     _path(output_dir, ANNOTATIONS).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     return cur
