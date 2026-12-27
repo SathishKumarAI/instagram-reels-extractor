@@ -7,6 +7,10 @@ Update this when you STOP working, not when you start.
   add and remove them (dashed outline chip); the Reels grid filters on one and saved
   views keep it as `hand_tag`. `ReelDrawer` moved out of `ReelsPage.tsx` (584 lines)
   into `views/ReelDrawer.tsx`.
+- **Same branch:** M10 cost per model (COD-732). `/api/stats` gained `by_model`, one row
+  per `tokens.model` (records without one group as `(no provenance)`), costed the same
+  way as the totals: real `cost_usd`, else the `PRICES` estimate, local = $0. Overview
+  lists the rows under the stat tiles.
 - **Last touched:** 2026-09-08 (on the **Windows** box, not the Rocky Linux one)
 - **Both of today's branches are merged to `main` and deleted** — PR **#16** (docs,
   COD-176) and PR **#17** (the session guard, COD-177), squashed as `fa9833e` and

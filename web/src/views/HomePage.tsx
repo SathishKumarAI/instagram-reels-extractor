@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { api, type ReelSummary, type Stats } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { ModelBadge } from "@/components/ModelBadge";
 import { Clapperboard, Coins, FolderTree, Hash, Shuffle, Tag, type LucideIcon } from "lucide-react";
 
 const fmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${n}`);
@@ -54,6 +55,26 @@ export default function HomePage() {
         <Stat icon={Coins} label="Vision tokens" value={fmt((stats?.tokens_in ?? 0) + (stats?.tokens_out ?? 0))} sub={stats?.cost_usd ? `~$${stats.cost_usd.toFixed(2)}*` : ""} />
         <Stat icon={Hash} label="Top tag" value={stats?.top_tags?.[0]?.[0] ?? "—"} sub={stats?.top_tags?.[0] ? `${stats.top_tags[0][1]} reels` : ""} />
       </div>
+
+      {(stats?.by_model ?? []).length > 0 && (
+        // M10: the Vision tokens tile is one blended number over Claude and local arms
+        <div className="mt-4">
+          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-overlay0">Cost per model</h2>
+          <div className="space-y-1">
+            {stats!.by_model.map((m) => (
+              <div key={m.model} className="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-surface0">
+                <span className="flex min-w-0 items-center gap-2">
+                  <ModelBadge backend={m.backend} model={m.model} size="xs" />
+                  <span className="truncate text-text">{m.model}</span>
+                </span>
+                <span className="shrink-0 text-overlay0" title="real cost from the CLI when it reported one, else an estimate">
+                  {m.reels} reels · {fmt(m.tokens_in)} in / {fmt(m.tokens_out)} out · ${m.cost_usd.toFixed(2)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <div>

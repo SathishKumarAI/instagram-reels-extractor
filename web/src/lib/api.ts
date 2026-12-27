@@ -38,6 +38,15 @@ export interface CategoryStat {
   tokens_out: number;
   cost_usd: number;
 }
+/** One row per tokens.model. "(no provenance)" = records written before it existed. */
+export interface ModelStat {
+  model: string;
+  backend: string;
+  reels: number;
+  tokens_in: number;
+  tokens_out: number;
+  cost_usd: number;
+}
 export interface Stats {
   total_reels: number;
   tokens_in: number;
@@ -45,6 +54,7 @@ export interface Stats {
   cost_usd: number;
   cost_note: string;
   categories: CategoryStat[];
+  by_model: ModelStat[];
   top_tags: [string, number][];
 }
 
