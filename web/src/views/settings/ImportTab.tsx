@@ -1,4 +1,4 @@
-/** Settings > Import (after-import): everything the classic Sources and Sync pages do,
+/** Settings > Import (after-import): everything the archived Sources and Sync pages do,
  *  from their own parts, so the two places can never drift: Paste a link, Instagram
  *  export, saved lists (the Sources page with `backend` set: add, switch on or off,
  *  sync one), and Sync details (Sync now
@@ -6,13 +6,10 @@
  *  Dismiss). One model choice serves Sync now and each list's Sync (COD-748). Import
  *  preview, history, own files, automatic sync and clean up are "Coming soon". */
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { Switch } from "@/components/ui/controls";
-import SourcesPage, { ImportExport, QuickAddReel } from "../SourcesPage";
-import SyncPage from "../SyncPage";
+import SourcesPage, { ImportExport, QuickAddReel } from "../archive/SourcesPage";
+import SyncPage from "../archive/SyncPage";
 import { Row, Section, Soon, SoonButton } from "./parts";
-
-const CLASSIC = "text-sm font-semibold text-accent underline underline-offset-4";
 
 export default function ImportTab() {
   const model = useState("claude-cli");
@@ -33,11 +30,11 @@ export default function ImportTab() {
         <Soon why="the server adds a pasted link or an export at once and keeps no import jobs, so there is nothing to preview or list (G26). Each sync's result is in Sync details below." />
       </Section>
 
-      <Section title="Saved lists" text={<>The Instagram collections and feeds each sync reads. A list's own Sync uses the model chosen in Sync details. Same as the <Link className={CLASSIC} to="/sources">classic Sources page</Link>.</>}>
+      <Section title="Saved lists" text={<>The Instagram collections and feeds each sync reads. A list's own Sync uses the model chosen in Sync details.</>}>
         <SourcesPage backend={model[0]} />
       </Section>
 
-      <Section title="Sync details" actions={<Link className={`${CLASSIC} inline-flex min-h-11 items-center`} to="/sync">Open the classic Sync page</Link>}>
+      <Section title="Sync details">
         <SyncPage model={model} />
       </Section>
 

@@ -6,7 +6,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answer } from "@/lib/sample/shim";
 import { reels } from "@/lib/sample/reels";
-import HomePage from "@/views/HomePage";
+import HomePage from "@/views/archive/HomePage";
 import HomeView from "@/views/home/HomeView";
 import SettingsArea from "@/views/settings/SettingsArea";
 

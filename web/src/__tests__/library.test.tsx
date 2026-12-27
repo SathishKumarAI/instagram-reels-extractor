@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import { answer } from "@/lib/sample/shim";
 import { reels } from "@/lib/sample/reels";
 import LibraryPage from "@/views/library/LibraryPage";
-import ReelsPage from "@/views/ReelsPage";
+import ReelsPage from "@/views/archive/ReelsPage";
 import { applyFilters, DEFAULTS, FIELDS, filtersToView, readFilters, viewToFilters, writeFilters, type LibFilters } from "@/views/library/filters";
 
 let where = "";

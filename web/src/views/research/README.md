@@ -1,8 +1,8 @@
 # views/research
 
 The Research area of the UI kit (U3.1): tabs Ask, Compare, Build, Knowledge at
-`/research/<tab>`. The classic Ask (`../ResearchChat.tsx`, `/research`) and Knowledge
-(`../KnowledgePage.tsx`, `/knowledge`) pages stay at their addresses.
+`/research/<tab>`. The old Ask (`../archive/ResearchChat.tsx`) and Knowledge
+(`../archive/KnowledgePage.tsx`) pages are archived under `views/archive/` (owner, 2026-12-28): the old address redirects here, and the page opens at `/archive/<name>` from Settings > Archived pages.
 
 | Change | File |
 |---|---|

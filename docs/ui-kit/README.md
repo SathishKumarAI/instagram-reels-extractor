@@ -15,8 +15,8 @@ against the code of 2026-12-28. The pictures and the kit's code stay out of git.
 | 5 | [REEL_WINDOW.md](REEL_WINDOW.md) | The new reel window in detail |
 | 6 | [UI_COMPONENTS.md](UI_COMPONENTS.md) | The kit's ready-made components, a plan per page, and prompts C1 to C3 |
 | | [MOCKUPS.md](MOCKUPS.md), [START_UI.md](START_UI.md) | The kit's notes on its pictures and its own start page, both annotated |
-| | [UI_PLAN.md](UI_PLAN.md) | The plan for U1 to U5 and the owner's decisions (old pages stay, 2026-12-28) |
-| | [UI_REPORT.md](UI_REPORT.md) | What each step built, where every old page is, bugs, unticked lines |
+| | [UI_PLAN.md](UI_PLAN.md) | The plan for U1 to U5 and the owner's decisions (old pages archived, old addresses redirect, 2026-12-28) |
+| | [UI_REPORT.md](UI_REPORT.md) | What each step built, where every archived page is, bugs, unticked lines |
 | | [UI_BACKEND_GAPS.md](UI_BACKEND_GAPS.md) | Each "coming soon" control and the request it waits for |
 
 ## Order of use
@@ -66,7 +66,7 @@ Each file says what was changed in a note marked "In this repo, 2026-12-28".
 | Rule | Why |
 |---|---|
 | Invented sample data only, for all UI work, tests and pictures | The library is private (`docs/PRIVACY.md`); the repo is public |
-| No old page is removed until its new place works and the owner says yes | `FEATURES.md`: no feature may disappear without the owner's written yes |
+| No old page is removed until its new place works and the owner says yes. On 2026-12-28 the owner said: archive all 13 under `/archive/`, redirect the old addresses | `FEATURES.md`: no feature may disappear without the owner's written yes |
 | Ask the owner before downloading the Figtree font or adding a package | A download adds a dependency and a licence to a public repo |
 | A control without a backend shows "Coming soon" with a reason, never a fake result | Kit rule 3 in `UI_CHANGES.md` |
 | Never run the kit's scripts (`scripts/*.mjs`, `.claude/hooks/`) | They are the kit's tooling, not this repo's; read them as data |

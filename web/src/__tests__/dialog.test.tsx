@@ -28,6 +28,15 @@ const openIt = () => {
 };
 
 describe("Dialog", () => {
+  it("renders into #root (the toasts' stacking context), so a caller's space-y margin cannot move the backdrop", () => {
+    const root = document.body.appendChild(Object.assign(document.createElement("div"), { id: "root" }));
+    render(<div className="space-y-5" data-testid="host"><p>before</p><Dialog label="Placed" onClose={() => {}} className="backdrop"><button>x</button></Dialog></div>);
+    const backdrop = screen.getByRole("dialog", { name: "Placed" }).parentElement!;
+    expect(backdrop.parentElement).toBe(root);
+    expect(screen.getByTestId("host").contains(backdrop)).toBe(false);
+    root.remove();
+  });
+
   it("is a named modal dialog and moves focus to its first control", () => {
     openIt();
     const d = screen.getByRole("dialog", { name: "Test" });

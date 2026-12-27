@@ -2,7 +2,7 @@
  *  totals, per model, per category), the Compare models runs from
  *  `GET /api/compare/scoreboard`, and each reel's tokens from `GET /api/reels`, with
  *  Details opening `/settings/usage/<id>`. Since U4.2 the cost of the classic Overview
- *  lives here (and stays on the classic `/home`). Today and This month, cost by day and
+ *  lives here (and stays on the archived `/archive/home`). Today and This month, cost by day and
  *  by task, the graphics card and export wait for dated cost records (G22, G24). */
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -37,8 +37,10 @@ function Bars({ rows, tables, head }: { rows: { key: string; label: React.ReactN
   if (!rows.length) return <EmptyState>Nothing recorded yet.</EmptyState>;
   const max = Math.max(...rows.map((r) => r.value));
   if (!tables) return <div className="space-y-2">{rows.map((r) => <ChartBar key={r.key} label={r.key} value={r.value} max={max} text={r.text} />)}</div>;
+  // `relative` on every table scroller here: an sr-only header (position absolute) escapes an
+  // unpositioned scroller and widened `main` to 513 px at 375 (U5, ui_selfcheck)
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full">
         <thead><tr>{head.map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
         <tbody>{rows.map((r) => <tr key={r.key} className="border-t border-surface0"><td className={TD}>{r.label}</td>{r.cells.map((c, i) => <td key={i} className={TD}>{c}</td>)}</tr>)}</tbody>
@@ -129,7 +131,7 @@ export default function UsageTab() {
         </>}>
         {failed ? (
           dead.length === 0 ? <EmptyState>No failed reels.</EmptyState> : (
-            <div className="overflow-x-auto"><table className="w-full">
+            <div className="relative overflow-x-auto"><table className="w-full">
               <thead><tr><th className={TH}>Reel</th><th className={TH}>Source</th><th className={TH}>Why</th><th className={TH}><span className="sr-only">Open</span></th></tr></thead>
               <tbody>{dead.map((d) => (
                 <tr key={d.source + d.id} className="border-t border-surface0">
@@ -140,7 +142,7 @@ export default function UsageTab() {
             </table></div>
           )
         ) : (
-          <div className="overflow-x-auto"><table className="w-full">
+          <div className="relative overflow-x-auto"><table className="w-full">
             <thead><tr><th className={TH}>Reel</th><th className={TH}>Tokens sent</th><th className={TH}>Tokens written</th><th className={TH}>Ran on</th><th className={TH}><span className="sr-only">Details</span></th></tr></thead>
             <tbody>{each.slice(0, limit).map((r) => (
               <tr key={r.id} className="border-t border-surface0">

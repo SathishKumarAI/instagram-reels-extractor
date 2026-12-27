@@ -1,10 +1,10 @@
 /** The Discover area: tabs For you, Try it list and From Instagram at `/discover/<tab>`
  *  (Q6: the harvest is its own tab because it makes Instagram requests). Loaded on first
- *  visit (React.lazy in `App.tsx`). From Instagram is the classic Discover page itself
- *  (`../DiscoverPage.tsx`), so the harvest behaves exactly as at `/discover`. */
+ *  visit (React.lazy in `App.tsx`). From Instagram is the archived Discover page itself
+ *  (`../archive/DiscoverPage.tsx`), so the harvest behaves exactly as it did. */
 import { Navigate, useParams } from "react-router-dom";
 import { AreaTabs } from "@/components/shell/AreaTabs";
-import DiscoverPage from "../DiscoverPage";
+import DiscoverPage from "../archive/DiscoverPage";
 import ForYou from "./ForYou";
 import TryIt from "./TryIt";
 

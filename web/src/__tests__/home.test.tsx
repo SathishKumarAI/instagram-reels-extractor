@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answer } from "@/lib/sample/shim";
 import { deadLetter, reels } from "@/lib/sample/reels";
 import HomeView from "@/views/home/HomeView";
-import HomePage from "@/views/HomePage";
-import ReelsPage from "@/views/ReelsPage";
+import HomePage from "@/views/archive/HomePage";
+import ReelsPage from "@/views/archive/ReelsPage";
 import { pickSurprise } from "@/views/home/surprise";
 import { applyFilters, readFilters } from "@/views/library/filters";
 
@@ -48,7 +48,7 @@ describe("home", () => {
     }
     expect(checked).toBe(links.length);
     expect(within(aside).getByText(`${deadLetter.length} reels need attention`)).toBeDefined();
-    expect(within(aside).getByRole("link", { name: "Review them" }).getAttribute("href")).toBe("/sync");
+    expect(within(aside).getByRole("link", { name: "Review them" }).getAttribute("href")).toBe("/settings/import");
   });
 
   it("a category opens the Library filtered to it (COD-745)", async () => {

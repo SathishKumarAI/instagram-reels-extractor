@@ -1,8 +1,112 @@
 # UI kit report
 
-What each step of the kit built, what stays where it was, and what is still missing. U5 completes
-this file; U2 starts it (2026-12-28, branch `feat/ui-kit-u2`); U3 adds to it (branch
+What each step of the kit built, what is archived, and what is still missing. U5 (first
+section) completes it with the counts, the audit and the bundle; U2 starts it (2026-12-28, branch `feat/ui-kit-u2`); U3 adds to it (branch
 `feat/ui-kit-u3`); U4 adds Settings, Usage and dialogs (branch `feat/ui-kit-u4`). All checks used sample mode (`VITE_SAMPLE=1`), never the real library.
+
+## U5: finish and prove nothing is missing
+
+Branch `feat/ui-kit-u5`, 2026-12-27. Owner decisions applied: old pages archived under `/archive/`
+with redirects (2026-12-28, see "Archived pages" below); the 14 px floor of Q12 measured, not yet
+enforced (see "Open"). Every check ran in sample mode on a Vite server of its own (port 5174),
+in headless Chrome with its own profile over the DevTools protocol, or in a same-origin frame.
+
+### Counts: the 481 lines of UI_INVENTORY.md
+
+Each line was tried again in U5, not taken from an earlier tick: a scripted click on every control
+of the 25 new addresses at 1440 and 375 px, the 25 messages of after-states.png caused one by one,
+and real mouse and key events (CDP) for the copy buttons, dialogs, palette and phone lines.
+
+| State | Lines | What it means |
+|---|---|---|
+| Working | 276 | Tried and does what `UI_SPEC.md` says. 35 of them were ticked in U5 (Dialogs 8, phone 21, copy buttons 4, Reader Star, Messages 3; listed under "Ticked in U5") |
+| Coming soon | 141 | Drawn with "Coming soon" and the reason; the request it waits for is in `UI_BACKEND_GAPS.md` (G1 to G31) |
+| Changed | 13 | Done another way: Date posted for Date added (6), selection and Star in the Table (3), virtual rows for Show more, Most tokens first, the note in the reel window, Cancel and Escape for Close |
+| Missing | 12 | Not built and no gap names them: Open as full page (5), transcript time lines (3, transcripts have no times), the note conflict card (4: Copy text, Keep mine, Keep the other, Show both; G9 has no route yet) |
+| Hosted only | 18 | Account and plan (12), Locked and Sign in (5), New code (1): there is no hosted mode (Q15) |
+| Not tried | 21 | Drawn only for data the 60 sample reels do not have (PDF 5, Play 6, Play from 0:12 4), external links not followed (Open original 2), a download not followed (Privacy Export), Next reel in "could not be opened", Find a tag, Copy in phone Ask |
+
+### Bundle (vite build)
+
+| | Before the kit | Before U5 | After U5 |
+|---|---|---|---|
+| Entry chunk | 309.27 kB | 586.09 kB (180.55 kB gzip) | 177.79 kB (58.30 kB gzip) |
+| React, router | in the entry | in the entry | `react` chunk 165.48 kB (53.91 kB gzip), cached across releases |
+| All JS | not measured | 659.64 kB in 6 files (204.30 kB gzip) | 673.25 kB in 44 files (225.87 kB gzip) |
+| First load of `/` (preview of the prod build) | | 1 file, 586.29 kB, 180.55 kB on the wire | 9 files, 380.05 kB, 123.08 kB on the wire |
+| `/` in sample mode (dev, warm) | | 98 modules, LCP 184 to 244 ms | 46 modules, LCP 152 ms |
+
+Every page is `React.lazy` behind one Suspense with the Loading line (`App.tsx`);
+`vite.config.ts` manualChunks splits React and the icons. `sample.test.ts` fails if the entry
+chunk reaches 300 kB.
+
+### Audit, per check
+
+| Check | How | Faults before U5 fixes | After |
+|---|---|---|---|
+| `measure-ui.js` (type, AA contrast, typed text in fields, unnamed controls, sideways scroll) | 54 addresses (28 new, 13 `/archive/`, 13 old that redirect) x 6 palettes x 1440, 768, 375 px, transitions off, 150 ms after each theme; plus 5 open dialogs. System shows Catppuccin dark or light, both measured | 972 runs, 0 faults, 3,924 field checks; but the script did not look inside `main` (below) | 1,062 runs, 0 faults, 4,086 field checks |
+| `ui_selfcheck.js` | 51 addresses x 1440, 768, 375 and 720 px at scale 2 | 2: at 375 px `main` scrolled sideways on Usage (513 px) and one reel's page (422 px) | 0 on 204 runs |
+| Keyboard only | Tab until focus returns to the first stop, on 10 addresses x 1440 and 375 px (up to 500 Tabs, 1,628 stops in all); Escape; a dialog | 0: every stop has a visible ring, no trap, the reel window keeps Tab inside (modal) and Escape closes it, the palette opens on Ctrl+K and closes on Escape, Save search returns focus to its button | 0 |
+| 200% zoom | 720 CSS px at device scale 2 (1440 px zoomed), 51 addresses | 0 sideways (document and `main`) | 0 |
+| Reduced motion | `prefers-reduced-motion: reduce` emulated; every element's transition and animation, 51 addresses | 0 in CSS; 1 in JS: Ask wrote the answer word by word on a timer | 0 (the answer appears whole; `research.test.tsx`) |
+| Clicks | Every control of the 25 new addresses (repeated cards and rows: first 2) | 1,032 clicks (530 at 1440, 502 at 375), 0 script errors, 52 with no visible change at each width: 37 were the choice already made (the current tab or view), 4 drag handles (drag, or the Move to list), 2 Reader text size (changes `zoom`, not text), 2 Use this version (sample data does not swap), 3 re-reads of the same data, Copy without a real click (a real click copies), a disabled switch, and 2 real faults | Re-run and Sync now fixed (below). After: 479 of 530 and 451 of 502 changed the page; Sync now shows its message on the next status poll (2 s), after the 300 ms the script waits |
+| 14 px floor (Q12) | `measure-ui.js` with `MIN_PX = 14` | 1 element on each new page (the version chip) and the hand-tag field | 0 in the new design's own parts; 1,700 at 1440 px in the archived pages and in the archived parts that Reader, Manage tags, From Instagram, Import and AI show (open) |
+
+### Bugs found and fixed in U5
+
+| Bug | Fix | Check |
+|---|---|---|
+| Vite loads `vite.config.js` before `.ts`; the tracked `.js` was stale, so sample mode still proxied `/api` to 8000 | The `.js` is the `tsc` output again; `docs/prompts/README.md` says to commit both | The build uses manualChunks (entry 177.79 kB) |
+| The reel window's backdrop sat in the Library's `space-y-5`: a 20 px top margin left a strip of page uncovered | `Dialog` renders into `#root` (a portal); not `body`, which put dialogs over the toasts | `dialog.test.tsx`; Undo on the toast over the reel window works |
+| Re-run on the other model: a failed model comes back as HTTP 200 with `errors[model]`; the reel window then said "Run again finished" | `RerunButton` shows the error and does not report success | `variant-actions.test.tsx` fails without the fix |
+| Usage at 375 px: an `sr-only` table header (absolute) escaped its scroller and widened `main` | The table scrollers are `relative` | `ui_selfcheck.js` 0 |
+| One reel's text switch (5 choices, 385 px) did not fit a 375 px screen | `ViewSwitch` wraps | `ui_selfcheck.js` 0 |
+| Ask's word-by-word answer ignored reduced motion | Shown whole when the user asks for reduced motion | `research.test.tsx` fails without the fix |
+| Version chip, its What's new dialog and the hand-tag field at 12 px | 14 px | 14 px count 0 in new parts |
+| `measure-ui.js` never measured typed text (COD-750) nor a wide child inside `main` | It measures field text and `main` | Counts above |
+| Sample mode: Sync now showed nothing (the shim put its message in the reply, the page reads the status) | The sample status carries it, as the server's does | Sample only |
+
+### States of after-states.png, each caused in sample mode (26 checks, 21 pictures)
+
+Library: Loading (list request held open), could not be loaded and offline (request fails),
+Try again reloads the list, Save your first reel on Library and Home (empty list), No reels match
+and Clear filters, the Undo bar after Star and Undo puts the star back, Note not saved (note save
+fails) and Save now saves it. Ask: the 13 messages of the U3 table below, caused again by their
+sample words (Writing was photographed with its timer slowed 20 times). Not caused: the note
+conflict (not built, G9), Locked and Sign in (hosted only), Try sample reels, Change limit and Use
+local AI (coming soon). Pictures: `docs/archive/ui_0.1/screens/after/states-*.png`.
+
+### After pictures
+
+`docs/archive/ui_0.1/screens/after/` (gitignored): the 32 before names at the same sizes
+(1440x900 and 375x900), default theme (kit light), each showing the page that replaced the old
+one, plus 21 state pictures. The nav drawer is gone, so `dialog-nav-drawer-375.png` shows the
+phone bottom bar; the reel drawer is the reel window.
+
+### Ticked in U5
+
+Dialogs: Save search, Rename, Merge, Delete, Done, Merge tags, Search or jump to, Name. Messages:
+Clear filters, Undo, Save now. Reader: Star. Reel window: Copy transcript, Copy facts, Copy
+caption, Copy on-screen text. Phone Home: Hide thumbnails, Add a reel, Search your library. Phone
+Library: Hide thumbnails, Add a reel, Grid view, Select. Phone item: Star this reel, My note. Phone
+reel window: the 5 tabs, Copy summary, Add tag, Remove tag, My note. Phone Discover: Try it list.
+
+### Not checked, and why
+
+| What | Why |
+|---|---|
+| A real screen reader | No reader on this machine; names, roles and live regions were measured instead |
+| Real 200% browser zoom | Emulated as 720 CSS px at scale 2, which is what zoom does to the layout |
+| The real API | Sample mode only (rules); the Re-run fix reads the real route's reply shape in `src/reels_scrap/compare.py` |
+| Pixel comparison with all 47 mockups | Compared line by line through the inventory; side by side for Home, Library, reel window, after-states (differences in the table below) |
+| The 14 px floor on archived pages | They are archived as they were; raising them is open below |
+
+### Open
+
+| Item | Why open |
+|---|---|
+| 14 px floor (Q12): 1,700 elements at 1440 px under 14 px, all in archived pages or archived parts shown inside Reader (36), Manage tags (5), From Instagram (27), Import (39), AI (24) | Each is the archived page's own `text-xs`; changing them restyles the archived pages. `MIN_PX` stays 12 until they are raised |
+| 141 coming soon, 12 missing, 21 not tried | Each waits for a request (`UI_BACKEND_GAPS.md`) or for data the sample reels lack |
 
 ## U2: menu, Home, Library, reel window, palette
 
@@ -157,29 +261,32 @@ each. Copy on the one reel page was pressed by hand: it reads "Copied".
 |---|---|
 | Account and plan (after-account) | Not built (owner Q15): there is no hosted mode; the API binds 127.0.0.1 and has no sign-in |
 
-## Old addresses
+## Archived pages
 
-Owner decision 2026-12-28, "a combination of both: old pages + new design": **no old address
-redirects**. Every old page keeps its address for good, is listed under Settings > Classic pages
-(2 clicks from any page, 1 from the desktop sidebar link) and in the palette. Where a new place
-exists the header links the two both ways ("Try the new ...", "Open the classic ... page").
+Owner decision 2026-12-28, later the same day as "old pages + new design": **archive the 13
+old pages, keep a back door.** Each old address redirects to its new place (UI_PLAN Q4), with
+the query kept and `focus` (Reels) or `r` (Reader, Table, Board) renamed to `reel`. The pages
+moved with `git mv` to `web/src/views/archive/` and open at `/archive/<name>`, lazy-loaded,
+from Settings > Archived pages (2 clicks from any page). The menu, the palette and the header
+no longer link to them; an archived page's header links to its new place ("Use Library instead").
 
-| Old address | Renders | New place (header link) | What the new place does not do yet |
+| Old address | Redirects to | Archived page | Still does what its new place does not (checked in the code, U5) |
 |---|---|---|---|
-| `/home` | Overview | `/` Home | Cost is on Settings > Usage since U4.2; the classic Overview still shows it |
-| `/reels` | Reels with the old drawer | `/library` | Grid selection checkboxes (Table has them) |
-| `/table` | Table | `/library?view=table` | Show more: replaced by virtual rows |
-| `/board` | Board, now with a Read column (COD-747) | `/library?view=board` | Category moves (G5) |
-| `/reader` | Reader | `/library?view=reader` | Add a note beside the text; the note is in the reel window |
-| `/tags` | Tags | `/library?manage=tags` (the same page in a side panel) | none |
-| `/search` | Search | `/library?in=text` | none: the same hit list |
-| `/research` | Ask | `/research/ask` | Save, rate, scope (G13, G14, G11); the thread is kept only while Ask is open |
-| `/knowledge` | Knowledge | `/research/knowledge?kind=topics` | none: the same topics, facts and reels |
-| `/discover` | Discover | `/discover/instagram` shows this same page; the menu opens `/discover/for-you` | Try it list (G21) |
-| `/sources`, `/sync` | Sources, Sync | `/settings/import` (back: Sources from the header, Sync from Sync details) | Import preview, history, own files (G26); automatic sync |
-| `/compare` | Compare models | `/settings/ai`, the same page in the Compare models card | none |
+| `/home` | `/` | `/archive/home` | The library numbers and the AI cost on one page; the new design puts cost in Settings > Usage |
+| `/reels` | `/library` | `/archive/reels` | Up and Down arrows move to the next reel; the reel window uses Left, Right, J and K |
+| `/table` | `/library?view=table` | `/archive/table` | Nothing found |
+| `/board` | `/library?view=board` | `/archive/board` | Nothing found. It has no category moves either: no request moves a reel to a category (G5) |
+| `/reader` | `/library?view=reader` | `/archive/reader` | Nothing found. It has no note beside the text either; the note is in the reel window |
+| `/tags` | `/library?manage=tags` | `/archive/tags` | Nothing: Manage tags is this page in a side panel |
+| `/search` | `/library?in=text` | `/archive/search` | Nothing: the same hit list (`SearchHits`) |
+| `/research` | `/research/ask` | `/archive/research` | Nothing found |
+| `/knowledge` | `/research/knowledge` | `/archive/knowledge` | Nothing found: the same topics, facts and reels |
+| `/discover` | `/discover/for-you` | `/archive/discover` | Nothing: Discover > From Instagram is this page |
+| `/sources`, `/sync` | `/settings/import` | `/archive/sources`, `/archive/sync` | Nothing: Import shows these pages' own parts |
+| `/compare` | `/settings/ai/compare` (the AI tab, scrolled to Compare models) | `/archive/compare` | Nothing: the Compare models card is this page |
 
-No old page component was deleted. `views/ReelDrawer.tsx` stays: the classic `/reels` uses it.
+No view file was deleted. Links inside the archived pages still name the old addresses, so
+they go through the redirect to the new place.
 
 ## Bugs
 
@@ -193,7 +300,8 @@ No old page component was deleted. `views/ReelDrawer.tsx` stays: the classic `/r
 | new | Two open dialogs both closed on one Escape | U2.2, `dialog.tsx` keeps a stack |
 | COD-748 | A source's own Sync always ran on `claude-cli`, whatever model was chosen | U4.1, classic `/sources` and Settings > Import (`settings.test.tsx` fails without the fix) |
 | new | Sample mode's sync status claimed 60 new reels after a "sync" that ran nothing | U4.1, `lib/sample/shim.ts` (sample only) |
-| COD-750, not fixed | `measure-ui.js` does not measure the text inside an input, so it missed the white-on-white bug | filed in Backlog |
+| COD-750 | `measure-ui.js` did not measure the text inside an input, so it missed the white-on-white bug | U5: it measures field text and a wide child of `main` |
+| new | U5 found 8 more; see "Bugs found and fixed in U5" | U5 |
 
 ## Differences from the pictures
 
@@ -209,7 +317,12 @@ No old page component was deleted. `views/ReelDrawer.tsx` stays: the classic `/r
 | after-reel-window: Play from 0:12 | A time on each key fact; a button only when a video is saved | Sample reels have no video, so the button was not tried |
 | after-home: Continue | "Coming soon" card | G2 |
 | after-phone-library: Grid view, Select | The view switch and the Table's checkboxes | One switch for all widths |
-| Header at 390 px | Title, the classic link, version and theme share one row; the title truncates | Since U4.1 the theme is in Settings > Appearance, so the row has room |
+| Header at 390 px | Title, version and, on an archived page, its "Use ... instead" link share one row; the title truncates | Since U4.1 the theme is in Settings > Appearance, so the row has room |
+| Every after- picture: no top bar | A top bar with Back, the page title and the version chip | Back (L22) and What's new (L20) are kept |
+| after-home: search field alone | The field and a Search button; the hint says "Searches transcripts, summaries and key facts" | Search inside the text (Q7); notes and titles are the Library's title search |
+| after-home: Saved searches, Your library on the right | Collections, Categories, Saved searches and the numbers; Categories is extra | Categories open the filtered Library (COD-745) |
+| after-states: one gallery page of messages | Each message in its own place (Library, Home, Ask, reel window) | They are states of real pages; 25 caused in U5 |
+| after-states: Note not saved with Save now and Copy text | "Not saved. Your text is still here." with Save now under the note; Copy note is in the toast | Same actions, placed by the note |
 | after-import: Paste links box, Check links | One link and Add (the classic Quick-add card) | `POST /api/ingest` takes one URL (G26) |
 | after-import, after-ai-settings: card titles | The classic cards keep their titles (Quick-add one reel, Import saved reels) | They are the classic parts themselves, so the two places cannot drift |
 

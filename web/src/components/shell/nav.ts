@@ -1,8 +1,8 @@
-/** The navigation map: the UI kit's 5 menu items, the classic pages (every old page,
- *  kept at its old address for good: owner decision 2026-12-28, "old pages + new
- *  design"), the links between a classic page and its new place, and the header
- *  title. Does not own the routes (`App.tsx`). Add a page: a `<Route>` in `App.tsx`
- *  and an entry here; a new place for a classic page goes in its `next`. */
+/** The navigation map: the UI kit's 5 menu items, the 13 archived pages of the earlier
+ *  design (owner decision 2026-12-28: archived under `/archive/<name>`, each old address
+ *  redirects to its new place, Settings > Archived pages is the back door), the
+ *  redirect of an old address, and the header title. Does not own the routes
+ *  (`App.tsx`). Add a page: a `<Route>` in `App.tsx` and an entry here. */
 import { Activity, BookOpen, Clapperboard, Compass, Home, KanbanSquare, LayoutGrid, Link2, MessagesSquare, Scale, ScrollText, Search, SlidersHorizontal, Table2, Tag, type LucideIcon } from "lucide-react";
 
 /** `base`: the path prefix a menu item owns when its `to` is one page inside it
@@ -18,53 +18,60 @@ export const NAV: NavItem[] = [
   { to: "/settings", label: "Settings", icon: SlidersHorizontal },
 ];
 
-/** Every old page, at its old address. `next` is its place in the new design, when
- *  one exists; the header then shows "Try the new ..." on the classic page. */
-export const CLASSIC: (NavItem & { next?: { to: string; label: string } })[] = [
-  { to: "/home", label: "Overview", icon: Home, next: { to: "/", label: "Home" } },
-  { to: "/reels", label: "Reels", icon: Clapperboard, next: { to: "/library", label: "Library" } },
-  { to: "/reader", label: "Reader", icon: ScrollText, next: { to: "/library?view=reader", label: "Library Reader" } },
-  { to: "/tags", label: "Tags", icon: Tag, next: { to: "/library?manage=tags", label: "Manage tags" } },
-  { to: "/table", label: "Table", icon: Table2, next: { to: "/library?view=table", label: "Library Table" } },
-  { to: "/board", label: "Board", icon: KanbanSquare, next: { to: "/library?view=board", label: "Library Board" } },
-  { to: "/search", label: "Search", icon: Search, next: { to: "/library?in=text", label: "Library search" } },
-  { to: "/research", label: "Ask", icon: MessagesSquare, next: { to: "/research/ask", label: "Research Ask" } },
-  { to: "/knowledge", label: "Knowledge", icon: BookOpen, next: { to: "/research/knowledge", label: "Research Knowledge" } },
-  // both open Settings > Import; its header link goes back to Sources, its Sync details link to Sync
-  { to: "/sources", label: "Sources", icon: Link2, next: { to: "/settings/import", label: "Import settings" } },
-  { to: "/sync", label: "Sync", icon: Activity, next: { to: "/settings/import", label: "Import settings" } },
-  { to: "/discover", label: "Discover", icon: Compass, next: { to: "/discover/for-you", label: "Discover" } },
-  { to: "/compare", label: "Compare", icon: Scale, next: { to: "/settings/ai", label: "AI settings" } },
+/** An archived page: `old` redirects to `next` (UI_PLAN Q4); the page itself opens at
+ *  `to` (`/archive/<name>`). `keeps`: what it still does that its new place does not,
+ *  measured in U5; absent when nothing. */
+export type Archived = NavItem & { name: string; old: string; next: { to: string; label: string }; keeps?: string };
+
+const archived = (name: string, label: string, icon: LucideIcon, next: Archived["next"], keeps?: string): Archived =>
+  ({ name, label, icon, next, keeps, old: `/${name}`, to: `/archive/${name}` });
+
+export const ARCHIVED_ON = "2026-12-28";
+
+export const ARCHIVED: Archived[] = [
+  archived("home", "Overview", Home, { to: "/", label: "Home" }, "The library numbers and the AI cost on one page; the new design puts the cost in Settings > Usage"),
+  archived("reels", "Reels", Clapperboard, { to: "/library", label: "Library" }, "Up and Down arrows move to the next reel; the reel window uses Left and Right, J and K"),
+  archived("reader", "Reader", ScrollText, { to: "/library?view=reader", label: "Library, Reader view" }),
+  archived("tags", "Tags", Tag, { to: "/library?manage=tags", label: "Library, Manage tags" }),
+  archived("table", "Table", Table2, { to: "/library?view=table", label: "Library, Table view" }),
+  archived("board", "Board", KanbanSquare, { to: "/library?view=board", label: "Library, Board view" }),
+  archived("search", "Search", Search, { to: "/library?in=text", label: "Library, search inside the text" }),
+  archived("research", "Ask", MessagesSquare, { to: "/research/ask", label: "Research, Ask" }),
+  archived("knowledge", "Knowledge", BookOpen, { to: "/research/knowledge", label: "Research, Knowledge" }),
+  archived("discover", "Discover", Compass, { to: "/discover/for-you", label: "Discover" }),
+  archived("sources", "Sources", Link2, { to: "/settings/import", label: "Settings, Import" }),
+  archived("sync", "Sync", Activity, { to: "/settings/import", label: "Settings, Import" }),
+  archived("compare", "Compare", Scale, { to: "/settings/ai/compare", label: "Settings, AI, Compare models" }),
 ];
 
-/** The menu item a path belongs to: "/" only for Home, else its prefix. "/research"
- *  alone is the classic Ask page, not the Research menu item (same for "/discover"). */
+/** The new address of an old one. Every other query key is kept; the old pages' open-reel
+ *  keys (`focus` on Reels, `r` on Reader, Table and Board) become the Library's `reel`. */
+export function redirectFor(old: string, search: string): string {
+  const page = ARCHIVED.find((a) => a.old === old)!;
+  const [path, query = ""] = page.next.to.split("?");
+  const p = new URLSearchParams(query);
+  for (const [k, v] of new URLSearchParams(search)) {
+    const key = k === "focus" || k === "r" ? "reel" : k;
+    if (!p.has(key)) p.set(key, v); // the new place's own keys win (`/board?view=x` stays the Board)
+  }
+  const s = p.toString();
+  return s ? `${path}?${s}` : path;
+}
+
+/** The menu item a path belongs to: "/" only for Home, else its prefix. */
 export function activeFor(pathname: string): NavItem | undefined {
   if (pathname === "/") return NAV[0];
   return NAV.slice(1).find((i) => pathname === i.to || pathname.startsWith((i.base ?? i.to) + "/"));
 }
 
-/** The classic page at this exact path, if it is one. */
-export const classicAt = (pathname: string) => CLASSIC.find((i) => pathname === i.to);
+/** The archived page at this exact path, if it is one. */
+export const archivedAt = (pathname: string) => ARCHIVED.find((i) => pathname === i.to);
 
-/** The header title. A menu path is its menu label; another classic page is "Classic / Reels". */
+/** The header title. A menu path is its menu label; an archived page is "Archived / Reels". */
 export function titleFor(pathname: string): { group?: string; label: string } {
   const menu = activeFor(pathname);
   if (menu) return { label: menu.label };
-  const classic = classicAt(pathname);
-  if (classic) return { group: "Classic", label: classic.label };
+  const page = archivedAt(pathname);
+  if (page) return { group: "Archived", label: page.label };
   return { label: "Page not found" };
-}
-
-/** The classic page a new page stands in for ("/library?view=table" is Table), for the
- *  header's "Open the classic ... page" link. The Library with no view is Reels. */
-export function classicFor(pathname: string, search: string) {
-  const here = new URLSearchParams(search);
-  return CLASSIC.find((c) => {
-    if (!c.next) return false;
-    const [path, query = ""] = c.next.to.split("?");
-    if (path !== pathname) return false;
-    if (query) return [...new URLSearchParams(query)].every(([k, v]) => here.get(k) === v);
-    return !["manage", "in"].some((k) => here.has(k)) && (here.get("view") ?? "grid") === "grid";
-  });
 }

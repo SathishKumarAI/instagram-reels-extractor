@@ -13,6 +13,7 @@ type Handler = (m: RegExpMatchArray, body: any, q: URLSearchParams) => unknown;
 class HttpError extends Error { constructor(public status: number, msg: string) { super(msg); } }
 
 const OFF = "Sample mode: this runs nothing and makes no outside request.";
+let syncError = ""; // the real server keeps a sync's error in the status the page polls (routes/sync.py _SYNC)
 const PRICE_IN = 1e-6, PRICE_OUT = 5e-6; // invented prices, sample only
 const cost = (r: ReelDetail) => +(r.tokens_in * PRICE_IN + r.tokens_out * PRICE_OUT).toFixed(4);
 const views: SavedView[] = [{ name: "Starred cooking", filters: { genre: "cooking", status: "starred" } }];
@@ -163,13 +164,13 @@ const ROUTES: [string, RegExp, Handler][] = [
   ["POST", /^\/api\/sources\/([^/]+)\/toggle$/, (m) => { const s = sources.find((x) => x.name === decodeURIComponent(m[1])); if (!s) throw new HttpError(404, "no source"); s.enabled = !s.enabled; return s; }],
   ["GET", /^\/api\/sync\/status$/, () => ({
     // ingested 0: sample mode never syncs, so a finished "sync" must not claim new reels
-    running: false, backend: "local", ingested: 0, sources: sources.length, error: "", live: false, log_age_sec: null,
+    running: false, backend: "local", ingested: 0, sources: sources.length, error: syncError, live: false, log_age_sec: null,
     stages: ["fetch", "download", "vision", "index"], stage: "", progress: {},
     log: ["sample mode: no sync has run", "sample mode: this log is invented"],
     source_state: sources.map((s) => ({ name: s.name, last_run: s.last_run ?? null, runs: 3, current: s.reels ?? 0, new: 0, ingested: s.reels ?? 0, failed: 1, error: "" })),
     report: { started_at: "2026-12-20T09:00:00", finished_at: "2026-12-20T09:12:00", summary: { total_reels: reels.length, with_errors: 2, clean: reels.length - 2 }, stages: { vision: { ok: reels.length - 2, error: 2 }, index: { ok: reels.length } } },
   })],
-  ["POST", /^\/api\/sync$/, () => ({ running: false, backend: "local", ingested: 0, sources: sources.length, error: OFF })],
+  ["POST", /^\/api\/sync$/, () => { syncError = OFF; return { running: false, backend: "local", ingested: 0, sources: sources.length, error: OFF }; }],
   ["GET", /^\/api\/dead-letter$/, () => deadLetter],
   ["POST", /^\/api\/dead-letter\/([^/]+)\/([^/]+)\/retry$/, (m) => ({ ok: false, id: decodeURIComponent(m[2]), reason: OFF })],
   ["POST", /^\/api\/dead-letter\/([^/]+)\/([^/]+)\/dismiss$/, (m) => { const i = deadLetter.findIndex((d) => d.id === decodeURIComponent(m[2])); if (i >= 0) deadLetter.splice(i, 1); return { dismissed: m[2] }; }],

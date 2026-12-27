@@ -28,14 +28,15 @@ function useAction(run: () => Promise<unknown>, onDone: () => void) {
 
 export function RerunButton({ id, backend, onDone }: { id: string; backend: string; onDone: () => void }) {
   const other = otherBackend(backend);
-  const a = useAction(() => api.compare(id, [other]), onDone);
+  // a failed model comes back as HTTP 200 with `errors[model]` (compare.py), not as an HTTP error
+  const a = useAction(() => api.compare(id, [other]).then((r) => { if (r.errors?.[other]) throw new Error(r.errors[other]); }), onDone);
   return (
     <span className="inline-flex items-center gap-2">
       <button className={btn} disabled={a.busy} onClick={a.go}
         title={`run ${other} over this reel and store it as a variant; the record itself does not change`}>
         {a.busy ? `Running ${other}...` : `Re-run on ${other}`}
       </button>
-      {a.err && <span className="font-sans text-xs text-red">{a.err}</span>}
+      {a.err && <span role="alert" className="font-sans text-sm text-red">{a.err}</span>}
     </span>
   );
 }
@@ -48,7 +49,7 @@ export function PromoteButton({ id, variant, onDone }: { id: string; variant: st
         title={`make ${variant} the record; the current one is kept as a variant`}>
         Use this version
       </button>
-      {a.err && <span className="font-sans text-xs text-red">{a.err}</span>}
+      {a.err && <span role="alert" className="font-sans text-sm text-red">{a.err}</span>}
     </span>
   );
 }

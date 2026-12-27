@@ -14,7 +14,7 @@ export const handTagCls =
   "inline-flex items-center gap-1 rounded border border-dashed border-overlay0 bg-transparent text-text";
 
 export function HandTagChip({ tag, onClick, size = "sm" }: { tag: string; onClick?: () => void; size?: "xs" | "sm" }) {
-  const pad = size === "xs" ? "px-1.5 py-0.5 text-xs" : "px-2 py-0.5 text-xs";
+  const pad = size === "xs" ? "px-1.5 py-0.5 text-xs" : "px-2 py-0.5 text-sm";
   return (
     <button type="button" title="your tag" onClick={onClick} className={`${handTagCls} ${pad} hover:border-text`}>
       {tag}
@@ -51,7 +51,7 @@ export function HandTags({ id, initial, onPick, onChange }: {
   return (
     <div className="flex flex-wrap items-center gap-1.5 font-sans">
       {tags.map((t) => (
-        <span key={t} className={`${handTagCls} px-2 py-0.5 text-xs`}>
+        <span key={t} className={`${handTagCls} px-2 py-0.5 text-sm`}>
           <button type="button" onClick={() => onPick?.(t)} title="your tag">{t}</button>
           <button type="button" aria-label={`remove ${t}`} onClick={() => save(tags.filter((x) => x !== t))}
             className="text-muted hover:text-red">
@@ -67,7 +67,7 @@ export function HandTags({ id, initial, onPick, onChange }: {
         onBlur={add}
         placeholder="+ your tag"
         aria-label="add your tag"
-        className="w-24 rounded border border-dashed border-surface0 bg-transparent px-2 py-0.5 text-xs text-text outline-none placeholder:text-muted focus:border-overlay0"
+        className="w-28 rounded border border-dashed border-surface0 bg-transparent px-2 py-0.5 text-sm text-text outline-none placeholder:text-muted focus:border-overlay0"
       />
     </div>
   );

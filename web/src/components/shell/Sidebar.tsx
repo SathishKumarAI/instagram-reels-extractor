@@ -1,6 +1,6 @@
 /** The menu, drawn two ways from `nav.ts` NAV.
- *  `Sidebar`: fixed at the left from 768 px up; icons only up to 1024 px, labels, a
- *  "Classic pages" link and the "Private edition" footer above. `BottomBar`: the same 5 items at the bottom of
+ *  `Sidebar`: fixed at the left from 768 px up; icons only up to 1024 px, labels and the
+ *  "Private edition" footer above. `BottomBar`: the same 5 items at the bottom of
  *  the screen below 768 px (it replaced the menu drawer). Owns the links and the
  *  brand; does not own the item list (`nav.ts`) or the routes (`App.tsx`). */
 import { Link, useLocation } from "react-router-dom";
@@ -31,9 +31,6 @@ export function Sidebar() {
           </Link>
         ))}
       </nav>
-      <Link to="/settings#classic" className={cn("mt-4 hidden min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-subtext underline underline-offset-4 hover:bg-surface0 hover:text-text min-[1025px]:flex", RING)}>
-        Classic pages
-      </Link>
       <p className="mt-auto hidden px-2 text-sm text-subtext min-[1025px]:block">
         Private edition. Your library is stored on this computer.
       </p>

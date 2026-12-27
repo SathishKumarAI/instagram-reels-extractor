@@ -1,5 +1,5 @@
 /** Ctrl+K or Cmd+K from any page (the UI kit's CommandPalette, on our `Dialog`, with
- *  cmdk for the list): pages first (the 5 menu items and every classic page), then
+ *  cmdk for the list): pages first (the 5 menu items; archived pages are only in Settings), then
  *  reels by title, then passages from search inside the text (`GET /api/search`).
  *  A reel or a passage opens the reel window in the Library. The chord works in a
  *  field too; plain keys (J, K, S, /) belong to the pages and never fire while typing. */
@@ -10,9 +10,9 @@ import { api, type ReelSummary, type SearchHit } from "@/lib/api";
 import { Dialog } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
 import { menuItem } from "@/components/ui/choice";
-import { CLASSIC, NAV } from "@/components/shell/nav";
+import { NAV } from "@/components/shell/nav";
 
-const PAGES = [...NAV.map((n) => ({ to: n.to, label: n.label, hint: "" })), ...CLASSIC.map((c) => ({ to: c.to, label: c.label, hint: "classic page" }))];
+const PAGES = NAV.map((n) => ({ to: n.to, label: n.label, hint: "" }));
 const GROUP = "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-subtext";
 
 export function CommandPalette() {

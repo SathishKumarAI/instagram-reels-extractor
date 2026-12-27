@@ -78,6 +78,15 @@ describe("AskView", () => {
     expect(within(card).getByRole("button", { name: "Open at 0:41" })).toBeDefined();
   });
 
+  it("with reduced motion the answer appears whole, not word by word", async () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduced-motion"), addEventListener() {}, removeEventListener() {} }));
+    render(<MemoryRouter><AskView /></MemoryRouter>);
+    ask("When can I move seedlings outside?");
+    await act(async () => resolve(json({ answer: "After the frost [A]. Then morning sun [B].", citations: [src("A"), src("B")], note: null })));
+    expect(screen.queryByText(/^Writing from/)).toBeNull();
+    expect(screen.getByText(/Then morning sun/)).toBeDefined();
+  });
+
   it("Stop while searching ends the wait and keeps the question", async () => {
     render(<MemoryRouter><AskView /></MemoryRouter>);
     ask("A slow question");

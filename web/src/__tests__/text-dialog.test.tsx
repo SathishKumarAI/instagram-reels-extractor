@@ -13,7 +13,7 @@ vi.mock("../lib/api", () => ({
     renameTag: (from: string, to: string) => renameTag(from, to),
   },
 }));
-import TagsPage from "../views/TagsPage";
+import TagsPage from "../views/archive/TagsPage";
 
 describe("TextDialog", () => {
   const setup = () => {

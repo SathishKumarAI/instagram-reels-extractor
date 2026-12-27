@@ -1,7 +1,7 @@
 # views/library
 
-The new Library at `/library`: one filter bar, four views, the reel window. The classic
-Reels, Table, Board, Reader, Tags and Search pages stay at their own addresses.
+The new Library at `/library`: one filter bar, four views, the reel window. The old
+Reels, Table, Board, Reader, Tags and Search pages are archived under `views/archive/` (owner, 2026-12-28): the old address redirects here, and the page opens at `/archive/<name>` from Settings > Archived pages.
 
 | Change | File |
 |---|---|

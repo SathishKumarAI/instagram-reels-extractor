@@ -91,7 +91,7 @@ export default function HomeView() {
       </form>
 
       {state === "error" && <EmptyState kind="error" title="Your library could not be loaded" actions={<Button variant="main" onClick={() => location.reload()}>Try again</Button>}>The server did not answer. Nothing was changed.</EmptyState>}
-      {state === "ready" && reels.length === 0 && <EmptyState title="Your library is empty" actions={<Button variant="main" onClick={() => setAdding(true)}><Plus size={16} aria-hidden />Add a reel</Button>}>Add a reel link here, or import your saved reels from the classic Sources page.</EmptyState>}
+      {state === "ready" && reels.length === 0 && <EmptyState title="Your library is empty" actions={<Button variant="main" onClick={() => setAdding(true)}><Plus size={16} aria-hidden />Add a reel</Button>}>Add a reel link here, or import your saved reels in Settings, Import.</EmptyState>}
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-8">
@@ -151,7 +151,7 @@ export default function HomeView() {
             <section className="space-y-2 rounded-xl bg-surface0 p-5">
               <h2 className="text-lg font-semibold text-text">{dead.length} {dead.length === 1 ? "reel needs" : "reels need"} attention</h2>
               <p className="text-sm text-text">A sync could not download or read them. Each has a reason and a Retry.</p>
-              <Link to="/sync" className="inline-flex min-h-11 items-center rounded-lg border border-surface2 bg-mantle px-4 text-sm font-semibold text-text hover:bg-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">Review them</Link>
+              <Link to="/settings/import" className="inline-flex min-h-11 items-center rounded-lg border border-surface2 bg-mantle px-4 text-sm font-semibold text-text hover:bg-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">Review them</Link>
             </section>
           )}
         </aside>

@@ -1,12 +1,12 @@
-/** The bar above every page: Back (not on Home), the page title, the link between a
- *  classic page and its new place (both ways) and the version chip. The theme is in
+/** The bar above every page: Back (not on Home), the page title, on an archived page
+ *  the link to its new place, and the version chip. The theme is in
  *  Settings > Appearance since U4.1 (L21).
  *  Below 768 px the menu is the bottom bar (`Sidebar.tsx` BottomBar), so there is no
  *  menu button or drawer here. Does not own the links or the title map (`nav.ts`). */
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { WhatsNew } from "@/components/WhatsNew";
-import { classicAt, classicFor, titleFor } from "./nav";
+import { archivedAt, titleFor } from "./nav";
 
 const SWITCH = "block min-h-11 min-w-0 max-w-[45%] shrink truncate rounded-md px-2 leading-[2.75rem] text-sm font-semibold text-accent underline underline-offset-4 hover:bg-surface0";
 
@@ -20,8 +20,7 @@ export function Header() {
   // history entry), so Back falls back to Home instead of doing nothing.
   const canBack = loc.key !== "default";
   const title = titleFor(loc.pathname);
-  const next = classicAt(loc.pathname)?.next;
-  const classic = classicFor(loc.pathname, loc.search);
+  const next = archivedAt(loc.pathname)?.next;
 
   return (
     // Not inside the scroll container, so it stays on screen without `sticky`. No
@@ -43,8 +42,7 @@ export function Header() {
         {title.group && <span className="hidden text-muted sm:inline">{title.group} / </span>}
         {title.label}
       </h1>
-      {next && <Link to={next.to} className={SWITCH}>Try the new {next.label}</Link>}
-      {classic && <Link to={classic.to} className={SWITCH}>Open the classic {classic.label} page</Link>}
+      {next && <Link to={next.to} className={SWITCH}>Use {next.label} instead</Link>}
       <WhatsNew />
     </header>
   );

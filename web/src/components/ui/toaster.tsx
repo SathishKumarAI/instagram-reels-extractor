@@ -1,5 +1,5 @@
 /** The message area (sonner). Mount `<Toaster />` once near the app root, then call
- *  `toast("...")` from "sonner". Not mounted in App yet: U2 does that. Ported from the UI kit. */
+ *  `toast("...")` from "sonner". Mounted once in `App.tsx`. Ported from the UI kit. */
 import { Toaster as Sonner } from "sonner";
 
 export const Toaster = () => (

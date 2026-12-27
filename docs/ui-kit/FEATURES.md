@@ -37,7 +37,7 @@ Known only from the menu and Overview page. U0 must add everything inside each p
 | Compare, which compares AI models | Settings > AI > Compare models. Research > Compare is a new, different feature | R6 | PLANNED | present: `ComparePage.tsx`; since U4.1 also in Settings > AI, `views/settings/AiTab.tsx` |
 | Research | Research > Ask | R5 | PLANNED | present: nav label is "Ask", `ResearchChat.tsx` |
 | Themes: Catppuccin dark and light, Databricks dark and light, System | Settings > Appearance, with the new light and dark as defaults | E1, E4 | PLANNED | present: 7 radio cards in Settings > Appearance since U4.1 (the header select is gone), `views/settings/AppearanceTab.tsx`, `lib/theme.ts` |
-| Old page addresses | Redirects | E2 | PLANNED | missing: only `/` goes to `/home`; no page has moved yet, `App.tsx` |
+| Old page addresses | Redirects | E2 | PLANNED | present since U5: each of the 13 old addresses redirects to its new place (query kept, `focus` and `r` become `reel`); the pages are archived at `/archive/<name>`, listed in Settings > Archived pages, `components/shell/nav.ts` ARCHIVED, `App.tsx`. The classic page files named below are now in `views/archive/` |
 
 ## 1b. Found in the code on December 27
 

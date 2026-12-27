@@ -1,6 +1,6 @@
 // Ctrl/Cmd+K opens the palette on every route; plain keys (J, K, S, /) do nothing while
 // typing in a field (the palette's own field included); a reel result opens the window.
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/lib/api";
@@ -21,6 +21,16 @@ beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn((input: string, init?: RequestInit) => answer((init?.method ?? "GET").toUpperCase(), new URL(String(input), "http://localhost"), init?.body)));
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+// every page is lazy (App.tsx): each route must get past the shared Loading line
+const LAZY = [...ROUTES, ...ROUTES.slice(7).map((p) => `/archive${p}`), "/research/ask", "/research/knowledge", "/discover/for-you", "/settings/usage", "/settings/appearance"];
+describe("lazy routes", () => {
+  it.each(LAZY)("%s loads its page, not stuck on Loading", async (path) => {
+    render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
+    await waitFor(() => expect(screen.queryByText("Loading", { exact: true })).toBeNull(), { timeout: 3000 });
+    expect(document.querySelector("main")!.textContent!.length).toBeGreaterThan(20);
+  });
+});
 
 describe("command palette", () => {
   it.each(ROUTES)("Ctrl+K opens it on %s, Escape closes it", async (path) => {
