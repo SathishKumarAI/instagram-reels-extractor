@@ -4,12 +4,12 @@ Update this when you STOP working, not when you start.
 
 - **Last touched:** 2026-12-28 (on the **Windows** box, not the Rocky Linux one)
 - **Start here:** [docs/sessions/2026-12-28-plan-2027-02.md](docs/sessions/2026-12-28-plan-2027-02.md).
-  PLAN-2027-02 waves 1 to 3 so far merged as #29 to #45 (248 tests). Next: U5 to U9 prompts.
-- **UI kit U2 on branch `feat/ui-kit-u2`** (9 commits, not pushed): 5-item menu and phone
-  bottom bar, reel window, Library (Grid, Table, Board, Reader), Home, Ctrl/Cmd+K. Owner
-  decision 2026-12-28: every old page stays at its address (Settings > Classic pages); no
-  redirects. Fixes COD-745, 746, 747, 749; files COD-750, 751. Report:
-  [docs/ui-kit/UI_REPORT.md](docs/ui-kit/UI_REPORT.md). Next: owner review, then U3.
+  UI kit U1 to U5 merged (#52 to #55, #57); old config modes archived (#56); 253 tests.
+  U5: main chunk 586.09 kB to 177.79 kB; the 13 old pages are archived under `/archive/<name>`,
+  old addresses redirect, Settings > Archived pages is the back door (owner, 2026-12-28).
+  Next: the 14 px floor (1,700 elements under 14 px, all in archived parts), then U6 to U9.
+- **Trap:** Vite reads `vite.config.js` before `vite.config.ts`. When the `.ts` changes, commit
+  the new `.js` too. A stale `.js` sent sample-mode `/api` calls to port 8000 (found in U5).
 - **v0.1.0 tagged 2026-12-28** on `main` after PRs #20 to #27 (192 tests). PR #15
   (OCR reading order) left out on purpose; see `CHANGELOG.md`.
 - **2026-12-25: sync can now log in with its own instaloader session** (COD-725,
