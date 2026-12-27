@@ -20,6 +20,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .config import Config
+from .corpus import LOCK, corpus, load_reels, stat_key
 from .models import Reel
 from .observability import log
 
@@ -31,7 +32,8 @@ FUSE_DEPTH = 50   # how deep each ranking contributes to the fusion
 BM25_K1, BM25_B = 1.5, 0.75
 # a token may hold inner . + # - _ so "gpt-4o", "c++", "node.js" stay whole
 _TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9+#._-]*[a-z0-9+#]|[a-z0-9]")
-_LEXICAL: dict = {}  # {"key": index file stat, "bm25": _BM25}; rebuilt when the index is
+_LEXICAL: dict = {}  # {"key": (index meta stat, corpus signature), "bm25": _BM25}
+_INDEX: dict = {}    # {"key": stat of both index files, "vectors", "meta"}; see _load_index
 
 
 def _embedder():
@@ -196,10 +198,11 @@ class _BM25:
         return out
 
 
-def _row_texts(cfg: Config, meta: list[dict]) -> list[str]:
+def _row_texts(cfg: Config, meta: list[dict], reels: list[Reel] | None = None) -> list[str]:
     """The text BM25 sees per row: the full reel document (what dense embeds), or
     the fact. The meta row's own `text` is only the summary, which would hide the
     transcript and structured fields from exact-name matching."""
+    by_id = {r.id: r for r in (reels if reels is not None else load_reels(cfg))}
     docs: dict[str, str] = {}
     out = []
     for m in meta:
@@ -208,18 +211,34 @@ def _row_texts(cfg: Config, meta: list[dict]) -> list[str]:
             continue
         rid = m["reel_id"]
         if rid not in docs:
-            p = cfg.data_dir / f"{rid}.json"
-            docs[rid] = _reel_document(Reel.load(p)) if p.exists() else (m["text"] or "")
+            r = by_id.get(rid)
+            docs[rid] = _reel_document(r) if r else (m["text"] or "")
         out.append(docs[rid])
     return out
 
 
 def _lexical(cfg: Config, meta: list[dict]) -> _BM25:
-    st = meta_path(cfg).stat()
-    key = (str(meta_path(cfg)), st.st_mtime_ns, st.st_size)
-    if _LEXICAL.get("key") != key:
-        _LEXICAL.update(key=key, bm25=_BM25([tokens(t) for t in _row_texts(cfg, meta)]))
-    return _LEXICAL["bm25"]
+    # keyed on the records too: a tag rename or promote rewrites a record but not
+    # the index, and the reel rows' BM25 text comes from the record (B-F6)
+    with LOCK:
+        sig, reels = corpus(cfg)
+        key = (str(meta_path(cfg)), stat_key(meta_path(cfg)), sig)
+        if key[1] is None or _LEXICAL.get("key") != key:
+            _LEXICAL.update(key=key, bm25=_BM25([tokens(t) for t in _row_texts(cfg, meta, reels)]))
+        return _LEXICAL["bm25"]
+
+
+def _load_index(cfg: Config):
+    """(vectors, meta), re-read only when either index file changes."""
+    import numpy as np
+
+    ip, mp = index_path(cfg), meta_path(cfg)
+    with LOCK:
+        key = (str(ip), stat_key(ip), stat_key(mp))
+        if None in key[1:] or _INDEX.get("key") != key:
+            _INDEX.update(key=key, vectors=np.load(ip)["vectors"],
+                          meta=json.loads(mp.read_text(encoding="utf-8")))
+        return _INDEX["vectors"], _INDEX["meta"]
 
 
 def search(cfg: Config, query: str, k: int = 8, mode: str = "hybrid") -> list[dict]:
@@ -236,8 +255,7 @@ def search(cfg: Config, query: str, k: int = 8, mode: str = "hybrid") -> list[di
     if not ip.exists() or not mp.exists():
         raise FileNotFoundError("no index — run `reels-scrap index` first")
 
-    vectors = np.load(ip)["vectors"]
-    meta = json.loads(mp.read_text(encoding="utf-8"))
+    vectors, meta = _load_index(cfg)
     qv = _embed([query])[0]
     cos = vectors @ qv  # cosine (all normalized)
     if mode == "dense":

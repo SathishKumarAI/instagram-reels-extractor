@@ -11,6 +11,7 @@ import re
 from fastapi import HTTPException
 
 from ..config import Config
+from ..corpus import load_reels  # noqa: F401  (re-exported: routes import it from here)
 from ..models import Reel
 from .schemas import ReelSummary, SearchHit
 
@@ -28,10 +29,6 @@ def safe_id(reel_id: str) -> str:
     if not _ID_RE.match(reel_id):
         raise HTTPException(400, "invalid reel id")
     return reel_id
-
-
-def load_reels(cfg: Config) -> list[Reel]:
-    return [Reel.load(p) for p in sorted(cfg.data_dir.glob("*.json"))]
 
 
 def reel_or_404(cfg: Config, reel_id: str) -> Reel:

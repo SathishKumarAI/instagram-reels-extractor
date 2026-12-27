@@ -17,6 +17,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from ..config import Config
+from ..corpus import load_reels
 from ..models import Reel
 from ..observability import log
 
@@ -50,17 +51,13 @@ class Knowledge(BaseModel):
     topics: list[Topic]
 
 
-def _load_reels(cfg: Config) -> list[Reel]:
-    return [Reel.load(p) for p in sorted(cfg.data_dir.glob("*.json"))]
-
-
 def knowledge_path(cfg: Config) -> Path:
     return cfg.knowledge_dir / "knowledge.json"
 
 
 def build_knowledge(cfg: Config, max_facts_per_topic: int = 40) -> Knowledge:
     """Group reels by genre into topics; cache to output/knowledge/knowledge.json."""
-    reels = _load_reels(cfg)
+    reels = load_reels(cfg)
     groups: dict[str, list[Reel]] = {}
     for r in reels:
         key = (r.genre or "uncategorized").strip().lower()

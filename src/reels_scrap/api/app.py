@@ -1,4 +1,4 @@
-"""FastAPI app factory: config, CORS, routers, the built frontend. Nothing else.
+"""FastAPI app factory: config, CORS, gzip, routers, the built frontend. Nothing else.
 
 The endpoints themselves live one per concern under `routes/` — see
 `routes/__init__.py`. This file owns assembly order, and the only order that
@@ -16,6 +16,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.gzip import GZipMiddleware
 
 from .. import __version__
 from ..config import Config
@@ -23,6 +24,17 @@ from .routes import ROUTERS
 from .routes.sync import STAGES, SourceIn, SyncIn, _stage_and_progress
 
 __all__ = ["STAGES", "SourceIn", "SyncIn", "_stage_and_progress", "create_app"]
+
+
+class _GZipExceptMedia(GZipMiddleware):
+    """Gzip JSON (/api/reels 508 KB -> ~100 KB), never media: an mp4 does not shrink,
+    and a gzipped 206 would no longer match its Content-Range."""
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] == "http" and scope["path"].startswith("/api/media/"):
+            await self.app(scope, receive, send)
+            return
+        await super().__call__(scope, receive, send)
 
 
 def create_app(config_path: str = "config.yaml") -> FastAPI:
@@ -33,6 +45,7 @@ def create_app(config_path: str = "config.yaml") -> FastAPI:
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
         allow_methods=["*"], allow_headers=["*"],
     )
+    app.add_middleware(_GZipExceptMedia, minimum_size=1024)
 
     for build in ROUTERS:
         app.include_router(build(cfg, config_path))

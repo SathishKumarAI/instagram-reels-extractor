@@ -65,6 +65,29 @@ def test_lexical_index_is_rebuilt_when_the_index_file_changes(cfg):
     assert S._LEXICAL["bm25"] is not first
 
 
+def test_lexical_finds_a_new_word_after_a_record_edit_without_reindexing(cfg):
+    """B-F6: a tag rename or promote rewrites the record, not the index."""
+    S.search(cfg, "ffmpeg")
+    r = Reel.load(cfg.data_dir / "AAA.json")
+    r.transcript_text = "now with kubeflow"
+    r.save(cfg.data_dir)
+    assert S.search(cfg, "kubeflow", k=1, mode="lexical")[0]["reel_id"] == "AAA"
+
+
+def test_index_files_are_read_once_while_unchanged(cfg, monkeypatch):
+    import os
+
+    import numpy as np
+
+    for p in (S.index_path(cfg), S.meta_path(cfg)):    # older than the racy window
+        st = p.stat()
+        os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns - 60_000_000_000))
+    S._INDEX.clear()
+    S.search(cfg, "ffmpeg", mode="dense")
+    monkeypatch.setattr(np, "load", lambda *a, **k: pytest.fail("index re-read"))
+    assert S.search(cfg, "ffmpeg", mode="dense")
+
+
 def test_unknown_mode_is_refused(cfg):
     with pytest.raises(ValueError):
         S.search(cfg, "x", mode="fuzzy")
