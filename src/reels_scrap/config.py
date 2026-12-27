@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import yaml
@@ -98,6 +99,10 @@ class ExtractCfg(BaseModel):
     vision_model: str = "claude-sonnet-4-6"
     # auto (api if ANTHROPIC_API_KEY else claude-cli) | claude-cli | api | local
     vision_backend: str = "auto"
+    # Text-only calls (chat answers, topic overviews): "" | auto | claude-cli | api.
+    # "" follows vision_backend when that is a Claude backend, else claude-cli, so a
+    # local vision run still has a text path (llm.claude_text has no "local").
+    text_backend: str = ""
     vision_local: VisionLocalCfg = Field(default_factory=VisionLocalCfg)
     # Named models the bench can run, e.g. {"qwen3vl-8b": {kind: local, model: …}}.
     # Empty is fine: `claude-cli`, `api` and `local` resolve without being declared.
@@ -139,12 +144,32 @@ class ExtractCfg(BaseModel):
             raise ValueError(f"extract.whisper_device must be one of {sorted(WHISPER_DEVICES)}")
         if self.vision_backend not in {"auto", "claude-cli", "api", "local"}:
             raise ValueError("extract.vision_backend must be 'auto', 'claude-cli', 'api' or 'local'")
+        if self.text_backend not in {"", "auto", "claude-cli", "api"}:
+            raise ValueError("extract.text_backend must be '', 'auto', 'claude-cli' or 'api'")
         if self.vision_backend == "local" and not self.vision_local.base_url:
             raise ValueError(
                 "extract.vision_backend='local' requires extract.vision_local.base_url "
                 "(your OpenAI-compatible GPU endpoint, e.g. http://gpu-box:8000/v1)"
             )
         return self
+
+    def text_llm(self) -> tuple[str, str]:
+        """(backend, model) for llm.claude_text. "auto" resolves as vision does.
+
+        Backend "" means text calls are off: strict local vision (no fallback) with no
+        `text_backend` set. Chat would otherwise send the question and notes to Claude
+        on a config chosen so that nothing leaves the machine (PRIVACY.md).
+        """
+        claude = {"auto", "claude-cli", "api"}
+        if not self.text_backend and self.vision_backend == "local" and not self.vision_local_fallback:
+            return "", ExtractCfg.model_fields["vision_model"].default
+        follows_vision = not self.text_backend and self.vision_backend in claude
+        backend = self.text_backend or (self.vision_backend if follows_vision else "claude-cli")
+        if backend == "auto":
+            backend = "api" if os.environ.get("ANTHROPIC_API_KEY") else "claude-cli"
+        # a local vision profile may have put a local model name in vision_model
+        model = self.vision_model if self.vision_backend in claude else ExtractCfg.model_fields["vision_model"].default
+        return backend, model
 
 
 class OutputCfg(BaseModel):
