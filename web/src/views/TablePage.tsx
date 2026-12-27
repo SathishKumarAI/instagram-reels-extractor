@@ -141,7 +141,7 @@ export default function TablePage() {
         <table className="w-full border-collapse text-sm">
           <thead className="sticky top-0 bg-mantle">
             <tr className="text-left text-muted">
-              <th className="p-2"><input type="checkbox" checked={allSelected} onChange={selectAll} /></th>
+              <th className="p-2"><input type="checkbox" checked={allSelected} onChange={selectAll} aria-label="Select all" /></th>
               <th className="p-2 font-medium">#</th>
               {COLS.map((c) => (
                 <th
@@ -164,7 +164,8 @@ export default function TablePage() {
                 key={r.id}
                 className={`border-t border-surface0/50 hover:bg-surface0/40 ${sel.has(r.id) ? "bg-mauve/10" : ""}`}
               >
-                <td className="p-2"><input type="checkbox" checked={sel.has(r.id)} onChange={() => toggleSel(r.id)} /></td>
+                <td className="p-2"><input type="checkbox" checked={sel.has(r.id)} onChange={() => toggleSel(r.id)}
+                  aria-label={`Select ${r.title || r.id}`} /></td>
                 <td className="p-2 text-muted">{i + 1}</td>
                 <td className="max-w-xs p-2">
                   <button className="line-clamp-1 text-left text-text hover:text-accent"
@@ -193,7 +194,8 @@ export default function TablePage() {
                 <td className="p-2 text-right tabular-nums text-peach">{r.tokens_in || "—"}</td>
                 <td className="p-2 text-right tabular-nums text-peach">{r.tokens_out || "—"}</td>
                 <td className="p-2">
-                  <a href={r.url} target="_blank" className="text-blue hover:underline"><ExternalLink size={14} /></a>
+                  <a href={r.url} target="_blank" className="text-blue hover:underline"
+                    aria-label={`Open ${r.title || r.id} on Instagram`}><ExternalLink size={14} /></a>
                 </td>
               </tr>
             ))}

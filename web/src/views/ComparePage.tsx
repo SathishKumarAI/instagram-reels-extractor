@@ -228,6 +228,7 @@ export default function ComparePage() {
                 min={1}
                 max={200}
                 onChange={(e) => setN(Number(e.target.value))}
+                aria-label="Reels to compare"
                 className="w-20"
               />
               <span className="text-xs text-muted">

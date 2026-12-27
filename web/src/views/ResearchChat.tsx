@@ -93,7 +93,7 @@ export default function ResearchChat() {
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && ask()}
           />
-          <Button onClick={ask} disabled={busy}><Send size={16} /></Button>
+          <Button onClick={ask} disabled={busy} aria-label="Send"><Send size={16} /></Button>
         </div>
       </div>
     </div>

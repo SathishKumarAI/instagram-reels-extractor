@@ -259,7 +259,7 @@ export default function SourcesPage() {
       {/* list */}
       <div className="mb-2 flex items-center justify-between">
         <div className="text-sm text-muted">{sources.length} registered</div>
-        <Button variant="ghost" size="icon" onClick={load}><RefreshCw size={16} /></Button>
+        <Button variant="ghost" size="icon" onClick={load} aria-label="Reload sources"><RefreshCw size={16} /></Button>
       </div>
       <div className="space-y-2">
         {sources.map((s) => (

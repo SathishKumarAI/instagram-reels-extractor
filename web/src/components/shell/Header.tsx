@@ -1,11 +1,13 @@
 /** The bar above every page: menu button (below 768 px), Back, the page title,
  *  the version chip and the theme select. Owns the mobile navigation drawer:
- *  open state, role="dialog", Escape to close, focus back to the menu button.
+ *  open state and closing it on navigation. The modal behaviour (focus trap,
+ *  Escape, focus back to the menu button) is `components/ui/dialog.tsx`.
  *  Does not own the links in it (`Sidebar.tsx`) or the title map (`nav.ts`). */
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, Menu, Palette, X } from "lucide-react";
 import { WhatsNew } from "@/components/WhatsNew";
+import { Dialog } from "@/components/ui/dialog";
 import { THEME_OPTIONS, type ThemeMode, loadTheme, saveTheme } from "@/lib/theme";
 import { SidebarNav } from "./Sidebar";
 import { titleFor } from "./nav";
@@ -33,29 +35,18 @@ function ThemeSelect() {
 }
 
 function NavDrawer({ onClose }: { onClose: () => void }) {
-  const panel = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    panel.current?.querySelector<HTMLElement>("a,button")?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
   return (
-    <div className="fixed inset-0 z-40 bg-crust/60 md:hidden" onClick={onClose}>
-      <div
-        ref={panel}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Navigation"
-        className="flex h-full w-64 max-w-[85vw] flex-col border-r border-surface0 bg-mantle p-3"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button onClick={onClose} aria-label="Close navigation" className={`${ICON_BTN} mb-2 self-end`}>
-          <X size={18} />
-        </button>
-        <SidebarNav variant="drawer" />
-      </div>
-    </div>
+    <Dialog
+      label="Navigation"
+      onClose={onClose}
+      className="fixed inset-0 z-40 bg-crust/60 md:hidden"
+      panelClassName="flex h-full w-64 max-w-[85vw] flex-col border-r border-surface0 bg-mantle p-3"
+    >
+      <button onClick={onClose} aria-label="Close navigation" className={`${ICON_BTN} mb-2 self-end`}>
+        <X size={18} />
+      </button>
+      <SidebarNav variant="drawer" />
+    </Dialog>
   );
 }
 
