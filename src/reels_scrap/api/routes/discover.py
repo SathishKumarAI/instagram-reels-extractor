@@ -15,6 +15,7 @@ from ..deps import safe_id
 
 # module-level status for the single background discovery run
 _DISCOVER: dict = {"running": False, "summary": {}, "error": ""}
+_DISCOVER_LOCK = threading.Lock()
 
 
 def build(cfg: Config, config_path: str) -> APIRouter:
@@ -34,8 +35,10 @@ def build(cfg: Config, config_path: str) -> APIRouter:
     def discover_run(body: dict | None = None) -> dict:
         """Harvest candidates in the background — one run touches Instagram up to
         `max_requests` times and stops dead on the first 429."""
-        if _DISCOVER["running"]:
-            raise HTTPException(409, "a discovery run is already going")
+        with _DISCOVER_LOCK:  # check and claim in one step
+            if _DISCOVER["running"]:
+                raise HTTPException(409, "a discovery run is already going")
+            _DISCOVER["running"] = True
         b = body or {}
 
         def _job():

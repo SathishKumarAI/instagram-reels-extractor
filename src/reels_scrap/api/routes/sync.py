@@ -25,6 +25,7 @@ _COUNT_RE = re.compile(r"\((\d+)/(\d+)\)")
 
 # module-level status for the single background sync (polled by the UI)
 _SYNC: dict = {"running": False, "backend": "", "ingested": 0, "sources": 0, "error": ""}
+_SYNC_LOCK = threading.Lock()
 
 
 class SourceIn(BaseModel):
@@ -213,11 +214,22 @@ def build(cfg: Config, config_path: str) -> APIRouter:
     def sync_ep(body: SyncIn) -> dict:
         """Kick off an incremental sync in the background with a chosen vision backend.
         The UI picks Claude-code vs the local GPU box here."""
+        # check and claim in one step: _start_sync's validation runs `ollama list` (~120 ms),
+        # and two syncs mean parallel Instagram calls
+        with _SYNC_LOCK:
+            if _SYNC["running"]:
+                raise HTTPException(409, "a sync is already running")
+            _SYNC["running"] = True
+        try:
+            return _start_sync(body)
+        except BaseException:
+            _SYNC["running"] = False
+            raise
+
+    def _start_sync(body: SyncIn) -> dict:
         from ...modelreg import status as model_status
         from ...profiles import list_profiles
 
-        if _SYNC["running"]:
-            raise HTTPException(409, "a sync is already running")
         backend = body.backend
         known = list_profiles(config_path)
         if backend not in known:
