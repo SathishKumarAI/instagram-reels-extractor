@@ -56,6 +56,8 @@ def annotate(output_dir: Path, reel_id: str, patch: dict) -> dict:
         cur["note"] = str(patch["note"])[:2000]
     if "tags" in patch:
         cur["tags"] = clean_tags(patch["tags"])
+        if not cur["tags"]:
+            del cur["tags"]  # add-then-remove leaves the annotation as it was
     data[reel_id] = cur
     _path(output_dir, ANNOTATIONS).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     return cur

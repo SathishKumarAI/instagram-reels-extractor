@@ -67,7 +67,7 @@ export default function HomePage() {
                   <ModelBadge backend={m.backend} model={m.model} size="xs" />
                   <span className="truncate text-text">{m.model}</span>
                 </span>
-                <span className="shrink-0 text-overlay0" title="real cost from the CLI when it reported one, else an estimate">
+                <span className="shrink-0 tabular-nums text-subtext" title="real cost from the CLI when it reported one, else an estimate">
                   {m.reels} reels · {fmt(m.tokens_in)} in / {fmt(m.tokens_out)} out · ${m.cost_usd.toFixed(2)}
                 </span>
               </div>

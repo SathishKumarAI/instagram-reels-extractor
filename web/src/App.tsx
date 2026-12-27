@@ -2,6 +2,7 @@ import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "reac
 import { useState } from "react";
 import { Activity, ArrowLeft, Compass, Scale as ScaleIcon, BookOpen, Clapperboard, Home, KanbanSquare, Link2, MessagesSquare, Palette, ScrollText, Search, Table2, Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { WhatsNew } from "@/components/WhatsNew";
 import { THEME_OPTIONS, type ThemeMode, loadTheme, saveTheme } from "@/lib/theme";
 import HomePage from "./views/HomePage";
 import KanbanPage from "./views/KanbanPage";
@@ -86,6 +87,7 @@ export default function App() {
         <div className="mb-6 px-2 pt-2">
           <div className="text-lg font-bold text-text">Reels Research</div>
           <div className="text-xs text-overlay0">local knowledge base</div>
+          <WhatsNew />
         </div>
         <nav className="flex flex-col gap-1">
           {nav.map(({ to, label, icon: Icon }) => (

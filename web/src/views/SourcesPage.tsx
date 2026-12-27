@@ -70,15 +70,16 @@ function SyncPanel() {
 function QuickAddReel() {
   const [url, setUrl] = useState("");
   const [msg, setMsg] = useState("");
+  const [err, setErr] = useState(false);
   const [busy, setBusy] = useState(false);
   const go = async () => {
     if (!url.trim()) return;
-    setBusy(true); setMsg("");
+    setBusy(true); setMsg(""); setErr(false);
     try {
       const r = await api.ingestUrl(url.trim());
       setMsg(r.note); setUrl("");
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "failed");
+      setMsg(e instanceof Error ? e.message : "failed"); setErr(true);
     } finally { setBusy(false); }
   };
   return (
@@ -97,7 +98,7 @@ function QuickAddReel() {
           />
           <Button onClick={go} disabled={busy || !url.trim()}>{busy ? "Adding…" : "Add"}</Button>
         </div>
-        {msg && <p className="text-xs text-overlay0">{msg}</p>}
+        {msg && <p role={err ? "alert" : undefined} className={`text-xs ${err ? "text-red" : "text-overlay0"}`}>{msg}</p>}
       </CardContent>
     </Card>
   );
@@ -105,14 +106,15 @@ function QuickAddReel() {
 
 function ImportExport() {
   const [msg, setMsg] = useState("");
+  const [err, setErr] = useState(false);
   const [busy, setBusy] = useState(false);
   const pick = async (file: File | undefined) => {
     if (!file) return;
-    setBusy(true); setMsg("");
+    setBusy(true); setMsg(""); setErr(false);
     try {
       setMsg((await api.importExport(file)).note);
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "failed");
+      setMsg(e instanceof Error ? e.message : "failed"); setErr(true);
     } finally { setBusy(false); }
   };
   return (
@@ -136,7 +138,7 @@ function ImportExport() {
           />
         </label>
         {busy && <p className="text-xs text-overlay0">Reading export…</p>}
-        {msg && <p className="text-xs text-overlay0">{msg}</p>}
+        {msg && <p role={err ? "alert" : undefined} className={`text-xs ${err ? "text-red" : "text-overlay0"}`}>{msg}</p>}
       </CardContent>
     </Card>
   );

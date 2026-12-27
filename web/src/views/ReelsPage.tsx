@@ -119,6 +119,8 @@ export default function ReelsPage() {
     () => [...new Set(reels.flatMap((r) => r.hand_tags ?? []))].sort(),
     [reels],
   );
+  // removing the last reel's copy of the filtered tag must not leave an empty grid
+  useEffect(() => { if (handTag && !allHandTags.includes(handTag)) setHandTag(""); }, [allHandTags, handTag]);
   const allModels = useMemo(
     () => [...new Set(reels.map((r) => r.model || r.backend).filter(Boolean))].sort(),
     [reels],
@@ -198,7 +200,7 @@ export default function ReelsPage() {
         <div>
           <h1 className="text-2xl font-bold text-text">Reels</h1>
           <p className="text-sm text-overlay0">
-            {reels.length} archived · {categories.length} categories
+            {reels.length} archived · {categories.length} {categories.length === 1 ? "category" : "categories"}
             {stats && stats.tokens_in + stats.tokens_out > 0 && (
               <span className="ml-2 inline-flex items-center gap-1 text-peach" title={stats.cost_note}>
                 <Coins size={12} /> {fmtTok(stats.tokens_in)} in / {fmtTok(stats.tokens_out)} out

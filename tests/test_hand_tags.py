@@ -39,3 +39,13 @@ def test_saved_view_keeps_the_hand_tag_filter(cfg, tmp_path):
     client = TestClient(appmod.create_app(str(tmp_path / "config.yaml")))
     client.post("/api/views", json={"name": "to buy", "filters": {"hand_tag": "buy", "tag": ""}})
     assert client.get("/api/views").json()[0]["filters"]["hand_tag"] == "buy"
+
+
+def test_removing_the_last_hand_tag_leaves_the_annotation_as_it_was(tmp_path):
+    # the browser QA run (2026-12-28) found {'read': True} became {'read': True, 'tags': []}
+    from reels_scrap.userstate import load_annotations
+
+    annotate(tmp_path, "AAA", {"read": True})
+    annotate(tmp_path, "AAA", {"tags": ["qa-test"]})
+    annotate(tmp_path, "AAA", {"tags": []})
+    assert load_annotations(tmp_path)["AAA"] == {"read": True}

@@ -14,6 +14,14 @@ from ...config import Config
 def build(cfg: Config, config_path: str) -> APIRouter:
     router = APIRouter()
 
+    @router.get("/api/version")
+    def version() -> dict:
+        """The running version and its CHANGELOG.md section, for the sidebar's What's new."""
+        from ... import __version__
+        from ...changelog import section
+
+        return {"version": __version__, "changelog": section(__version__)}
+
     @router.get("/api/health")
     def health(deep: bool = False) -> dict:
         """`deep=true` adds an Instagram session probe — a network round-trip, so it
