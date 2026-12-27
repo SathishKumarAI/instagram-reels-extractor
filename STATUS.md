@@ -15,6 +15,14 @@ Update this when you STOP working, not when you start.
   facts + non-empty structured keys (no summary is thin): <=7 thin, >=11 rich. Over the
   live 755 records: 106 thin (14.0%), 403 ok, 246 rich. Badge on cards and in the
   reader, counts in the tooltip. See `docs/research/QUALITY-BADGE-2027-01.md`.
+- **Same branch:** M12 re-run and promote (COD-734). `POST /api/reels/{id}/promote
+  {variant}` swaps `promote.py:PROMOTED_FIELDS` into the record and keeps the old
+  record as a variant (`<backend>-previous` when the key is taken); promote then
+  promote back is field for field equal (tested). `POST /compare` now applies the
+  sync GPU guard per arm and answers **409** with the reason; before, it had none.
+  Reader: "Re-run on <other model>" and "Use this version". Trap: a promote does not
+  re-render the record's markdown/PDF or rebuild the search index; run
+  `render-cmd` and `index` for that.
 - **Last touched:** 2026-09-08 (on the **Windows** box, not the Rocky Linux one)
 - **Both of today's branches are merged to `main` and deleted** — PR **#16** (docs,
   COD-176) and PR **#17** (the session guard, COD-177), squashed as `fa9833e` and

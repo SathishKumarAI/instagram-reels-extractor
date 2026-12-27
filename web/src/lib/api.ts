@@ -364,6 +364,9 @@ export const api = {
     get<VariantsDiff>(`/api/reels/${id}/variants/diff?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`),
   compare: (id: string, backends: string[] = ["claude-cli", "local"]) =>
     post<CompareResult>(`/api/reels/${id}/compare`, { backends }),
+  // swaps a stored variant in as the record; the old record becomes a variant
+  promote: (id: string, variant: string) =>
+    post<{ reel_id: string; promoted: string; previous: string }>(`/api/reels/${id}/promote`, { variant }),
   scoreboard: () => get<Scoreboard>("/api/compare/scoreboard"),
   compareBatch: (n: number, backends: string[] = ["claude-cli", "local"]) =>
     post<BatchStatus>("/api/compare/batch", { n, backends, only_missing: true }),
