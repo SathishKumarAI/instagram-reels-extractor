@@ -26,7 +26,7 @@ After=network-online.target
 [Service]
 Type=oneshot
 WorkingDirectory=$REPO
-ExecStart=$RS sync --config config-claude.yaml --claude-only
+ExecStart=$RS sync --config config.yaml --claude-only
 EOF
 
 cat > "$UNIT_DIR/reels-sync.timer" <<EOF

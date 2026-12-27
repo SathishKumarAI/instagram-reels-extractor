@@ -39,5 +39,5 @@ echo "→ verifying…"
 "$PY" - <<'PYEOF'
 import torch, easyocr  # noqa: F401
 print(f"✓ torch {torch.__version__} (cuda={torch.cuda.is_available()}) + easyocr ready")
-print("  enable OCR: set extract.ocr=true in config-deep.yaml, then `reels-scrap run -c config-deep.yaml`")
+print("  enable OCR: set extract.ocr=true in config.yaml, then `reels-scrap run -c config.yaml`")
 PYEOF

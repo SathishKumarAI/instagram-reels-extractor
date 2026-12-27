@@ -17,6 +17,7 @@ bump needs its section here; `tests/test_changelog.py` fails without one.
 | One modal dialog for the reel drawer, the nav drawer and What's new: Tab stays inside, Escape closes from any field, focus returns to the opener. Every control has a name (1,511 were unnamed on /table) | `web/src/components/ui/dialog.tsx`, `web/src/views/` |
 | `claude-haiku-5-5` is the one Claude model for new work: the default, every config, and `--model` on each `claude -p` call (it ran the session default before). Stored records are not re-run; their cost estimates keep their old rate | `config.py`, `llm.py`, `extract/vision.py`, `api/routes/exports.py`, `config*.yaml` |
 | Pages are built from 4 primitives: a page header (subtitle and actions; the title is only in the shell bar, now the page's one h1), one select style (6 were in use), one empty, loading and error line, and a stat tile | `web/src/components/ui/`, `web/src/views/` |
+| `config-claude.yaml`, `config-deep.yaml` and `config-fast.yaml` moved to `configs/archive/` (owner, 2026-12-28); `config.yaml` and `config-local.yaml` are the only active configs. Scripts and tests that named an archived file now use `config.yaml` | `configs/archive/README.md`, `scripts/`, `tests/test_profiles.py` |
 
 ## v0.1.0 (2026-12-28)
 
