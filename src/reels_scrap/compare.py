@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 
 from .config import Config
+from .corpus import load_reels
 from .models import Reel
 from .observability import log
 
@@ -173,10 +174,10 @@ def agreement(cfg: Config, reference: str = "claude-cli",
     out: dict[str, dict] = {}
     wanted = set(reel_ids) if reel_ids else None
 
-    for p in sorted(cfg.data_dir.glob("*.json")):
-        if wanted is not None and p.stem not in wanted:
+    for r in load_reels(cfg):  # cached: the Compare tab polls the scoreboard every 3 s
+        if wanted is not None and r.id not in wanted:
             continue
-        variants = (Reel.load(p).variants or {})
+        variants = (r.variants or {})
         ref = variants.get(reference)
         if not ref:
             continue
@@ -209,10 +210,10 @@ def disagreement_examples(cfg: Config, reference: str = "claude-cli",
     per_profile: dict[str, list[dict]] = {}
     wanted = set(reel_ids) if reel_ids else None
 
-    for p in sorted(cfg.data_dir.glob("*.json")):
-        if wanted is not None and p.stem not in wanted:
+    for r in load_reels(cfg):  # cached: the Compare tab polls the scoreboard every 3 s
+        if wanted is not None and r.id not in wanted:
             continue
-        variants = (Reel.load(p).variants or {})
+        variants = (r.variants or {})
         ref = variants.get(reference)
         if not ref:
             continue
@@ -257,10 +258,9 @@ def scoreboard(cfg: Config, reel_ids: list[str] | None = None) -> dict:
     disagreement: list[float] = []
     wanted = set(reel_ids) if reel_ids else None
 
-    for p in sorted(cfg.data_dir.glob("*.json")):
-        if wanted is not None and p.stem not in wanted:
+    for r in load_reels(cfg):
+        if wanted is not None and r.id not in wanted:
             continue
-        r = Reel.load(p)
         if not r.variants:
             continue
         reels_with_variants += 1

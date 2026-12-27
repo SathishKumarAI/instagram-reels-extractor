@@ -10,7 +10,7 @@ Read this table instead of the code.
 | `bench sample|run|report`, `models list|pull` | `bench.py` |
 | `serve` | `serve.py` |
 | `backup` (snapshot, `--list`, `--verify`) | `backup.py`; the work is in `../backup.py` |
-| Console, `load_reels`, `open_in_browser` | `common.py` |
+| Console, `open_in_browser`; `load_reels` is re-exported from `../corpus.py` (the one cached loader) | `common.py` |
 | Which Instagram auth a run uses (`browser_spec`) | `../ingest/collection.py` |
 | Which modules are registered, and in what order | `__init__.py` |
 
