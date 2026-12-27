@@ -3,6 +3,8 @@
 Update this when you STOP working, not when you start.
 
 - **Last touched:** 2026-12-28 (on the **Windows** box, not the Rocky Linux one)
+- **Start here:** [docs/sessions/2026-12-28-plan-2027-02.md](docs/sessions/2026-12-28-plan-2027-02.md).
+  PLAN-2027-02 waves 1 to 3 so far merged as #29 to #45 (248 tests). Next: U5 to U9 prompts.
 - **v0.1.0 tagged 2026-12-28** on `main` after PRs #20 to #27 (192 tests). PR #15
   (OCR reading order) left out on purpose; see `CHANGELOG.md`.
 - **2026-12-25: sync can now log in with its own instaloader session** (COD-725,
