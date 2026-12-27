@@ -46,7 +46,7 @@ extract:
   whisper_device: auto
   whisper_language: ""
   whisper_translate: true
-  vision_model: claude-sonnet-4-6   # used only for the fallback path
+  vision_model: claude-haiku-5-5   # used only for the fallback path
   frame_every_sec: 2
   max_frames: 6          # parity with config.yaml (the Claude path)
   frame_max_width: 720   # parity — and matches the frames already cached on disk

@@ -25,7 +25,7 @@ extract:
   whisper_device: auto  # auto | cpu | cuda
   whisper_language: ""  # "" = auto-detect source language; set "en" to force a language
   whisper_translate: true  # translate non-English speech to clean English (auto-detect source)
-  vision_model: claude-sonnet-4-6   # claude-opus-4-8 for max quality
+  vision_model: claude-haiku-5-5   # the one Claude model for new work (owner, 2026-12-28)
   frame_every_sec: 2    # sample 1 frame every N seconds for OCR/vision
   max_frames: 6         # token reduction: cap frames sent to vision
   frame_max_width: 720  # token reduction: downscale frames before vision (0 = native)
