@@ -5,8 +5,10 @@ Example names, dates and numbers are invented. Repeated controls are listed once
 
 ## State in this repo, 2026-12-28
 
-Added to the kit text. No line below is ticked: each target is a new screen, and a tick needs the
-new screen working. Pictures are in `docs/archive/ui_0.1/mockups/` (local only, not in git).
+Added to the kit text. A line is ticked only after the control was tried in the browser in sample
+mode (U2, 2026-12-28: Home, Library views, reel window, phone Library; 172 lines). The unticked
+lines of those sections and why are in [UI_REPORT.md](UI_REPORT.md). Pictures are in
+`docs/archive/ui_0.1/mockups/` (local only, not in git).
 What the app has today for each section, after PLAN-2027-02 U1 to U4 and U8:
 
 | Inventory section | Closest thing today | Kit prompt |
@@ -33,14 +35,14 @@ Picture: `docs/archive/ui_0.1/mockups/after-home.png`
 **Cards and sections:** What are you looking for?; Continue; Recently added; Collections; Saved searches; Your library; 2 reels need attention
 
 **Buttons**
-- [ ] Surprise me
-- [ ] Hide thumbnails
-- [ ] Add a reel
+- [x] Surprise me
+- [x] Hide thumbnails
+- [x] Add a reel
 - [ ] New collection
-- [ ] Review them
+- [x] Review them
 
 **Fields and switches**
-- [ ] Search your library
+- [x] Search your library
 
 **Links:** Starting tomatoes indoors; Lighting a small desk; No-knead bread; Fixing a slipped bike chain; Keyboard shortcuts worth learning; Reading a floor plan; Watercolour hills; Repotting a houseplant; Gardening; Home office; Cooking; Repairs; Best recipes; Starred this month
 
@@ -50,14 +52,14 @@ Picture: `docs/archive/ui_0.1/mockups/after-home-dark.png`
 **Cards and sections:** What are you looking for?; Continue; Recently added; Collections; Saved searches; Your library; 2 reels need attention
 
 **Buttons**
-- [ ] Surprise me
-- [ ] Hide thumbnails
-- [ ] Add a reel
+- [x] Surprise me
+- [x] Hide thumbnails
+- [x] Add a reel
 - [ ] New collection
-- [ ] Review them
+- [x] Review them
 
 **Fields and switches**
-- [ ] Search your library
+- [x] Search your library
 
 **Links:** Starting tomatoes indoors; Lighting a small desk; No-knead bread; Fixing a slipped bike chain; Keyboard shortcuts worth learning; Reading a floor plan; Watercolour hills; Repotting a houseplant; Gardening; Home office; Cooking; Repairs; Best recipes; Starred this month
 
@@ -67,29 +69,29 @@ Picture: `docs/archive/ui_0.1/mockups/after-library.png`
 **Cards and sections:** Library; Starting tomatoes indoors; Summary; Key points; Transcript; Related reels
 
 **Buttons**
-- [ ] Manage tags
-- [ ] Hide thumbnails
-- [ ] Add a reel
-- [ ] Category
-- [ ] Tags
+- [x] Manage tags
+- [x] Hide thumbnails
+- [x] Add a reel
+- [x] Category
+- [x] Tags
 - [ ] Date added
-- [ ] Status
-- [ ] Starred
-- [ ] Save search
-- [ ] Sort: newest first
-- [ ] Star this reel
-- [ ] Close
-- [ ] Edit tags
+- [x] Status
+- [x] Starred
+- [x] Save search
+- [x] Sort: newest first
+- [x] Star this reel
+- [x] Close
+- [x] Edit tags
 - [ ] Add to collection
 - [ ] Transcript line, such as 0:12
-- [ ] Open original
-- [ ] Export
+- [x] Open original
+- [x] Export
 - [ ] Delete
 
 **Fields and switches**
-- [ ] Search your library
+- [x] Search your library
 - [ ] Select this reel
-- [ ] My note
+- [x] My note
 
 **Links:** Grid; Table; Board; Reader; Starting tomatoes indoors; Lighting a small desk; No-knead bread; Fixing a slipped bike chain; Keyboard shortcuts worth learning; Reading a floor plan; Watercolour hills; Repotting a houseplant; How this was made; Planting out, step by step
 
@@ -99,33 +101,33 @@ Picture: `docs/archive/ui_0.1/mockups/after-table.png`
 **Cards and sections:** Library
 
 **Buttons**
-- [ ] Manage tags
-- [ ] Hide thumbnails
-- [ ] Add a reel
-- [ ] Category
-- [ ] Tags
+- [x] Manage tags
+- [x] Hide thumbnails
+- [x] Add a reel
+- [x] Category
+- [x] Tags
 - [ ] Date added
-- [ ] Status
-- [ ] Starred
-- [ ] Save search
+- [x] Status
+- [x] Starred
+- [x] Save search
 - [ ] Add tags
 - [ ] Add to collection
 - [ ] Move to category
-- [ ] Star
+- [x] Star
 - [ ] Run again
-- [ ] Export
+- [x] Export
 - [ ] Delete
-- [ ] Clear
-- [ ] Reel
+- [x] Clear
+- [x] Reel
 - [ ] Added
-- [ ] Length
+- [x] Length
 - [ ] Star this reel
 - [ ] Show more
 
 **Fields and switches**
-- [ ] Search your library
-- [ ] Select all
-- [ ] Select this reel
+- [x] Search your library
+- [x] Select all
+- [x] Select this reel
 
 **Links:** Grid; Table; Board; Reader; Starting tomatoes indoors; Lighting a small desk; No-knead bread; Fixing a slipped bike chain; Keyboard shortcuts worth learning; Reading a floor plan; Watercolour hills; Repotting a houseplant
 
@@ -135,20 +137,20 @@ Picture: `docs/archive/ui_0.1/mockups/after-board.png`
 **Cards and sections:** Library; Gardening; Home office; Cooking; Repairs
 
 **Buttons**
-- [ ] Manage tags
-- [ ] Hide thumbnails
-- [ ] Add a reel
-- [ ] Category
-- [ ] Tags
+- [x] Manage tags
+- [x] Hide thumbnails
+- [x] Add a reel
+- [x] Category
+- [x] Tags
 - [ ] Date added
-- [ ] Status
-- [ ] Starred
-- [ ] Save search
+- [x] Status
+- [x] Starred
+- [x] Save search
 - [ ] New category
-- [ ] Move to
+- [x] Move to
 
 **Fields and switches**
-- [ ] Search your library
+- [x] Search your library
 
 **Links:** Grid; Table; Board; Reader; Starting tomatoes indoors; Repotting a houseplant; Lighting a small desk; Keyboard shortcuts worth learning; No-knead bread; Fixing a slipped bike chain
 
@@ -158,26 +160,26 @@ Picture: `docs/archive/ui_0.1/mockups/after-reader.png`
 **Cards and sections:** Library; Starting tomatoes indoors
 
 **Buttons**
-- [ ] Manage tags
-- [ ] Hide thumbnails
-- [ ] Add a reel
-- [ ] Category
-- [ ] Tags
+- [x] Manage tags
+- [x] Hide thumbnails
+- [x] Add a reel
+- [x] Category
+- [x] Tags
 - [ ] Date added
-- [ ] Status
-- [ ] Starred
-- [ ] Save search
-- [ ] Smaller text
-- [ ] Larger text
-- [ ] Previous
-- [ ] Next
-- [ ] Open original
+- [x] Status
+- [x] Starred
+- [x] Save search
+- [x] Smaller text
+- [x] Larger text
+- [x] Previous
+- [x] Next
+- [x] Open original
 - [ ] Add a note
 - [ ] Star
 - [ ] Ask about this reel
 
 **Fields and switches**
-- [ ] Search your library
+- [x] Search your library
 
 **Links:** Grid; Table; Board; Reader; Starting tomatoes indoors; Lighting a small desk; No-knead bread; Fixing a slipped bike chain; Keyboard shortcuts worth learning; Reading a floor plan; Watercolour hills
 
@@ -187,29 +189,29 @@ Picture: `docs/archive/ui_0.1/mockups/after-library-dark.png`
 **Cards and sections:** Library; Starting tomatoes indoors; Summary; Key points; Transcript; Related reels
 
 **Buttons**
-- [ ] Manage tags
-- [ ] Hide thumbnails
-- [ ] Add a reel
-- [ ] Category
-- [ ] Tags
+- [x] Manage tags
+- [x] Hide thumbnails
+- [x] Add a reel
+- [x] Category
+- [x] Tags
 - [ ] Date added
-- [ ] Status
-- [ ] Starred
-- [ ] Save search
-- [ ] Sort: newest first
-- [ ] Star this reel
-- [ ] Close
-- [ ] Edit tags
+- [x] Status
+- [x] Starred
+- [x] Save search
+- [x] Sort: newest first
+- [x] Star this reel
+- [x] Close
+- [x] Edit tags
 - [ ] Add to collection
 - [ ] Transcript line, such as 0:12
-- [ ] Open original
-- [ ] Export
+- [x] Open original
+- [x] Export
 - [ ] Delete
 
 **Fields and switches**
-- [ ] Search your library
+- [x] Search your library
 - [ ] Select this reel
-- [ ] My note
+- [x] My note
 
 **Links:** Grid; Table; Board; Reader; Starting tomatoes indoors; Lighting a small desk; No-knead bread; Fixing a slipped bike chain; Keyboard shortcuts worth learning; Reading a floor plan; Watercolour hills; Repotting a houseplant; How this was made; Planting out, step by step
 
@@ -637,12 +639,12 @@ Picture: `docs/archive/ui_0.1/mockups/after-phone-library.png`
 **Buttons**
 - [ ] Hide thumbnails
 - [ ] Add a reel
-- [ ] Filters
+- [x] Filters
 - [ ] Grid view
 - [ ] Select
 
 **Fields and switches**
-- [ ] Search library
+- [x] Search library
 
 **Links:** Starting tomatoes indoors; Lighting a small desk; No-knead bread; Fixing a slipped bike chain; Keyboard shortcuts worth learning; Reading a floor plan; Watercolour hills; Repotting a houseplant
 
@@ -706,158 +708,158 @@ Picture: `docs/archive/ui_0.1/mockups/after-phone-settings.png`
 Picture: `docs/archive/ui_0.1/mockups/after-reel-window.png`
 
 **Buttons**
-- [ ] Previous reel
-- [ ] Next reel
-- [ ] Starred
-- [ ] Archive
-- [ ] Mark unread
-- [ ] Copy all
+- [x] Previous reel
+- [x] Next reel
+- [x] Starred
+- [x] Archive
+- [x] Mark unread
+- [x] Copy all
 - [ ] PDF
-- [ ] Open original
+- [x] Open original
 - [ ] Open as full page
-- [ ] Close
+- [x] Close
 - [ ] Play
-- [ ] Summary
-- [ ] Transcript
-- [ ] Key facts
-- [ ] Text and caption
-- [ ] AI details
+- [x] Summary
+- [x] Transcript
+- [x] Key facts
+- [x] Text and caption
+- [x] AI details
 - [ ] Play from 0:12
-- [ ] Copy summary
-- [ ] Remove tag
-- [ ] Add tag
+- [x] Copy summary
+- [x] Remove tag
+- [x] Add tag
 - [ ] Add to collection
 
 **Fields**
-- [ ] My note
+- [x] My note
 
 ## reel window, Transcript
 Picture: `docs/archive/ui_0.1/mockups/after-reel-window-transcript.png`
 
 **Buttons**
-- [ ] Previous reel
-- [ ] Next reel
-- [ ] Starred
-- [ ] Archive
-- [ ] Mark unread
-- [ ] Copy all
+- [x] Previous reel
+- [x] Next reel
+- [x] Starred
+- [x] Archive
+- [x] Mark unread
+- [x] Copy all
 - [ ] PDF
-- [ ] Open original
+- [x] Open original
 - [ ] Open as full page
-- [ ] Close
+- [x] Close
 - [ ] Play
-- [ ] Summary
-- [ ] Transcript
-- [ ] Key facts
-- [ ] Text and caption
-- [ ] AI details
+- [x] Summary
+- [x] Transcript
+- [x] Key facts
+- [x] Text and caption
+- [x] AI details
 - [ ] Copy transcript
 - [ ] Play from 0:12
-- [ ] Remove tag
-- [ ] Add tag
+- [x] Remove tag
+- [x] Add tag
 - [ ] Add to collection
 
 **Fields**
-- [ ] Find in transcript
-- [ ] My note
+- [x] Find in transcript
+- [x] My note
 
 ## reel window, Key facts
 Picture: `docs/archive/ui_0.1/mockups/after-reel-window-facts.png`
 
 **Buttons**
-- [ ] Previous reel
-- [ ] Next reel
-- [ ] Starred
-- [ ] Archive
-- [ ] Mark unread
-- [ ] Copy all
+- [x] Previous reel
+- [x] Next reel
+- [x] Starred
+- [x] Archive
+- [x] Mark unread
+- [x] Copy all
 - [ ] PDF
-- [ ] Open original
+- [x] Open original
 - [ ] Open as full page
-- [ ] Close
+- [x] Close
 - [ ] Play
-- [ ] Summary
-- [ ] Transcript
-- [ ] Key facts
-- [ ] Text and caption
-- [ ] AI details
+- [x] Summary
+- [x] Transcript
+- [x] Key facts
+- [x] Text and caption
+- [x] AI details
 - [ ] Play from 0:12
 - [ ] Copy facts
-- [ ] Remove tag
-- [ ] Add tag
+- [x] Remove tag
+- [x] Add tag
 - [ ] Add to collection
 
 **Fields**
-- [ ] My note
+- [x] My note
 
 ## reel window, Text and caption
 Picture: `docs/archive/ui_0.1/mockups/after-reel-window-text.png`
 
 **Buttons**
-- [ ] Previous reel
-- [ ] Next reel
-- [ ] Starred
-- [ ] Archive
-- [ ] Mark unread
-- [ ] Copy all
+- [x] Previous reel
+- [x] Next reel
+- [x] Starred
+- [x] Archive
+- [x] Mark unread
+- [x] Copy all
 - [ ] PDF
-- [ ] Open original
+- [x] Open original
 - [ ] Open as full page
-- [ ] Close
+- [x] Close
 - [ ] Play
-- [ ] Summary
-- [ ] Transcript
-- [ ] Key facts
-- [ ] Text and caption
-- [ ] AI details
+- [x] Summary
+- [x] Transcript
+- [x] Key facts
+- [x] Text and caption
+- [x] AI details
 - [ ] Copy on-screen text
 - [ ] Copy caption
-- [ ] Remove tag
-- [ ] Add tag
+- [x] Remove tag
+- [x] Add tag
 - [ ] Add to collection
 
 **Fields**
-- [ ] My note
+- [x] My note
 
 ## reel window, AI details
 Picture: `docs/archive/ui_0.1/mockups/after-reel-window-ai.png`
 
 **Buttons**
-- [ ] Previous reel
-- [ ] Next reel
-- [ ] Starred
-- [ ] Archive
-- [ ] Mark unread
-- [ ] Copy all
+- [x] Previous reel
+- [x] Next reel
+- [x] Starred
+- [x] Archive
+- [x] Mark unread
+- [x] Copy all
 - [ ] PDF
-- [ ] Open original
+- [x] Open original
 - [ ] Open as full page
-- [ ] Close
+- [x] Close
 - [ ] Play
-- [ ] Summary
-- [ ] Transcript
-- [ ] Key facts
-- [ ] Text and caption
-- [ ] AI details
-- [ ] Run again
-- [ ] Compare models
-- [ ] Remove tag
-- [ ] Add tag
+- [x] Summary
+- [x] Transcript
+- [x] Key facts
+- [x] Text and caption
+- [x] AI details
+- [x] Run again
+- [x] Compare models
+- [x] Remove tag
+- [x] Add tag
 - [ ] Add to collection
 
 **Fields**
-- [ ] My note
+- [x] My note
 
 ## reel window messages
 Picture: `docs/archive/ui_0.1/mockups/after-reel-window-messages.png`
 
 **Buttons**
 - [ ] Open original
-- [ ] Show text and caption
-- [ ] Run again
-- [ ] Read summary
+- [x] Show text and caption
+- [x] Run again
+- [x] Read summary
 - [ ] Process now
-- [ ] Try again
+- [x] Try again
 - [ ] Next reel
 
 ## phone reel window

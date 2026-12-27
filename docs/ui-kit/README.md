@@ -15,6 +15,9 @@ against the code of 2026-12-28. The pictures and the kit's code stay out of git.
 | 5 | [REEL_WINDOW.md](REEL_WINDOW.md) | The new reel window in detail |
 | 6 | [UI_COMPONENTS.md](UI_COMPONENTS.md) | The kit's ready-made components, a plan per page, and prompts C1 to C3 |
 | | [MOCKUPS.md](MOCKUPS.md), [START_UI.md](START_UI.md) | The kit's notes on its pictures and its own start page, both annotated |
+| | [UI_PLAN.md](UI_PLAN.md) | The plan for U1 to U5 and the owner's decisions (old pages stay, 2026-12-28) |
+| | [UI_REPORT.md](UI_REPORT.md) | What each step built, where every old page is, bugs, unticked lines |
+| | [UI_BACKEND_GAPS.md](UI_BACKEND_GAPS.md) | Each "coming soon" control and the request it waits for |
 
 ## Order of use
 
