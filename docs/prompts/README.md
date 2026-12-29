@@ -32,7 +32,7 @@ starts from the code as it then is.
 | Run Python with the main repo's venv and `PYTHONPATH="$PWD/src" PYTHONUTF8=1` | The venv has the package installed from the main repo; without `PYTHONPATH` you test the wrong code |
 | Check once: `python -c "import reels_scrap;print(reels_scrap.__file__)"` prints a path in your worktree | Same reason |
 | Run tests with `pytest tests -p no:warnings -o addopts=""` | The default `-q` config hides the summary line |
-| For web work, link `web/node_modules` with `cmd //c mklink /J web\\node_modules <main repo>\\web\\node_modules`. Never commit it. Before you remove the worktree, delete the junction with `cmd //c rmdir web\\node_modules` | Removing a worktree can follow the junction and delete the real folder |
+| For web work, run a real `npm ci` in the worktree's `web/`. Never link a junction to the main repo's `web/node_modules` | Removing a worktree can follow the junction and delete the real folder (2026-12-28) |
 | `npx tsc -b` rewrites `web/vite.config.d.ts` and `web/vite.config.js`. Restore them with `git checkout --`, except when you change `vite.config.ts`: then commit the new `vite.config.js` with it | They are tracked. Vite loads `vite.config.js` before `.ts`, so a stale `.js` is the config that runs (until U5 it proxied `/api` to 8000 even in sample mode) |
 | Do not stop, start or restart anything on ports 8000 or 5173. Start your own server on another port with `--strictPort`, and stop it by its PID when done | The owner's servers run there |
 | Do not run `sync`, make an Instagram request, start a model or GPU job, or call a paid API | Costs money, GPU time or rate limit; see `CLAUDE.md` |

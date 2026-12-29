@@ -4,10 +4,9 @@ Update this when you STOP working, not when you start.
 
 - **Last touched:** 2026-12-28 (on the **Windows** box, not the Rocky Linux one)
 - **Start here:** [docs/sessions/2026-12-28-plan-2027-02.md](docs/sessions/2026-12-28-plan-2027-02.md).
-  UI kit U1 to U5 merged (#52 to #55, #57); old config modes archived (#56); 253 tests.
-  U5: main chunk 586.09 kB to 177.79 kB; the 13 old pages are archived under `/archive/<name>`,
-  old addresses redirect, Settings > Archived pages is the back door (owner, 2026-12-28).
-  Next: the 14 px floor (1,700 elements under 14 px, all in archived parts), then U6 to U9.
+  PLAN-2027-02 and the UI kit are complete: #29 to #60 merged, 258 tests. The text floor is 14 px
+  (`measure-ui.js` `MIN_PX = 14`). The owner skipped M4, M6 and M7 (2026-12-28).
+  The only open item: sync is blocked on a dead Instagram session (see below).
 - **PR #15 merged 2026-12-28:** `ocr.order_detections` puts each frame's OCR lines in
   reading order. Not measured: easyocr cannot import on this box. `extract.ocr` stays `false`.
 - **Trap:** Vite reads `vite.config.js` before `vite.config.ts`. When the `.ts` changes, commit
