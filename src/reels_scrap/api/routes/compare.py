@@ -183,6 +183,10 @@ def build(cfg: Config, config_path: str) -> APIRouter:
         n = int((body or {}).get("n") or 10)
         backends = (body or {}).get("backends") or ["claude-cli", "local"]
         only_missing = bool((body or {}).get("only_missing", True))
+        busy = _gpu_busy(backends)
+        if busy:
+            # same 409 as one-reel compare: on a busy card every reel dies on the read timeout
+            raise HTTPException(409, "GPU busy: " + "; ".join(busy))
 
         ids = [p.stem for p in cfg.data_dir.glob("*.json")]
         if only_missing:
