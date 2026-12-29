@@ -147,6 +147,34 @@ def test_empty_batch_compare_does_not_block_the_next_batch(cfg, tmp_path, monkey
     assert r.status_code == 200
 
 
+def test_batch_compare_on_a_busy_gpu_is_409_and_runs_nothing(cfg, tmp_path, monkeypatch, release):
+    """COD-735: the batch skipped the GPU guard one-reel compare has, so a local arm
+    started onto a busy card and every reel died on the 240s read timeout."""
+    import reels_scrap.compare as compare_mod
+    from reels_scrap import modelreg
+    from reels_scrap.config import Config
+
+    local = Config.load(tmp_path / "config.yaml")
+    local.extract.vision_backend = "local"
+    local.extract.vision_local.model = "reels-vision"
+    local.extract.vision_local.base_url = "http://127.0.0.1:11434/v1"
+    monkeypatch.setattr(compare_mod, "cfg_for_backend", lambda b, base="config.yaml": local)
+    monkeypatch.delenv("REELS_IGNORE_GPU", raising=False)
+    monkeypatch.setattr(modelreg, "resident_models", lambda: [("gemma4:12b", "8.1 GB", "100% GPU")])
+    monkeypatch.setattr(modelreg, "gpu_state", lambda: (13.2, 15.9, 92))
+    started: list = []
+    _stub_compare(monkeypatch, release, started)
+    client = TestClient(appmod.create_app(str(tmp_path / "config.yaml")))
+
+    r = client.post("/api/compare/batch", json={"backends": ["local"]})
+    assert r.status_code == 409 and "gemma4:12b" in r.json()["detail"]
+    assert compare_routes._BATCH["running"] is False
+    assert started == []
+
+    monkeypatch.setenv("REELS_IGNORE_GPU", "1")     # the same override sync honours
+    assert client.post("/api/compare/batch", json={"backends": ["local"]}).status_code == 200
+
+
 def test_ten_discover_posts_start_one_run(cfg, tmp_path, monkeypatch, release, tight_switching):
     import reels_scrap.discover as discover_mod
 
