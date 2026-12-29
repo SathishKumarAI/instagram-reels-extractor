@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import yaml
@@ -95,9 +96,13 @@ class ExtractCfg(BaseModel):
     # GPU batching: 12.6x realtime vs 1.6x sequential (RTX 5070 Ti, large-v3).
     # Ignored on CPU, where the plain model is used.
     whisper_batch_size: int = Field(default=8, ge=1, le=32)
-    vision_model: str = "claude-sonnet-4-6"
+    vision_model: str = "claude-haiku-5-5"
     # auto (api if ANTHROPIC_API_KEY else claude-cli) | claude-cli | api | local
     vision_backend: str = "auto"
+    # Text-only calls (chat answers, topic overviews): "" | auto | claude-cli | api.
+    # "" follows vision_backend when that is a Claude backend, else claude-cli, so a
+    # local vision run still has a text path (llm.claude_text has no "local").
+    text_backend: str = ""
     vision_local: VisionLocalCfg = Field(default_factory=VisionLocalCfg)
     # Named models the bench can run, e.g. {"qwen3vl-8b": {kind: local, model: …}}.
     # Empty is fine: `claude-cli`, `api` and `local` resolve without being declared.
@@ -139,12 +144,32 @@ class ExtractCfg(BaseModel):
             raise ValueError(f"extract.whisper_device must be one of {sorted(WHISPER_DEVICES)}")
         if self.vision_backend not in {"auto", "claude-cli", "api", "local"}:
             raise ValueError("extract.vision_backend must be 'auto', 'claude-cli', 'api' or 'local'")
+        if self.text_backend not in {"", "auto", "claude-cli", "api"}:
+            raise ValueError("extract.text_backend must be '', 'auto', 'claude-cli' or 'api'")
         if self.vision_backend == "local" and not self.vision_local.base_url:
             raise ValueError(
                 "extract.vision_backend='local' requires extract.vision_local.base_url "
                 "(your OpenAI-compatible GPU endpoint, e.g. http://gpu-box:8000/v1)"
             )
         return self
+
+    def text_llm(self) -> tuple[str, str]:
+        """(backend, model) for llm.claude_text. "auto" resolves as vision does.
+
+        Backend "" means text calls are off: strict local vision (no fallback) with no
+        `text_backend` set. Chat would otherwise send the question and notes to Claude
+        on a config chosen so that nothing leaves the machine (PRIVACY.md).
+        """
+        claude = {"auto", "claude-cli", "api"}
+        if not self.text_backend and self.vision_backend == "local" and not self.vision_local_fallback:
+            return "", ExtractCfg.model_fields["vision_model"].default
+        follows_vision = not self.text_backend and self.vision_backend in claude
+        backend = self.text_backend or (self.vision_backend if follows_vision else "claude-cli")
+        if backend == "auto":
+            backend = "api" if os.environ.get("ANTHROPIC_API_KEY") else "claude-cli"
+        # a local vision profile may have put a local model name in vision_model
+        model = self.vision_model if self.vision_backend in claude else ExtractCfg.model_fields["vision_model"].default
+        return backend, model
 
 
 class OutputCfg(BaseModel):
@@ -162,6 +187,18 @@ class PathsCfg(BaseModel):
     output_dir: str = "output"
 
 
+class BackupCfg(BaseModel):
+    """Where `backup` writes snapshots, and how many it keeps. See docs/BACKUP.md.
+
+    The default is on the same disk as the repo: it survives a bad sync or a deleted
+    folder, not a dead disk. Point `dir` at another drive for that.
+    """
+
+    dir: str = "~/vault/reels-backup"
+    keep_daily: int = Field(default=7, ge=1)
+    keep_weekly: int = Field(default=4, ge=0)
+
+
 BROWSERS = {"firefox", "chrome", "chromium", "brave", "edge", "vivaldi", "opera", "safari"}
 
 
@@ -172,12 +209,16 @@ class AuthCfg(BaseModel):
       - cookies_from_browser: pull IG login cookies live from a logged-in browser
         profile (e.g. "firefox"). Easiest; browser must be logged into Instagram.
       - cookies_file: path to an exported Netscape cookies.txt.
+      - instaloader_session: your username, after `reels-scrap login <username>`.
+        The tool's own session, so a browser logout or a cookie rotation does not
+        end it, and it lives outside the repo. Wins over cookies_file.
     Cookies are session credentials — treat as secret (gitignored).
     """
 
     cookies_from_browser: str = ""   # firefox | chrome | brave | edge | ...
     cookies_file: str = ""           # path to cookies.txt
     browser_profile: str = ""        # optional named browser profile
+    instaloader_session: str = ""    # IG username whose instaloader session to load
 
     @model_validator(mode="after")
     def _check(self):
@@ -188,7 +229,7 @@ class AuthCfg(BaseModel):
 
     @property
     def enabled(self) -> bool:
-        return bool(self.cookies_from_browser or self.cookies_file)
+        return bool(self.cookies_from_browser or self.cookies_file or self.instaloader_session)
 
 
 class Config(BaseModel):
@@ -198,6 +239,7 @@ class Config(BaseModel):
     output: OutputCfg = OutputCfg()
     batch: BatchCfg = BatchCfg()
     paths: PathsCfg = PathsCfg()
+    backup: BackupCfg = BackupCfg()
 
     @classmethod
     def load(cls, path: str | Path) -> Config:

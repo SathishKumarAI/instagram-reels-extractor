@@ -9,7 +9,8 @@ from pathlib import Path
 import typer
 
 from ..config import Config
-from .common import browser_spec, console, load_reels, open_in_browser
+from ..ingest.collection import browser_spec
+from .common import console, load_reels, open_in_browser
 
 
 def register(app: typer.Typer) -> None:

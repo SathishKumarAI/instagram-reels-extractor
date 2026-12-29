@@ -21,19 +21,19 @@ class LLMError(RuntimeError):
 def claude_text(
     prompt: str,
     backend: str = "claude-cli",
-    model: str = "claude-sonnet-4-6",
+    model: str = "claude-haiku-5-5",
     max_tokens: int = 1200,
     timeout: int = CLI_TIMEOUT,
 ) -> str:
     """Send a text prompt, return the text answer. Raises LLMError on failure."""
     if backend == "claude-cli":
-        return _via_cli(prompt, timeout)
+        return _via_cli(prompt, model, timeout)
     if backend == "api":
         return _via_api(prompt, model, max_tokens)
     raise LLMError(f"unknown backend {backend!r}")
 
 
-def _via_cli(prompt: str, timeout: int) -> str:
+def _via_cli(prompt: str, model: str, timeout: int) -> str:
     claude = shutil.which("claude")
     if not claude:
         raise LLMError("claude CLI not found; set backend=api")
@@ -42,7 +42,7 @@ def _via_cli(prompt: str, timeout: int) -> str:
         # characters and a bench analysis over a few dozen claims sails past it
         # (WinError 206). stdin has no such limit.
         proc = subprocess.run(
-            [claude, "-p"],
+            [claude, "-p", "--model", model],   # else the CLI runs its session default
             input=prompt, capture_output=True, text=True, timeout=timeout,
             encoding="utf-8", errors="replace",   # cp1252 default cannot read the reply
         )

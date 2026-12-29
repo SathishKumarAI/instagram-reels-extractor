@@ -102,6 +102,15 @@ def hits(v: dict, markers: list[str]) -> list[str]:
     return [m for m in markers if _norm(m) in text]
 
 
+def unsupported(texts: list[str], reel) -> int:
+    """How many facts score below the grounding threshold against the reel's own text."""
+    from grounding_check import THRESHOLD, _sources, support
+
+    src = _sources(reel.model_dump(), with_on_screen=False)
+    scores = [support(t, src) for t in texts]
+    return sum(1 for s in scores if s is not None and s < THRESHOLD)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("-c", "--config", default="config-local.yaml")
@@ -160,9 +169,14 @@ def main() -> None:
             t0 = time.time()
             try:
                 v = run_variant(subjects[arm], cfg, backend)
+                texts = [f.get("text", "") for f in v.get("facts") or []]
                 row[arm] = {
                     "hits": hits(v, marks),
-                    "facts": len(v.get("facts") or []),
+                    "facts": len(texts),
+                    # kept so precision can be scored after the run (M5, 2026-12-28: a
+                    # counts-only file could not be). output/ is gitignored: personal data
+                    "fact_texts": texts,
+                    "unsupported": unsupported(texts, subjects[arm]),
                     "on_screen": len(v.get("on_screen_text") or []),
                     "summary_chars": len(v.get("summary") or ""),
                     "sec": round(time.time() - t0, 1),
@@ -182,6 +196,10 @@ def main() -> None:
 
     def mean(arm: str, key: str) -> float:
         return round(sum(r[arm][key] for r in ok) / len(ok), 2) if ok else 0.0
+
+    def share_unsupported(arm: str) -> float | None:
+        facts = sum(r[arm]["facts"] for r in ok)
+        return round(sum(r[arm]["unsupported"] for r in ok) / facts, 3) if facts else None
 
     def recall_by_kind(kind: str) -> dict:
         want = sum(1 for r in ok for m in r["markers"] if marker_kind(m) == kind)
@@ -204,6 +222,9 @@ def main() -> None:
         "on_screen_with": mean("with", "on_screen"),
         "summary_chars_with": mean("with", "summary_chars"),
         "sec_with": mean("with", "sec"),
+        # strict grounding (scripts/grounding_check.py): facts the caption, transcript
+        # and OCR do not support; report it beside volume, never alone
+        "unsupported_share_with": share_unsupported("with"),
     }
     if not args.no_blind:
         summary["recall_without_caption"] = (

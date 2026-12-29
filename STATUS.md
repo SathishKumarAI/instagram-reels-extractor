@@ -2,27 +2,119 @@
 
 Update this when you STOP working, not when you start.
 
-- **Last touched:** 2026-08-25 (on the **Windows** box, not the Rocky Linux one)
-- **PR #15 open — OCR lines now come out in reading order.** `ocr.order_detections`
-  sorts each frame's detections top-to-bottom then left-to-right, banding the y
-  coordinate by half the frame's median text height so box jitter does not split a
-  row. Pure function, 4 tests, **144 pass** (was 140), ruff clean. The prompt no
-  longer calls the block "unordered".
-  - **The measurement that justifies it has NOT been run**, and cannot be on this
-    box: easyocr fails to import — `ImportError: DLL load failed while importing
-    _flapack: An Application Control policy has blocked this file` (Windows
-    Application Control blocking scipy's BLAS DLL). So the 23 reels carrying
-    `ocr_text` cannot be re-OCR'd into the new order, and `--blank ocr` would just
-    re-measure the old one. `extract.ocr` stays `false` everywhere. Needs a box
-    where easyocr loads.
-  - Written by **Qwen3.8-27B running locally** (RTX 5070 Ti, $0) through DeepSeek
-    Harness. Tests hand-written. Setup + measured numbers:
-    `~/coding/shelf/infra/deepseek/docs/`.
-- **Corrected a stale line in this file:** it said `ocr.py` writes `reel.ocr_text`
-  and *nothing reads it*, while the PR #13 row two screens up said that was fixed.
-  Checked the source, not the file: **PR #13 is right** — `extract/prompts.py:130`
-  reads it and caps it at `OCR_LINES = 15`. The finding was the lie.
-- **Where I stopped:** everything below is **merged to `main`** — PRs #8–#13, six
+- **Last touched:** 2026-12-28 (on the **Windows** box, not the Rocky Linux one)
+- **Start here:** [docs/sessions/2026-12-28-plan-2027-02.md](docs/sessions/2026-12-28-plan-2027-02.md).
+  UI kit U1 to U5 merged (#52 to #55, #57); old config modes archived (#56); 253 tests.
+  U5: main chunk 586.09 kB to 177.79 kB; the 13 old pages are archived under `/archive/<name>`,
+  old addresses redirect, Settings > Archived pages is the back door (owner, 2026-12-28).
+  Next: the 14 px floor (1,700 elements under 14 px, all in archived parts), then U6 to U9.
+- **PR #15 merged 2026-12-28:** `ocr.order_detections` puts each frame's OCR lines in
+  reading order. Not measured: easyocr cannot import on this box. `extract.ocr` stays `false`.
+- **Trap:** Vite reads `vite.config.js` before `vite.config.ts`. When the `.ts` changes, commit
+  the new `.js` too. A stale `.js` sent sample-mode `/api` calls to port 8000 (found in U5).
+- **v0.1.0 tagged 2026-12-28** on `main` after PRs #20 to #27 (192 tests). PR #15
+  (OCR reading order) left out on purpose; see `CHANGELOG.md`.
+- **2026-12-25: sync can now log in with its own instaloader session** (COD-725,
+  branch `feat/instaloader-session`, PR open). `cookies.txt` was dead again (127 days
+  old, probe `Exceeded 30 redirects.`, exit 4, zero source requests). New
+  `auth.instaloader_session: <username>` wins over `cookies_file`; the probe, feed
+  paging, `discover`, the Sync tab and yt-dlp all read cookies from that session, in
+  memory. The Sync tab used to hardcode `chrome`; it now uses the config's auth like
+  the CLI. **152 tests pass, ruff clean.** **Not verified live:** no session exists
+  yet, and creating one needs your password.
+- **The next action is yours:** in your own terminal (it prompts for a password), run
+  `PYTHONUTF8=1 .venv-win/Scripts/python.exe -m reels_scrap.cli login <username>`,
+  set `auth.instaloader_session: "<username>"` in `config-local.yaml`, then run
+  `sync -c config-local.yaml`. Expect `auth ok (instaloader:<username>)` first.
+  Instagram sometimes refuses an instaloader login with a checkpoint; approve it in
+  the app and retry. Re-exporting `cookies.txt` still works as before.
+- **2026-12-27: saved reels can come from Instagram's data export, with no login**
+  (COD-727, branch `feat/export-importer`). `import-export <zip>` and an upload on
+  the Sources page read the export's saved JSON and download through yt-dlp with
+  auth forced off, caption only. URL ingest now stops on the first HTTP 429.
+  **153 tests pass, ruff and `tsc -b` clean.** Verified live: CLI `--dry-run` on a
+  synthetic export, API 400 on an HTML-only export, the card renders.
+  **Not verified:** a real export (none on disk) and a real anonymous download.
+  Next: request a Saved/JSON export and run `import-export --dry-run` on it.
+- **Start here:** [docs/sessions/2026-12-27-plan-2027-01.md](docs/sessions/2026-12-27-plan-2027-01.md).
+  The build plan is [docs/PLAN-2027-01.md](docs/PLAN-2027-01.md); next is J8 on
+  `feat/dead-letter-ui` (COD-728). Open PRs: #21 (instaloader session), #22 (data
+  export import), #23 (this plan). Sync is still blocked on a dead `cookies.txt`.
+- **2026-12-28: J8 dead-letter (COD-728, branch `feat/dead-letter-ui`).** Failed reels
+  now keep reason, URL and date (`deadletter.py`); the Sync tab lists them with Retry
+  and Dismiss. Live: 11 dead ids across 7 sources, all "unknown" because they failed
+  before reasons were kept. Retry was **not** pressed live: it costs an Instagram
+  request and the session is dead. 153 tests pass.
+- **2026-12-28: J6 backup (COD-729, branch `feat/backup`).** `backup -c config-local.yaml`
+  snapshots to `~/vault/reels-backup`. First: 21,369 files, 7.23 GB, 98.8 s. Next: all
+  linked, 6.5 s. `--verify` 14 s, 0 problems. **Same disk as the repo**: set
+  `backup.dir` to another drive to survive a dead disk. Re-run
+  `setup-windows.ps1 -Schedule` to register the 05:00 task (not done: it changes
+  Task Scheduler).
+- **2026-12-28: E2 hybrid search (COD-730, branch `feat/hybrid-search`).** BM25 over the
+  full reel documents, fused with dense by RRF, is the default. Live index, 200 queries
+  per set: exact names recall@8 0.330 (dense) to 0.995 (hybrid); plain titles 0.820 to
+  0.910; about 43 ms per query either way. `scripts/eval_search.py` reproduces it.
+- **2026-12-27, branch `feat/library-leftovers`:** M8 hand tags (COD-731). Stored as
+  `annotations[id].tags` via `annotate`, never on `Reel.tags`. Drawer and reader can
+  add and remove them (dashed outline chip); the Reels grid filters on one and saved
+  views keep it as `hand_tag`. `ReelDrawer` moved out of `ReelsPage.tsx` (584 lines)
+  into `views/ReelDrawer.tsx`.
+- **Same branch:** M10 cost per model (COD-732). `/api/stats` gained `by_model`, one row
+  per `tokens.model` (records without one group as `(no provenance)`), costed the same
+  way as the totals: real `cost_usd`, else the `PRICES` estimate, local = $0. Overview
+  lists the rows under the stat tiles.
+- **Same branch:** M11 quality badge (COD-733). `api/deps.py:quality` scores a record as
+  facts + non-empty structured keys (no summary is thin): <=7 thin, >=11 rich. Over the
+  live 755 records: 106 thin (14.0%), 403 ok, 246 rich. Badge on cards and in the
+  reader, counts in the tooltip. See `docs/research/QUALITY-BADGE-2027-01.md`.
+- **Same branch:** M12 re-run and promote (COD-734). `POST /api/reels/{id}/promote
+  {variant}` swaps `promote.py:PROMOTED_FIELDS` into the record and keeps the old
+  record as a variant (`<backend>-previous` when the key is taken); promote then
+  promote back is field for field equal (tested). `POST /compare` now applies the
+  sync GPU guard per arm and answers **409** with the reason; before, it had none.
+  Reader: "Re-run on <other model>" and "Use this version". Trap: a promote does not
+  re-render the record's markdown/PDF or rebuild the search index; run
+  `render-cmd` and `index` for that.
+- **Both of today's branches are merged to `main` and deleted** — PR **#16** (docs,
+  COD-176) and PR **#17** (the session guard, COD-177), squashed as `fa9833e` and
+  `583f2ad`. On `main`: **146 tests pass**, `ruff check src tests` clean,
+  `scrub-personal.py --check` clean, 0 broken relative links across 61 tracked
+  markdown files.
+- **The next action is yours, and nothing else is blocked on code:** re-export
+  `cookies.txt`, then
+  `PYTHONUTF8=1 .venv-win/Scripts/python.exe -m reels_scrap.cli sync -c config-local.yaml`.
+  Expect `auth ok (cookies.txt)` as the first line; if it prints `auth: …` and exits
+  **4**, the new export did not take.
+- **The Instagram session is dead — sync cannot run until it is re-exported.**
+  A local-vision sync on 2026-09-08 failed **20 of 20 sources** with
+  `Exceeded 30 redirects.` and ingested nothing. `cookies.txt` was 19.6 days old and
+  its `sessionid` row *claims* expiry 2027-08-04 — the invalidation is server-side, so
+  the file's own timestamp is not evidence. Re-export `cookies.txt` (see
+  `docs/INSTAGRAM-ACCESS.md`) and re-run; sync is incremental, nothing was lost.
+  The GPU was free (1.7/16GB, 15%, no foreign model) and `reels-vision` was resident —
+  this was purely auth.
+- **Fixed 2026-09-08 (COD-177): the session probe now stops the run.**
+  `auth_blockers()` in `ingest/collection.py` mirrors `local_gpu_blockers` — one
+  probe, a list of reasons, `REELS_IGNORE_AUTH=1` to override. `sync` exits **4**
+  before any source runs; the API's `_job` sets `_SYNC.error` and returns, so the
+  Sync tab says it once instead of 20 times. **Verified live against the currently
+  dead cookie: one `auth:` line, exit 4, zero source requests** (it was 20 identical
+  errors and 20 requests this morning). Rate-limited counts as a blocker too — more
+  requests are the last thing a 429 needs.
+- **Docs pass done 2026-09-08** (COD-176, PR #16):
+  README rewritten around `sync` (the old one documented `reels-scrap run` on a Linux
+  venv and never mentioned sync, `sources.json`, the local-GPU path, the GPU guard or
+  the `--missing-vision` repair pass); new `docs/INSTAGRAM-ACCESS.md` (four ways to
+  hand it a session, blast radius of each, hardening, the expiry symptom); new
+  `docs/README.md` index that marks which docs are historical and records how
+  decisions get made here; `USAGE.md` corrected against `--help` and the real config
+  defaults; `PRIVACY.md` gained the "ignoring your own files" procedure. Five
+  superseded docs carry a banner, 22 gained a `See also` footer.
+  **140 tests pass, 0 broken relative links across 95 markdown files,
+  `scrub-personal.py --check` clean.** Pre-existing and untouched: ruff reports 2
+  `RUF100` in `app.py` (a newer ruff no longer enables `BLE001`).
+- **Where I stopped (previous session):** everything below is **merged to `main`** — PRs #8–#13, six
   squash merges, branches left on the remote (nothing deleted).
   **140 tests pass, ruff clean.** `tsc -b` not re-run: no frontend file changed all
   session.
@@ -71,7 +163,9 @@ Update this when you STOP working, not when you start.
   0.034). 3 of 11 reels lost a marker they had. Also found: `max_tokens: 1500` in
   `config-local.yaml` truncated 1 reel in 12 mid-JSON and all 3 attempts failed —
   now 4000. Full method + ceilings: `docs/research/CAPTION-ABLATION-2026-08-20.md`.
-- **One live finding, still unfixed** (the other was already stale — see below):
+- **Two live findings, neither fixed:**
+  - `extract/ocr.py` writes `reel.ocr_text` and **nothing reads it** — not the
+    prompt, not the index. 23 reels carry it. Wire it in or delete the stage.
   - `search._reel_document` indexes title/genre/summary/structured/transcript —
     **not** caption, `key_points` or `on_screen_text`. The identifiers just
     recovered land in `structured.links`, so they are indexed, but a rare exact

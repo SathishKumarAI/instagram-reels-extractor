@@ -2,7 +2,8 @@
 
 Two different costs live here and the distinction is the point:
 `GET /reels/{id}/variants/diff` reads variants already on disk ($0, instant),
-`POST /reels/{id}/compare` re-runs the models (~30s, ~$0.34).
+`POST /reels/{id}/compare` re-runs the models (~30s, ~$0.34),
+`POST /reels/{id}/promote` makes a stored variant the primary record (see promote.py).
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from ..deps import reel_or_404, safe_id
 # module-level status for the single background batch comparison
 _BATCH: dict = {"running": False, "done": 0, "total": 0, "current": "",
                 "backends": [], "errors": []}
+_BATCH_LOCK = threading.Lock()
 
 
 def variant_meta(name: str, v: dict) -> dict:
@@ -80,10 +82,42 @@ def build(cfg: Config, config_path: str) -> APIRouter:
         backends = (body or {}).get("backends") or ["claude-cli", "local"]
         if not 1 <= len(backends) <= 2:
             raise HTTPException(400, "pass 1 or 2 backends")
+        busy = _gpu_busy(backends)
+        if busy:
+            # a busy card offloads to CPU and the run dies on the read timeout
+            raise HTTPException(409, "GPU busy: " + "; ".join(busy))
         try:
             return compare_reel(safe_id(reel_id), backends, base_config=config_path)
         except FileNotFoundError as e:
             raise HTTPException(404, str(e)) from e
+
+    def _gpu_busy(backends: list[str]) -> list[str]:
+        """The sync guard, applied to each arm that would run on this box's GPU."""
+        from ... import compare as cmp
+        from ...sources import local_gpu_blockers
+
+        out = []
+        for b in backends:
+            try:
+                out += local_gpu_blockers(cmp.cfg_for_backend(b, config_path))
+            except KeyError as e:
+                raise HTTPException(400, str(e)) from e
+        return out
+
+    @router.post("/api/reels/{reel_id}/promote")
+    def promote_variant(reel_id: str, body: dict | None = None) -> dict:
+        """Make a stored variant the primary record. The old primary is kept as a
+        variant, so promoting it back restores the record exactly."""
+        from ...promote import promote
+
+        name = str((body or {}).get("variant") or "")
+        reel = reel_or_404(cfg, reel_id)
+        try:
+            new, previous = promote(reel, name)
+        except KeyError as e:
+            raise HTTPException(404, str(e)) from e
+        new.save(cfg.data_dir)
+        return {"reel_id": reel_id, "promoted": name, "previous": previous}
 
     @router.get("/api/profiles")
     def list_vision_profiles() -> list[dict]:
@@ -132,10 +166,20 @@ def build(cfg: Config, config_path: str) -> APIRouter:
     def compare_batch(body: dict | None = None) -> dict:
         """Compare N reels in the background. The scoreboard is only meaningful over
         a sample, not the one reel you happened to open."""
+        # check and claim in one step: the only_missing scan reads every record first
+        with _BATCH_LOCK:
+            if _BATCH["running"]:
+                raise HTTPException(409, "a batch comparison is already running")
+            _BATCH["running"] = True
+        try:
+            return _start_batch(body)
+        except BaseException:
+            _BATCH["running"] = False
+            raise
+
+    def _start_batch(body: dict | None) -> dict:
         import random
 
-        if _BATCH["running"]:
-            raise HTTPException(409, "a batch comparison is already running")
         n = int((body or {}).get("n") or 10)
         backends = (body or {}).get("backends") or ["claude-cli", "local"]
         only_missing = bool((body or {}).get("only_missing", True))

@@ -42,7 +42,7 @@ def _items(tmp_path):
 
 def test_the_model_that_ran_wins_over_the_configured_one(tmp_path, monkeypatch):
     _cli_returns(ENVELOPE, monkeypatch)
-    cfg = Config.load("config-claude.yaml")
+    cfg = Config.load("config.yaml")
     cfg.extract.vision_model = "claude-sonnet-4-6"      # what config wishes for
     monkeypatch.setattr(vision, "_frames_with_time", lambda r, c: _items(tmp_path))
 
@@ -56,7 +56,7 @@ def test_the_model_that_ran_wins_over_the_configured_one(tmp_path, monkeypatch):
 def test_an_older_cli_without_modelusage_keeps_the_configured_name(tmp_path, monkeypatch):
     env = {k: v for k, v in ENVELOPE.items() if k != "modelUsage"}
     _cli_returns(env, monkeypatch)
-    cfg = Config.load("config-claude.yaml")
+    cfg = Config.load("config.yaml")
     cfg.extract.vision_model = "claude-sonnet-4-6"
     monkeypatch.setattr(vision, "_frames_with_time", lambda r, c: _items(tmp_path))
 
@@ -69,3 +69,51 @@ def test_cli_model_reads_the_wire_id_when_canonical_is_absent():
     assert vision._cli_model({"modelUsage": {"claude-opus-5[1m]": {"outputTokens": 1}}}) == \
         "claude-opus-5[1m]"
     assert vision._cli_model({}) == ""
+
+
+def _stub_anthropic(monkeypatch) -> list[dict]:
+    """A fake `anthropic` module: records each request, answers as a dated model id."""
+    import sys
+    from types import ModuleType, SimpleNamespace
+
+    sent: list[dict] = []
+    answer = json.dumps({"genre": "tutorial", "summary": "x", "facts": []})
+
+    class _Messages:
+        def create(self, **kw):
+            sent.append(kw)
+            return SimpleNamespace(
+                model="claude-sonnet-4-6-20261101",
+                usage=SimpleNamespace(input_tokens=10, output_tokens=20),
+                content=[SimpleNamespace(type="text", text=answer)],
+            )
+
+    fake = ModuleType("anthropic")
+    fake.Anthropic = lambda api_key: SimpleNamespace(messages=_Messages())
+    monkeypatch.setitem(sys.modules, "anthropic", fake)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
+    return sent
+
+
+def test_api_backend_asks_for_8000_tokens_and_records_the_model_that_answered(
+        tmp_path, monkeypatch):
+    """900 tokens cut the JSON mid-summary (audit #1); the record named the alias asked
+    for, not the model that ran, so exports priced it by the wrong family (audit #15)."""
+    sent = _stub_anthropic(monkeypatch)
+    cfg = Config.load("config.yaml")
+    cfg.extract.vision_backend = "api"
+    cfg.extract.vision_model = "claude-sonnet-4-6"
+    monkeypatch.setattr(vision, "_frames_with_time", lambda r, c: _items(tmp_path))
+
+    reel = Reel(id="X", url="u")
+    vision.add_summary(reel, cfg)
+    assert [s["max_tokens"] for s in sent] == [8000]
+    assert reel.tokens["model"] == "claude-sonnet-4-6-20261101"
+    assert reel.tokens["backend"] == "api"
+
+    from reels_scrap.extract import text_summary
+
+    text = Reel(id="T", url="u", caption="a caption to structure")
+    text_summary.add_text_summary(text, cfg)
+    assert sent[-1]["max_tokens"] == 8000
+    assert text.tokens["model"] == "claude-sonnet-4-6-20261101"

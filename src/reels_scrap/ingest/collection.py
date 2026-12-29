@@ -15,11 +15,16 @@ item's `saved_collection_ids`; its own endpoint was retired by Instagram (see
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from ..observability import log
+
+if TYPE_CHECKING:
+    from ..config import Config
 
 IG_APP_ID = "936619743392459"  # public web app id used by instagram.com
 UA = (
@@ -55,17 +60,64 @@ def _cookies_from_file(path: Path) -> dict[str, str]:
     return out
 
 
-def _ig_cookies(browser: str) -> dict[str, str]:
-    """Pull instagram.com cookies from a browser profile or a cookies.txt path.
+def browser_spec(cfg: Config, override: str | None = None) -> str:
+    """The browser (and profile) to read Instagram cookies from: `chrome` or
+    `chrome:Default`.
 
-    Accepts `chrome`, `chrome:Profile Name`, or a path to an exported Netscape
-    cookies.txt. Without a profile yt-dlp picks the most-recently-used one, which
+    An explicit --browser wins, then `auth.instaloader_session` (as
+    `instaloader:<username>`), then an exported `auth.cookies_file` (the only
+    path that works on Windows once Chrome 127+ encrypts cookies app-bound),
+    then config `auth`. Naming the profile matters: without one yt-dlp picks the
+    most-recently-used profile, which is often not the one logged into Instagram.
+    """
+    session = cfg.auth.instaloader_session
+    spec = override or (f"instaloader:{session}" if session else cfg.auth.cookies_file)
+    if not spec:
+        name = cfg.auth.cookies_from_browser or "chrome"
+        spec = f"{name}:{cfg.auth.browser_profile}" if cfg.auth.browser_profile else name
+    if spec.endswith(".txt"):
+        # the yt-dlp download path reads cfg.auth directly, not this spec, so point
+        # it at the same file so enumerate and download use one set of cookies
+        cfg.auth.cookies_file = spec
+        cfg.auth.instaloader_session = ""
+    elif spec.startswith("instaloader:"):
+        cfg.auth.instaloader_session = spec.partition(":")[2]
+    return spec
+
+
+def _cookies_from_instaloader(username: str) -> dict[str, str]:
+    """Cookies of the session `instaloader --login <username>` saved.
+
+    That session is this tool's own login, not a copy of the browser's, so a
+    browser logout or cookie rotation does not end it. Loading it is local only.
+    """
+    import instaloader
+
+    L = instaloader.Instaloader(quiet=True)
+    try:
+        L.load_session_from_file(username)
+    except FileNotFoundError:
+        raise RuntimeError(
+            f"no instaloader session for {username!r}. Run `reels-scrap login {username}` first."
+        ) from None
+    return L.save_session()
+
+
+def _ig_cookies(browser: str) -> dict[str, str]:
+    """Pull instagram.com cookies from a browser profile, a cookies.txt path, or an
+    instaloader session.
+
+    Accepts `chrome`, `chrome:Profile Name`, a path to an exported Netscape
+    cookies.txt, or `instaloader:<username>`. Without a profile yt-dlp picks the most-recently-used one, which
     is often not the one logged into Instagram. On Windows, Chrome 127+ encrypts
     cookies app-bound and yt-dlp cannot decrypt them at all (yt-dlp #10927) — the
     cookies.txt path is the way out there.
     """
     p = Path(browser)
-    if p.suffix == ".txt" or p.exists():
+    if browser.startswith("instaloader:"):
+        cookies = _cookies_from_instaloader(browser.partition(":")[2])
+        source = browser
+    elif p.suffix == ".txt" or p.exists():
         cookies = _cookies_from_file(p)
         source = str(p)
     else:
@@ -179,10 +231,29 @@ def session_ok(browser: str = "chrome") -> tuple[bool, str]:
     if r.status_code == 200:
         return True, "session ok"
     if r.status_code in (401, 403):
-        return False, f"session expired (HTTP {r.status_code}) — re-export {browser}"
+        fix = ("re-run `reels-scrap login`" if browser.startswith("instaloader:")
+               else f"re-export {browser}")
+        return False, f"session expired (HTTP {r.status_code}): {fix}"
     if r.status_code == 429:
         return False, "rate-limited (HTTP 429) — session may still be fine, retry later"
     return False, f"unexpected HTTP {r.status_code}"
+
+
+def auth_blockers(browser: str = "chrome") -> list[str]:
+    """Why a sync must not start yet. Empty list = go. Mirrors `local_gpu_blockers`.
+
+    A dead session does not fail *some* sources — it fails all of them, identically,
+    one wasted Instagram request each (measured 2026-09-08: 20 of 20 sources returned
+    "Exceeded 30 redirects.", 0 reels ingested, while logged out). Rate-limited counts
+    as a blocker too: more requests are the last thing a 429 needs.
+
+    `REELS_IGNORE_AUTH=1` overrides, for the case the probe is wrong and the sources
+    would have worked — the same escape hatch `REELS_IGNORE_GPU` gives the GPU guard.
+    """
+    if os.environ.get("REELS_IGNORE_AUTH"):
+        return []
+    ok, why = session_ok(browser)
+    return [] if ok else [why]
 
 
 def _fetch_items(

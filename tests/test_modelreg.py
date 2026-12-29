@@ -35,8 +35,22 @@ def test_status_marks_installed(monkeypatch, tmp_path):
 
 
 def test_installed_models_survives_no_ollama(monkeypatch):
+    monkeypatch.setattr(modelreg, "_INSTALLED", {})
     monkeypatch.setattr(modelreg.shutil, "which", lambda _: None)
     assert modelreg.installed_models() == set()   # everything reads as missing, no crash
+
+
+def test_installed_models_runs_ollama_list_once_per_ttl_and_pull_clears_it(monkeypatch):
+    calls = []
+    monkeypatch.setattr(modelreg, "_INSTALLED", {})
+    monkeypatch.setattr(modelreg, "_installed_models", lambda: calls.append(1) or {"a"})
+    assert modelreg.installed_models() == modelreg.installed_models() == {"a"}
+    assert len(calls) == 1
+    monkeypatch.setattr(modelreg.shutil, "which", lambda _: "ollama")
+    monkeypatch.setattr(modelreg, "_run", lambda cmd, timeout: (1, "bad tag"))
+    modelreg.pull(modelreg.ModelEntry(name="n", tag="n:1b"))
+    modelreg.installed_models()
+    assert len(calls) == 2                        # a pull, even a failed one, forgets the cache
 
 
 def test_modelfile_raises_context(tmp_path):

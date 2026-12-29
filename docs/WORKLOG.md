@@ -1,5 +1,77 @@
 # Worklog
 
+## 2026-12-27: no-login paths (PR #21, PR #22) and the 2027-01 plan
+
+Full log: [sessions/2026-12-27-plan-2027-01.md](sessions/2026-12-27-plan-2027-01.md).
+
+- PR #21 (COD-725): `auth.instaloader_session`, sync logs in with its own session. 152 tests.
+- PR #22 (COD-727): `import-export`, saved reels from the data export, no login; URL ingest stops on the first 429. 153 tests.
+- `docs/PLAN-2027-01.md` + `docs/features/`: J8, J6, E2, M8/M10/M11/M12 specced; COD-728 to COD-734 in Todo.
+- Finding: the dead-letter has never stored a reason, although the docs said so. J8 fixes it.
+
+## 2026-09-08 (later) — The session guard now stops the run (COD-177)
+
+The probe added in the P0 slice printed "every source will fail until this is fixed"
+and then called `poll_all()` anyway. This morning that cost 20 Instagram requests and
+20 identical `Exceeded 30 redirects.` lines to learn what the first line already said.
+
+`auth_blockers(browser)` in `ingest/collection.py`, shaped exactly like the existing
+`local_gpu_blockers(cfg)`: one probe, a list of human reasons, empty list means go, and
+`REELS_IGNORE_AUTH=1` overrides for when the probe is wrong. Both call sites use it —
+`cli/sources.py` raises `Exit(4)`, and the API's `_job` sets `_SYNC.error` and returns
+before starting, so the Sync tab reports the cause once rather than per source. A 429
+blocks too: more requests are the last thing a rate limit needs.
+
+**Verified live** against the currently dead cookie:
+
+```
+auth: network error: Exceeded 30 redirects.
+every source would fail the same way — re-export cookies.txt (see
+docs/INSTAGRAM-ACCESS.md), or REELS_IGNORE_AUTH=1 to run anyway
+exit=4
+```
+
+Zero source requests, against 20 this morning. **146 tests pass** (6 new, covering the
+helper, the 429 case, the override, and that the CLI exits 4 with `poll_all` never
+called), ruff clean on `src`/`tests`, `scrub-personal.py --check` clean, 0 broken links
+across 61 markdown files. Exit-code tables updated in `README.md`, `docs/USAGE.md`,
+`cli/README.md` and `CLAUDE.md` in the same commit.
+
+## 2026-09-08 — Dead session found by a real sync · README rewritten around `sync` · docs index, access guide, formatting pass
+
+**Ran a sync, and it failed the way the docs did not describe.** Local-GPU sync on
+`config-local.yaml`: GPU free (1.7/16 GB, 15 %, no foreign model), `reels-vision`
+resident, cookie probe **failed**, and all **20 of 20 sources** returned
+`Exceeded 30 redirects.` — 0 reels ingested. `cookies.txt` was 19.6 days old with a
+`sessionid` claiming expiry 2027-08-04; Instagram had invalidated it server-side, so
+the file's own timestamp proved nothing. Re-export is the fix.
+
+**Bug filed, not fixed (COD-177):** `cli/sources.py` prints "every source will fail
+until this is fixed" and then calls `poll_all()` anyway, producing the exact 20
+identical errors the probe exists to prevent and spending 20 Instagram requests while
+logged out. The GPU guard three lines above raises `Exit(3)`; this one returns nothing.
+
+**Docs (COD-176).** The README documented `reels-scrap run` on a Linux venv and never
+mentioned `sync`, `sources.json`, the local-GPU path, the GPU guard, the exit codes or
+the `--missing-vision` repair pass — i.e. it described a workflow nobody here uses.
+
+| File | Change |
+|---|---|
+| `README.md` | Rewritten around `sync`. Claude vs local comparison with the measured numbers, config-profile table, symptom table, three-layer privacy section, docs map |
+| `docs/INSTAGRAM-ACCESS.md` | **New.** Four session approaches compared by blast radius, export steps, hardening checklist (permissions, cloud-sync folders, backups, rotation), the expiry symptom and what it means |
+| `docs/README.md` | **New.** Index by task, per-doc "what it answers", the code-level `change → file` maps, a *how decisions get made* section, the two open owner decisions, external resources, house style |
+| `docs/USAGE.md` | Corrected against `--help` and the real defaults (`ocr: false`, `whisper_model: large-v3`, `vision_local.*`, exit codes). Added every sync flag and the research commands |
+| `docs/PRIVACY.md` | New "ignoring your own files" procedure — rule in the same edit, ignore the copies, `git check-ignore -v`, `git rm --cached`, rotate what was pushed |
+| `docs/SETUP.md` | `.venv-win`/`PYTHONUTF8` note, link to the access guide, See-also footer |
+| 5 superseded docs | Banner naming what replaced them (`SUMMARY`, `TICKETS`, `PROJECT-STATUS`, `BACKLOG`, `BACKLOG-50`) |
+| 22 docs | `See also` footers, so no page is a dead end |
+
+**Verified:** 140 tests pass · `scrub-personal.py --check` → `0 file(s) would be
+scrubbed` (it caught a real collection name I had pasted into the new access doc from
+the sync output — stand-in now) · a link check over all 95 markdown files reports **0
+broken relative links** · ruff reports 2 pre-existing `RUF100` in `app.py`, untouched
+by this branch.
+
 ## 2026-07-11 23:30 — Finish extraction · UI (cards/Back/date/collection/Reader) · claude-only default · dual vision backend (local Kimi-VL) · backlogs
 
 **Session span:** 2026-07-09 → 2026-07-11. Driven entirely from Claude Code.
@@ -646,3 +718,8 @@ in history, personal collection names scrubbed from 14 tracked files +
 Model-provenance badges everywhere, per-reel local-vs-cloud diff in the reader, and
 **collection tags on every reel** (`front-end`, `topic-books`, `ai` — the tags you
 actually think in, as opposed to `educational`). Documented, not started.
+
+## See also
+
+- [../STATUS.md](../STATUS.md) — where work stopped and what is next
+- [README.md](README.md) — the documentation index

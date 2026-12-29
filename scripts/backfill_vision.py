@@ -27,7 +27,7 @@ from reels_scrap.models import Reel
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="config-deep.yaml")
+    ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--all", action="store_true", help="re-vision even reels that already have tags")
     ap.add_argument("--slug", default="", help="limit to one collection manifest")
     ap.add_argument("--workers", type=int, default=1,

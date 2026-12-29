@@ -55,8 +55,12 @@ Two readings, both true:
   coordinate so a few pixels of jitter does not split a row, and the prompt no
   longer calls the block "unordered". Unit tests cover the sort; **the A/B that
   would show whether it removes the 0.5 facts/reel has not been run.**
-  It is blocked on this machine, not merely undone: easyocr cannot import here —
+  It is blocked on this machine, not merely undone: easyocr cannot import here:
   `ImportError: DLL load failed while importing _flapack: An Application Control
-  policy has blocked this file` — so the 23 reels carrying `ocr_text` cannot be
+  policy has blocked this file` so the 23 reels carrying `ocr_text` cannot be
   re-OCR'd into the new order, and re-running `--blank ocr` would just re-measure
   the old ordering. Needs a box where easyocr loads.
+## See also
+
+- [CAPTION-ABLATION-2026-08-20.md](CAPTION-ABLATION-2026-08-20.md) — the sibling measurement
+- [../../src/reels_scrap/extract/README.md](../../src/reels_scrap/extract/README.md) — the stage and its cap

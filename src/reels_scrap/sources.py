@@ -40,8 +40,9 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urlparse
 
-from .collections import Manifest, parse_collection_url, save_manifest, slugify
+from .collections import Manifest, parse_collection_url, slugify
 from .config import Config
+from .deadletter import REASON_CHARS, failed_entries
 from .observability import log
 
 DEFAULT_SOURCES_FILE = "sources.json"
@@ -126,78 +127,6 @@ def _reel_ids_from_urls(urls: list[str]) -> list[str]:
     return [u.rstrip("/").rsplit("/", 1)[-1] for u in urls]
 
 
-def _profile_username(url: str) -> str:
-    """Pull the handle from a profile URL: .../instagram.com/some_creator/ -> some_creator."""
-    import re
-
-    m = re.search(r"instagram\.com/([^/?#]+)", url)
-    return (m.group(1) if m else url).strip("/@")
-
-
-def _enumerate_profile(username: str, limit: int, browser: str = "chrome") -> list[str]:
-    """List a public profile's video-reel URLs via the web API + your browser session.
-
-    Anonymous access is 403-blocked by IG, so this reuses your logged-in cookies (the
-    same approach as saved collections). Scraping another account is a ToS gray area —
-    use sparingly. Raises on network/blocked responses; the caller records it as error.
-    """
-    import time
-
-    import requests
-
-    from .ingest.collection import IG_APP_ID, UA, _ig_cookies
-
-    cookies = _ig_cookies(browser)
-    s = requests.Session()
-    s.cookies.update(cookies)
-    s.headers.update({
-        "User-Agent": UA, "X-IG-App-ID": IG_APP_ID,
-        "X-CSRFToken": cookies.get("csrftoken", ""),
-        "X-Requested-With": "XMLHttpRequest", "Referer": "https://www.instagram.com/",
-    })
-    # 1. resolve username -> numeric user id
-    # 429 is IG throttling, not a broken source — back off and try again a couple
-    # of times before giving up for this run. Never parallelise these calls.
-    for attempt in range(3):
-        r = s.get("https://www.instagram.com/api/v1/users/web_profile_info/",
-                  params={"username": username}, timeout=30)
-        if r.status_code != 429:
-            break
-        if attempt < 2:
-            wait = 30 * (attempt + 1)
-            log.warning("profile %s rate-limited (429) — waiting %ds", username, wait)
-            time.sleep(wait)
-    if r.status_code == 429:
-        raise RateLimited(f"profile lookup rate-limited (429) for {username!r}")
-    if r.status_code != 200:
-        raise RuntimeError(f"profile lookup HTTP {r.status_code} for {username!r}")
-    uid = r.json()["data"]["user"]["id"]
-
-    # 2. page the user feed, keep video reels only
-    urls: list[str] = []
-    seen: set[str] = set()
-    max_id: str | None = None
-    while len(urls) < limit:
-        params = {"count": 33}
-        if max_id:
-            params["max_id"] = max_id
-        fr = s.get(f"https://www.instagram.com/api/v1/feed/user/{uid}/", params=params, timeout=30)
-        if fr.status_code != 200:
-            raise RuntimeError(f"profile feed HTTP {fr.status_code} for {username!r}")
-        data = fr.json()
-        for it in data.get("items", []):
-            m = it.get("media", it)
-            code = m.get("code")
-            if code and code not in seen and m.get("media_type") == 2:  # 2 = video
-                seen.add(code)
-                urls.append(f"https://www.instagram.com/reel/{code}/")
-        if not data.get("more_available") or not data.get("next_max_id"):
-            break
-        max_id = data["next_max_id"]
-        time.sleep(1.0)
-    return urls[:limit]
-
-
 def enumerate_source(src: Source, browser: str = "chrome") -> list[str]:
     """Current reel URLs for a source, newest-first (as IG returns them)."""
     if src.type in {"collection", "saved"}:
@@ -209,6 +138,8 @@ def enumerate_source(src: Source, browser: str = "chrome") -> list[str]:
             return fetch_saved_feed(browser=browser, limit=src.limit)
         return fetch_collection(src.url, browser=browser, limit=src.limit)
     if src.type == "profile":
+        from .ingest.profile import _enumerate_profile, _profile_username
+
         return _enumerate_profile(_profile_username(src.url), src.limit, browser=browser)
     if src.type == "urls":
         from .ingest import read_urls_file
@@ -247,6 +178,7 @@ class SourceResult:
     rate_limited: bool = False   # 429: transient, retry next run — not a real failure
     new_ids: list[str] = field(default_factory=list)
     failed_ids: list[str] = field(default_factory=list)  # ingested-this-run → dead-letter
+    failed: dict[str, dict] = field(default_factory=dict)  # failed id -> {reason, url}
 
 
 # ── text sources (RSS / arXiv / GitHub) ──────────────────────────────────────
@@ -254,6 +186,7 @@ def poll_text_source(
     cfg: Config,
     src: Source,
     build_docs: bool = True,
+    rebuild_docs: bool = False,
     run_date: str | None = None,
     dead: set[str] | None = None,
 ) -> SourceResult:
@@ -262,7 +195,7 @@ def poll_text_source(
     No yt-dlp, no frame vision — records carry their own text and route to
     `extract.text_summary`. Shares the reel dedup / manifest / dead-letter shape.
     """
-    from .docs import build_collection_doc
+    from .docs import save_collection
     from .extract import extract_all
     from .ingest.feeds import fetch_feed_records
 
@@ -291,15 +224,13 @@ def poll_text_source(
         except Exception as ex:
             log.error("text extract failed %s: %s", r.id, ex)
             res.failed_ids.append(r.id)
+            res.failed[r.id] = {"reason": str(ex), "url": r.url}
 
     m = Manifest(
         slug=src.slug, title=src.name.replace("-", " ").title(), id="",
         url=src.url, reel_ids=all_ids, updated=run_date or date.today().isoformat(),
     )
-    save_manifest(cfg.output_dir, m)
-    if build_docs:
-        doc, _ = build_collection_doc(cfg, m)
-        res.doc = str(doc)
+    res.doc = str(save_collection(cfg, m, build_docs, rebuild_docs or res.ingested > 0) or "")
     return res
 
 
@@ -310,6 +241,7 @@ def poll_source(
     config_path: str,
     browser: str = "chrome",
     build_docs: bool = True,
+    rebuild_docs: bool = False,
     run_date: str | None = None,
     dead: set[str] | None = None,
 ) -> SourceResult:
@@ -324,10 +256,10 @@ def poll_source(
 
     # text sources take a wholly different path (no download / no frame vision)
     if src.type in TEXT_TYPES:
-        return poll_text_source(cfg, src, build_docs=build_docs,
+        return poll_text_source(cfg, src, build_docs=build_docs, rebuild_docs=rebuild_docs,
                                 run_date=run_date, dead=dead)
 
-    from .docs import build_collection_doc
+    from .docs import save_collection
     from .pipeline import run_pipeline
 
     dead = dead or set()
@@ -363,15 +295,20 @@ def poll_source(
         cfg.source.type = "urls"
         cfg.source.urls_file = str(urls_file)
         cfg.source.resume = True
-        _reels, _ = run_pipeline(cfg, config_path,
+        _reels, report = run_pipeline(cfg, config_path,
                                 progress=lambda s, c, t, m: log.info("[%s] %s", s, m),
                                 refresh_index=False)  # once for the whole sync, in poll_all
         # count what actually landed; anything that didn't → dead-letter
         landed = pool_ids(cfg.data_dir)
         res.ingested = sum(1 for i, _ in new_pairs if i in landed)
-        res.failed_ids = [i for i, _ in new_pairs if i not in landed]
+        for i, u in new_pairs:
+            if i not in landed:
+                o = report and report.reels.get(i)
+                why = (o and o.errors.get("ingest")) or "not downloaded, no error reported"
+                res.failed[i] = {"reason": why, "url": u}
+        res.failed_ids = list(res.failed)
 
-    # refresh membership manifest (full current list) + doc, even if nothing new
+    # refresh membership manifest (full current list); the doc only if it would change
     cid = ""
     try:
         _slug, cid = parse_collection_url(src.url)
@@ -385,10 +322,7 @@ def poll_source(
         reel_ids=all_ids,
         updated=run_date or date.today().isoformat(),
     )
-    save_manifest(cfg.output_dir, m)
-    if build_docs:
-        doc, _ = build_collection_doc(cfg, m)
-        res.doc = str(doc)
+    res.doc = str(save_collection(cfg, m, build_docs, rebuild_docs or res.ingested > 0) or "")
     return res
 
 
@@ -418,12 +352,14 @@ def poll_all(
     run_date: str | None = None,
     retry_failed: bool = False,
     only: list[str] | None = None,
+    rebuild_docs: bool = False,
 ) -> list[SourceResult]:
     """Sync every enabled source, then rebuild the master index. Records state.
 
     `retry_failed` clears each source's dead-letter set so previously-failed ids
     (e.g. transient rate-limits) are attempted again this run.
     `only` limits the run to sources whose name is in the list (still must be enabled).
+    `rebuild_docs` re-renders every collection doc, changed or not.
     """
     from .docs import build_master_index
 
@@ -447,17 +383,19 @@ def poll_all(
     results: list[SourceResult] = []
     for src in sources:
         prev = state.get(src.name, {})
-        dead = set() if retry_failed else set(prev.get("failed_ids", []))
+        dismissed = set(prev.get("dismissed", []))
+        dead = (set() if retry_failed else set(prev.get("failed_ids", []))) | dismissed
 
-        res = poll_source(cfg, src, config_path, browser=browser,
-                          build_docs=build_docs, run_date=run_date, dead=dead)
+        res = poll_source(cfg, src, config_path, browser=browser, build_docs=build_docs,
+                          rebuild_docs=rebuild_docs, run_date=run_date, dead=dead)
         results.append(res)
 
         seen = set(prev.get("cumulative_seen", []))
         seen.update(res.new_ids)
         # dead-letter carries forward, plus anything that failed this run
-        all_dead = (set() if retry_failed else set(prev.get("failed_ids", [])))
-        all_dead.update(res.failed_ids)
+        failed = {} if retry_failed else failed_entries(prev)
+        for i, f in res.failed.items():
+            failed[i] = {**f, "reason": f["reason"][:REASON_CHARS], "at": run_date}
         state[src.name] = {
             "last_run": run_date,
             "runs": prev.get("runs", 0) + 1,
@@ -465,7 +403,9 @@ def poll_all(
             "last_new": res.new,
             "last_ingested": res.ingested,
             "cumulative_seen": sorted(seen),
-            "failed_ids": sorted(all_dead),
+            "failed_ids": sorted(failed),
+            "failed": dict(sorted(failed.items())),
+            "dismissed": sorted(dismissed),
             "error": res.error,
         }
 

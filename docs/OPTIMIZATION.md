@@ -17,7 +17,7 @@ the CLI's own system prompt + tool schemas + cache ride along every call. It als
 | **Frame caching** (`sample_frames`) | reuse sampled frames on re-extract/backfill → no repeat ffmpeg |
 | **`extract.max_frames`** (default 6, was 8) | fewer image reads per reel → faster + cheaper; set 4 for max speed |
 | **Sequential claude-cli** (concurrency 1) | reliable — parallel claude-cli throttles (baked into defaults) |
-| **`sync --claude-only` / `config-claude.yaml`** | skip CPU whisper/OCR → big wall-clock win |
+| **`sync --claude-only`** | skip CPU whisper/OCR → big wall-clock win |
 | **API backend auto-detect** (backfill) | if `ANTHROPIC_API_KEY` set → inline images, **~15× fewer tokens** + real parallelism |
 
 ## The big win: API backend
@@ -28,7 +28,7 @@ overhead (~2–4k tokens/reel vs 60k+) **and** it parallelizes safely.
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-...
 # auto-picks api when the key is present, runs 5 in parallel:
-python scripts/backfill_vision.py --config config-claude.yaml --backend auto --workers 5
+python scripts/backfill_vision.py --config config.yaml --backend auto --workers 5
 ```
 
 Rough per-reel cost: claude-cli ≈ 60–80k in / 1–2k out (subscription, "free" but slow +
@@ -78,3 +78,10 @@ free-but-slow, so there levers 2+3 mainly buy **speed**; on API they buy **cost*
 - **Skip re-work**: backfill skips reels that already have tags (idempotent).
 - **Privacy note**: api and claude-cli both send frames to Anthropic — the one egress
   point. `extract.vision: false` for a fully local run (see `docs/PRIVACY.md`).
+
+## See also
+
+- [SCALING.md](SCALING.md) — throughput, not cost
+- [research/COSTS.md](research/COSTS.md) — where every cost figure is produced
+- [LOCAL-VISION.md](LOCAL-VISION.md) — the $0 path
+- [USAGE.md](USAGE.md#extract--which-extractors-run) — the knobs named here

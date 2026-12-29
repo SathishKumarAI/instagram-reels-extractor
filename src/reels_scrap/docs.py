@@ -13,13 +13,16 @@ works even when the extraction environment isn't installed.
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import date
+from itertools import islice
 from pathlib import Path
 
 from .collections import (
     Manifest,
     collections_dir,
     list_manifests,
+    load_manifest,
     save_manifest,
 )
 from .config import Config
@@ -64,12 +67,42 @@ def build_collection_doc(cfg: Config, m: Manifest) -> tuple[Path, int]:
     return out, len(reels)
 
 
+def save_collection(cfg: Config, m: Manifest, build: bool = True, force: bool = False) -> Path | None:
+    """Write a sync's manifest, and re-render its doc only when the doc would change.
+
+    The doc is a function of the manifest (less its `updated` stamp) and the records
+    in it. With the same manifest, no member record newer than the doc, and no `force`
+    (sync passes it when it ingested a reel, or for `--rebuild-docs`), the doc on disk
+    is already this render: writing it again was ~100 MB per sync (audit 2026-09-08 #13).
+    """
+    # shortcut: a `--no-docs` sync that changed membership leaves a stale doc that the
+    # next sync skips; `sync --rebuild-docs` fixes it.
+    try:
+        prev = load_manifest(cfg.output_dir, m.slug)
+    except (json.JSONDecodeError, TypeError):
+        prev = None   # a broken manifest is overwritten below, as before
+    save_manifest(cfg.output_dir, m)
+    if not build:
+        return None
+    out = collections_dir(cfg.output_dir) / f"{m.slug}.html"
+    if not force and out.exists() and prev and replace(prev, updated=m.updated) == m:
+        built = out.stat().st_mtime
+        # a record re-saved since (a repair pass, a reel another source just landed)
+        paths = (cfg.data_dir / f"{i}.json" for i in m.reel_ids)
+        if not any(p.exists() and p.stat().st_mtime > built for p in paths):
+            return out
+    return build_collection_doc(cfg, m)[0]
+
+
 def build_master_index(cfg: Config) -> Path:
     """Render index.html across every manifest (with up to 3 thumbnails each)."""
     cards = []
     for m in list_manifests(cfg.output_dir):
         thumbs = []
-        for rec in load_records(cfg.data_dir, m.reel_ids)[:3]:
+        # the first 3 records that load, read lazily: loading all of them to keep 3
+        # was 727 reads for 54 records (audit 2026-09-08 #11)
+        loaded = (r for r in (_load_record(cfg.data_dir, i) for i in m.reel_ids) if r)
+        for rec in islice(loaded, 3):
             uri = data_uri(cfg.data_dir / (rec.get("thumbnail_path") or "")) if rec.get("thumbnail_path") else None
             if uri:
                 thumbs.append(uri)

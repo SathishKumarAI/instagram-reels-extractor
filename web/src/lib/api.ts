@@ -22,6 +22,12 @@ export interface ReelSummary {
   starred: boolean;
   read: boolean;
   archived: boolean;
+  /** the owner's hand tags (annotations.json), never model output */
+  hand_tags: string[];
+  /** thin | ok | rich, decided once in api/deps.py:quality */
+  quality: "thin" | "ok" | "rich" | "";
+  /** the counts behind it, for the badge tooltip */
+  quality_why: string;
 }
 
 export interface SavedView {
@@ -36,6 +42,15 @@ export interface CategoryStat {
   tokens_out: number;
   cost_usd: number;
 }
+/** One row per tokens.model. "(no provenance)" = records written before it existed. */
+export interface ModelStat {
+  model: string;
+  backend: string;
+  reels: number;
+  tokens_in: number;
+  tokens_out: number;
+  cost_usd: number;
+}
 export interface Stats {
   total_reels: number;
   tokens_in: number;
@@ -43,6 +58,7 @@ export interface Stats {
   cost_usd: number;
   cost_note: string;
   categories: CategoryStat[];
+  by_model: ModelStat[];
   top_tags: [string, number][];
 }
 
@@ -65,7 +81,7 @@ export interface ReelDetail extends ReelSummary {
   video_path: string | null;
   pdf_path: string | null;
   tokens: { input?: number; output?: number; backend?: string; model?: string };
-  annotation: { note?: string; starred?: boolean; read?: boolean; archived?: boolean };
+  annotation: { note?: string; starred?: boolean; read?: boolean; archived?: boolean; tags?: string[] };
 }
 
 export interface TopicReel {
@@ -161,9 +177,19 @@ export interface Source {
   reels?: number | null;
 }
 
+/** The message a failed call shows: FastAPI's `detail` when it sent one, else the body. */
+async function failure(r: Response): Promise<Error> {
+  const body = await r.text();
+  try {
+    const d = JSON.parse(body).detail;
+    if (typeof d === "string") return new Error(d);
+  } catch { /* not JSON: fall through */ }
+  return new Error(`${r.status}: ${body.slice(0, 200)}`);
+}
+
 async function get<T>(url: string): Promise<T> {
   const r = await fetch(url);
-  if (!r.ok) throw new Error(`${r.status}: ${(await r.text()).slice(0, 200)}`);
+  if (!r.ok) throw await failure(r);
   return r.json();
 }
 
@@ -173,7 +199,7 @@ async function post<T>(url: string, body?: unknown): Promise<T> {
     headers: { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!r.ok) throw new Error(`${r.status}: ${(await r.text()).slice(0, 200)}`);
+  if (!r.ok) throw await failure(r);
   return r.json();
 }
 
@@ -185,6 +211,31 @@ export interface VisionProfile {
   model: string;
   installed: boolean;
   notes: string;
+}
+
+/** One CHANGELOG.md section, parsed by `src/reels_scrap/changelog.py`. */
+export interface ChangelogSection { title: string; header: string[]; rows: string[][]; text: string[] }
+export interface VersionInfo {
+  version: string;
+  changelog: { version: string; date: string; intro: string[]; sections: ChangelogSection[] } | null;
+}
+
+/** `GET /api/health` (never `deep=true` from the UI: that probes Instagram). Each
+ *  check has `ok` and its own readings: disk `free_gb`, search_index `indexed`,
+ *  `not_indexed`, `age_hours`, cookies `age_days`, local_vision `url`, `error`. */
+export interface Health {
+  ok: boolean;
+  reels: number;
+  checks: Record<string, { ok: boolean } & Record<string, unknown>>;
+}
+
+/** A reel a sync could not ingest. `reason` is the first 300 chars of the error. */
+export interface DeadReel {
+  source: string;
+  id: string;
+  reason: string;
+  url: string;
+  at: string;
 }
 
 export interface SyncSourceState {
@@ -316,13 +367,15 @@ export const api = {
   knowledge: () => get<Knowledge>("/api/knowledge"),
   search: (q: string, k = 8) =>
     get<SearchHit[]>(`/api/search?q=${encodeURIComponent(q)}&k=${k}`),
-  chat: async (question: string, history: { role: string; content: string }[] = []) => {
+  // `signal` lets Stop end the wait; the server finishes its run anyway (G10)
+  chat: async (question: string, history: { role: string; content: string }[] = [], signal?: AbortSignal) => {
     const r = await fetch("/api/chat", {
       method: "POST",
+      signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, history, k: 8 }),
     });
-    if (!r.ok) throw new Error(`${r.status}: ${(await r.text()).slice(0, 200)}`);
+    if (!r.ok) throw await failure(r);
     return (await r.json()) as Answer;
   },
   media: (id: string, kind: "thumbnail" | "video" | "pdf") =>
@@ -341,6 +394,15 @@ export const api = {
   // any profile name from /api/profiles, not just the three original backends
   sync: (backend: string, only?: string[]) => post<SyncStatus>("/api/sync", { backend, only }),
   syncStatus: () => get<SyncStatus>("/api/sync/status"),
+  deadLetter: () => get<DeadReel[]>("/api/dead-letter"),
+  version: () => get<VersionInfo>("/api/version"),
+  health: () => get<Health>("/api/health"),
+  retryDead: (source: string, id: string) =>
+    post<{ ok: boolean; id: string; reason?: string }>(
+      `/api/dead-letter/${encodeURIComponent(source)}/${encodeURIComponent(id)}/retry`),
+  dismissDead: (source: string, id: string) =>
+    post<{ dismissed: string }>(
+      `/api/dead-letter/${encodeURIComponent(source)}/${encodeURIComponent(id)}/dismiss`),
   profiles: () => get<VisionProfile[]>("/api/profiles"),
   // profile names, not the three fixed backends — any installed model can be an arm
   // read-only: diffs what is stored. `compare` below re-runs the models and costs money.
@@ -348,14 +410,23 @@ export const api = {
     get<VariantsDiff>(`/api/reels/${id}/variants/diff?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`),
   compare: (id: string, backends: string[] = ["claude-cli", "local"]) =>
     post<CompareResult>(`/api/reels/${id}/compare`, { backends }),
+  // swaps a stored variant in as the record; the old record becomes a variant
+  promote: (id: string, variant: string) =>
+    post<{ reel_id: string; promoted: string; previous: string }>(`/api/reels/${id}/promote`, { variant }),
   scoreboard: () => get<Scoreboard>("/api/compare/scoreboard"),
   compareBatch: (n: number, backends: string[] = ["claude-cli", "local"]) =>
     post<BatchStatus>("/api/compare/batch", { n, backends, only_missing: true }),
   compareStatus: () => get<BatchStatus>("/api/compare/status"),
   compareCancel: () => post<BatchStatus>("/api/compare/cancel"),
-  annotate: (id: string, patch: Record<string, boolean | string>) =>
+  annotate: (id: string, patch: Record<string, boolean | string | string[]>) =>
     post(`/api/reels/${id}/annotate`, patch),
   ingestUrl: (url: string) => post<{ accepted: string; note: string }>("/api/ingest", { url }),
+  // raw bytes, not multipart: the API reads the body as-is
+  importExport: async (file: File): Promise<{ found: number; note: string }> => {
+    const r = await fetch("/api/import-export", { method: "POST", body: file });
+    if (!r.ok) throw await failure(r);
+    return r.json();
+  },
   renameTag: (from: string, to: string) =>
     post<{ reels_updated: number }>("/api/tags/rename", { from, to }),
   views: () => get<SavedView[]>("/api/views"),

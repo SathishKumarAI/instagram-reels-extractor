@@ -6,10 +6,12 @@ Read this table instead of the code.
 |---|---|
 | `run`, `ingest-cmd`, `extract-cmd`, `render-cmd`, `collection`, `fetch-collection`, `consolidate` | `pipeline.py` |
 | `index`, `search`, `knowledge`, `ask` | `corpus.py` |
-| `add-source`, `list-sources`, `sync`, `discover`, `login` | `sources.py` |
+| `add-source`, `list-sources`, `sync`, `discover`, `login`, `import-export` | `sources.py` |
 | `bench sample|run|report`, `models list|pull` | `bench.py` |
 | `serve` | `serve.py` |
-| Console, `load_reels`, `open_in_browser`, `browser_spec` | `common.py` |
+| `backup` (snapshot, `--list`, `--verify`) | `backup.py`; the work is in `../backup.py` |
+| Console, `open_in_browser`; `load_reels` is re-exported from `../corpus.py` (the one cached loader) | `common.py` |
+| Which Instagram auth a run uses (`browser_spec`) | `../ingest/collection.py` |
 | Which modules are registered, and in what order | `__init__.py` |
 
 ## Rules that keep the table true
@@ -27,7 +29,11 @@ Read this table instead of the code.
 ## Traps
 
 - **`sync` runs two guards before spending an Instagram request** — GPU busy, and a
-  cookie probe. Both exist because the failure they catch is expensive and looks
+  session probe. Both exist because the failure they catch is expensive and looks
   like something else (240s timeouts per reel; 20 identical source errors).
-- Exit codes are load-bearing: **3** means the GPU was busy or contended, **2** an
-  invalid flag, **1** nothing to do. The scheduled sync distinguishes them.
+  **Both stop the run** (`Exit(3)` / `Exit(4)`); the probe used to only warn, which
+  produced exactly the 20 identical errors it exists to prevent. Overrides:
+  `REELS_IGNORE_GPU=1`, `REELS_IGNORE_AUTH=1`.
+- Exit codes are load-bearing: **4** means the Instagram session is unusable,
+  **3** the GPU was busy or contended, **2** an invalid flag, **1** nothing to do.
+  The scheduled sync distinguishes them.

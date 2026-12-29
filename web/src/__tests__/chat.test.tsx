@@ -1,12 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import ResearchChat from "../views/ResearchChat";
+import ResearchChat from "../views/archive/ResearchChat";
 import { fmtNum } from "../lib/utils";
 
 describe("ResearchChat", () => {
   it("renders the empty-state prompt", () => {
     render(<ResearchChat />);
-    expect(screen.getByText(/Research Chat/i)).toBeDefined();
+    // the title lives in the shell header now; the page keeps its subtitle and prompt
+    expect(screen.getByText(/answers cite their sources/i)).toBeDefined();
+    expect(screen.getByText(/Try:/)).toBeDefined();
     expect(screen.getByPlaceholderText(/Ask a research question/i)).toBeDefined();
   });
 });
