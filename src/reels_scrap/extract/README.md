@@ -1,16 +1,16 @@
-# extract/ — a downloaded reel becomes a typed record
+# extract/ - a downloaded reel becomes a typed record
 
 Read this table instead of the code.
 
 | Change | File |
 |---|---|
-| What the model is **told** — schema, field rules, per-backend nudges | `prompts.py` |
+| What the model is **told**: schema, field rules, per-backend nudges | `prompts.py` |
 | What the caption/transcript **look like** in the message (trimming, hashtags) | `prompts.py` |
-| Reading the model's answer — JSON salvage, tags, facts, fragments | `normalise.py` |
+| Reading the model's answer: JSON salvage, tags, facts, fragments | `normalise.py` |
 | Which backend runs, retries, GPU-contention bail-out, provenance | `vision.py` |
 | Frame sampling and caching | `frames.py` |
 | Whisper transcript | `transcript.py` |
-| Text-only records (RSS/arXiv/GitHub — no video) | `text_summary.py` |
+| Text-only records (RSS/arXiv/GitHub, no video) | `text_summary.py` |
 | easyocr over frames | `ocr.py` |
 | Stage order and which stages are optional | `__init__.py` |
 
@@ -26,7 +26,7 @@ Read this table instead of the code.
   (`backend`, `model`).
 - `LOCAL_NUDGE` goes to the local backend only. A 7B reads "3-8 facts" as "3";
   Claude already fills the schema and a shorter prompt is a cheaper prompt.
-- Heavy imports (`requests`, `anthropic`, `easyocr`) stay inside functions — a
+- Heavy imports (`requests`, `anthropic`, `easyocr`) stay inside functions: a
   missing optional dep degrades one feature, never the run.
 
 ## Traps

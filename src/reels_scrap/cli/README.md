@@ -1,4 +1,4 @@
-# cli/ — one file per command group
+# cli/ - one file per command group
 
 Read this table instead of the code.
 
@@ -18,17 +18,17 @@ Read this table instead of the code.
 
 - Each module exposes `register(app)` and declares its commands **inside** it.
   Typer derives the command name from the function name, so a moved function
-  keeps its CLI name — `extract_cmd` is `extract-cmd` wherever it lives.
+  keeps its CLI name: `extract_cmd` is `extract-cmd` wherever it lives.
 - `__main__.py` exists so `python -m reels_scrap.cli …` keeps working. That is the
   form CLAUDE.md, the scheduled tasks and every runbook use; a package without it
   fails with "cannot be directly executed".
 - Heavy imports stay inside the command body. `--help` must not import torch.
 - The stdout UTF-8 reconfigure lives at the top of `common.py`, before `Console()`
-  is built — on Windows the ✓/✗ marks and any emoji caption kill a cp1252 stream.
+  is built: on Windows the ✓/✗ marks and any emoji caption kill a cp1252 stream.
 
 ## Traps
 
-- **`sync` runs two guards before spending an Instagram request** — GPU busy, and a
+- **`sync` runs two guards before spending an Instagram request**: GPU busy, and a
   session probe. Both exist because the failure they catch is expensive and looks
   like something else (240s timeouts per reel; 20 identical source errors).
   **Both stop the run** (`Exit(3)` / `Exit(4)`); the probe used to only warn, which
