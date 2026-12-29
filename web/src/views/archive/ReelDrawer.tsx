@@ -82,13 +82,13 @@ export function ReelDrawer({ id, onClose, onHandTags }: {
               <div className="flex flex-wrap items-center gap-1.5">
                 <Hash size={13} className="text-muted" />
                 {r.tags.map((t) => (
-                  <span key={t} className="rounded bg-surface0 px-2 py-0.5 text-xs text-subtext">#{t}</span>
+                  <span key={t} className="rounded bg-surface0 px-2 py-0.5 text-sm text-subtext">#{t}</span>
                 ))}
               </div>
             )}
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-muted">Your tags</span>
+              <span className="text-sm text-muted">Your tags</span>
               <HandTags key={id} id={id} initial={r.annotation?.tags ?? []} onChange={onHandTags}
                 onPick={(t) => setParams({ hand_tag: t })} />
             </div>
@@ -108,7 +108,7 @@ export function ReelDrawer({ id, onClose, onHandTags }: {
                   <tbody>
                     {r.facts.map((f, i) => (
                       <tr key={i} className="border-b border-surface0/50">
-                        <td className="py-1.5 pr-3 align-top font-mono text-xs text-peach">
+                        <td className="py-1.5 pr-3 align-top font-mono text-sm text-peach">
                           {f.timestamp != null ? `${f.timestamp}s` : "—"}
                         </td>
                         <td className="py-1.5 text-subtext">{f.text}</td>
@@ -140,7 +140,7 @@ export function ReelDrawer({ id, onClose, onHandTags }: {
               <Section title="On-screen text">
                 <div className="flex flex-wrap gap-1.5">
                   {r.ocr_text.slice(0, 60).map((t, i) => (
-                    <span key={i} className="rounded bg-surface0 px-1.5 py-0.5 text-xs text-subtext">{t}</span>
+                    <span key={i} className="rounded bg-surface0 px-1.5 py-0.5 text-sm text-subtext">{t}</span>
                   ))}
                 </div>
               </Section>
@@ -178,7 +178,7 @@ function CopyBtn({ text, label }: { text: string; label?: string }) {
     }).catch(() => {});
   };
   return (
-    <button onClick={copy} title="Copy" className="inline-flex items-center gap-1 text-xs text-muted hover:text-accent">
+    <button onClick={copy} title="Copy" className="inline-flex items-center gap-1 text-sm text-muted hover:text-accent">
       {done ? <Check size={12} /> : <Copy size={12} />}{label && <span>{label}</span>}
     </button>
   );
@@ -211,7 +211,7 @@ function NoteBox({ id, initial }: { id: string; initial: string }) {
         placeholder="Your notes (auto-saves on blur)…"
         className="min-h-[70px] w-full rounded-md border border-surface0 bg-base p-2 text-sm text-text"
       />
-      <div className="mt-1 text-xs text-muted">{saved ? "saved" : "editing…"}</div>
+      <div className="mt-1 text-sm text-muted">{saved ? "saved" : "editing…"}</div>
     </div>
   );
 }

@@ -31,7 +31,7 @@ export default function KanbanPage() {
           <div key={c.key} className="rounded-lg border border-surface0 bg-mantle/40 p-3">
             <div className="mb-3 flex items-center gap-2">
               <Badge variant="genre">{c.label}</Badge>
-              <span className="text-xs text-muted">{cols[c.key].length}</span>
+              <span className="text-sm text-muted">{cols[c.key].length}</span>
             </div>
             <div className="space-y-2">
               {cols[c.key].slice(0, 60).map((r) => (
@@ -39,7 +39,7 @@ export default function KanbanPage() {
                   <button onClick={() => nav(`/reels?focus=${r.id}`)}
                     className="line-clamp-2 text-left text-sm text-text hover:text-accent">{r.title}</button>
                   <div className="mt-1 flex items-center gap-1 text-muted">
-                    <span className="mr-auto truncate text-xs">{r.author}</span>
+                    <span className="mr-auto truncate text-sm">{r.author}</span>
                     <button title="Star" onClick={() => set(r.id, "starred", !r.starred)}
                       className={r.starred ? "text-yellow" : "hover:text-yellow"}>
                       <Star size={13} fill={r.starred ? "currentColor" : "none"} />

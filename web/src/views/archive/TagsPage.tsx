@@ -116,7 +116,7 @@ export default function TagsPage({ onPick }: { onPick?: (tag: string) => void } 
           <option value="alpha">A→Z</option>
         </Select>
       </div>
-      {msg && <p className="mb-3 text-xs text-green">{msg}</p>}
+      {msg && <p className="mb-3 text-sm text-green">{msg}</p>}
 
       {/* review */}
       <div className="flex flex-wrap gap-2">

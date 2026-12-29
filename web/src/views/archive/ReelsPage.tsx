@@ -276,7 +276,7 @@ export default function ReelsPage() {
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted">Views:</span>
         {views.map((v) => (
-          <span key={v.name} className="inline-flex items-center rounded-full bg-surface0 text-xs text-subtext">
+          <span key={v.name} className="inline-flex items-center rounded-full bg-surface0 text-sm text-subtext">
             <button onClick={() => applyView(v)} className="rounded-l-full py-1 pl-3 pr-1 hover:bg-mauve/20 hover:text-accent">
               {v.name}
             </button>
@@ -316,9 +316,9 @@ export default function ReelsPage() {
           <section key={cat}>
             <div className="mb-3 flex items-center gap-2 border-b border-surface0 pb-2">
               <Badge variant="genre" className="capitalize">{cat}</Badge>
-              <span className="text-xs text-muted">{items.length} reels</span>
+              <span className="text-sm text-muted">{items.length} reels</span>
               {tk && tk.in + tk.out > 0 && (
-                <span className="inline-flex items-center gap-1 text-xs text-peach">
+                <span className="inline-flex items-center gap-1 text-sm text-peach">
                   <Coins size={11} /> {fmtTok(tk.in)}/{fmtTok(tk.out)} tok
                   {tk.cost > 0 && <span>· ~${tk.cost.toFixed(2)}</span>}
                 </span>
@@ -362,7 +362,7 @@ export default function ReelsPage() {
                       <QualityBadge quality={r.quality} why={r.quality_why} size="xs" />
                     </div>
                     <div className="line-clamp-2 text-sm font-medium text-text">{r.title}</div>
-                    <div className="mt-1 flex items-center gap-2 text-xs text-muted">
+                    <div className="mt-1 flex items-center gap-2 text-sm text-muted">
                       <span className="truncate">{r.author}</span>
                       {r.timestamp && (
                         <span className="flex shrink-0 items-center gap-1 text-muted">
@@ -394,12 +394,12 @@ export default function ReelsPage() {
                           <button
                             key={t}
                             onClick={(e) => { e.stopPropagation(); setTag(t); }}
-                            className="rounded bg-surface0 px-1.5 py-0.5 text-xs text-subtext hover:bg-mauve/20 hover:text-accent"
+                            className="rounded bg-surface0 px-1.5 py-0.5 text-sm text-subtext hover:bg-mauve/20 hover:text-accent"
                           >#{t}</button>
                         ))}
                       </div>
                     )}
-                    <div className="mt-2 flex gap-3 text-xs text-subtext">
+                    <div className="mt-2 flex gap-3 text-sm text-subtext">
                       <span className="flex items-center gap-1"><Heart size={12} />{fmtNum(r.likes)}</span>
                       <span className="flex items-center gap-1"><MessageCircle size={12} />{fmtNum(r.comments)}</span>
                       {r.tokens_in + r.tokens_out > 0 && (

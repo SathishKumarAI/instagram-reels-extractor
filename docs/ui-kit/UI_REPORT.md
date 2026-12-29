@@ -7,8 +7,8 @@ section) completes it with the counts, the audit and the bundle; U2 starts it (2
 ## U5: finish and prove nothing is missing
 
 Branch `feat/ui-kit-u5`, 2026-12-27. Owner decisions applied: old pages archived under `/archive/`
-with redirects (2026-12-28, see "Archived pages" below); the 14 px floor of Q12 measured, not yet
-enforced (see "Open"). Every check ran in sample mode on a Vite server of its own (port 5174),
+with redirects (2026-12-28, see "Archived pages" below); the 14 px floor of Q12 measured here and enforced
+after U5 (see "After U5: the 14 px floor"). Every check ran in sample mode on a Vite server of its own (port 5174),
 in headless Chrome with its own profile over the DevTools protocol, or in a same-origin frame.
 
 ### Counts: the 481 lines of UI_INVENTORY.md
@@ -50,7 +50,7 @@ chunk reaches 300 kB.
 | 200% zoom | 720 CSS px at device scale 2 (1440 px zoomed), 51 addresses | 0 sideways (document and `main`) | 0 |
 | Reduced motion | `prefers-reduced-motion: reduce` emulated; every element's transition and animation, 51 addresses | 0 in CSS; 1 in JS: Ask wrote the answer word by word on a timer | 0 (the answer appears whole; `research.test.tsx`) |
 | Clicks | Every control of the 25 new addresses (repeated cards and rows: first 2) | 1,032 clicks (530 at 1440, 502 at 375), 0 script errors, 52 with no visible change at each width: 37 were the choice already made (the current tab or view), 4 drag handles (drag, or the Move to list), 2 Reader text size (changes `zoom`, not text), 2 Use this version (sample data does not swap), 3 re-reads of the same data, Copy without a real click (a real click copies), a disabled switch, and 2 real faults | Re-run and Sync now fixed (below). After: 479 of 530 and 451 of 502 changed the page; Sync now shows its message on the next status poll (2 s), after the 300 ms the script waits |
-| 14 px floor (Q12) | `measure-ui.js` with `MIN_PX = 14` | 1 element on each new page (the version chip) and the hand-tag field | 0 in the new design's own parts; 1,700 at 1440 px in the archived pages and in the archived parts that Reader, Manage tags, From Instagram, Import and AI show (open) |
+| 14 px floor (Q12) | `measure-ui.js` with `MIN_PX = 14` | 1 element on each new page (the version chip) and the hand-tag field | 0 in the new design's own parts; 1,700 at 1440 px in the archived pages and in the archived parts that Reader, Manage tags, From Instagram, Import and AI show. 0 after U5 (below) |
 
 ### Bugs found and fixed in U5
 
@@ -99,14 +99,31 @@ reel window: the 5 tabs, Copy summary, Add tag, Remove tag, My note. Phone Disco
 | Real 200% browser zoom | Emulated as 720 CSS px at scale 2, which is what zoom does to the layout |
 | The real API | Sample mode only (rules); the Re-run fix reads the real route's reply shape in `src/reels_scrap/compare.py` |
 | Pixel comparison with all 47 mockups | Compared line by line through the inventory; side by side for Home, Library, reel window, after-states (differences in the table below) |
-| The 14 px floor on archived pages | They are archived as they were; raising them is open below |
 
 ### Open
 
 | Item | Why open |
 |---|---|
-| 14 px floor (Q12): 1,700 elements at 1440 px under 14 px, all in archived pages or archived parts shown inside Reader (36), Manage tags (5), From Instagram (27), Import (39), AI (24) | Each is the archived page's own `text-xs`; changing them restyles the archived pages. `MIN_PX` stays 12 until they are raised |
 | 141 coming soon, 12 missing, 21 not tried | Each waits for a request (`UI_BACKEND_GAPS.md`) or for data the sample reels lack |
+
+### After U5: the 14 px floor (Q12)
+
+Branch `feat/ui-text-floor-14`, 2026-12-28. Every `text-xs` (12 px) in `web/src` is now `text-sm`
+(14 px): 100 in 26 files, shared parts and archived pages. `measure-ui.js` has `MIN_PX = 14`; its
+count is `underMinPx` (it was `under12px`). Sweep: 52 addresses (26 new, 13 `/archive/`, 13 old that
+redirect) x 6 palettes x 1440, 768, 375 px, sample mode, transitions off, 150 ms after each theme.
+
+| Elements under 14 px, all 6 palettes | 1440 | 768 | 375 |
+|---|---|---|---|
+| New addresses, before | 930 | 930 | 1,710 |
+| `/archive/` pages, before | 8,556 | 8,556 | 8,874 |
+| Old addresses that redirect, before | 858 | 858 | 1,248 |
+| All, after | 0 | 0 | 0 |
+
+Before, one palette at 1440 px: 1,724 (the 1,700 of the audit). The extra 130 per palette at 375 px
+on new addresses was the bottom bar's 5 labels; at 14 px each fits its 75 px item. After: 936 runs,
+0 under 14 px, 0 below AA, 0 unnamed, 0 sideways, 3,942 field checks, 0 script errors.
+`ui_selfcheck.js` with its floor at 14 px on the 52 addresses x 3 widths: `[]` on all 156 runs.
 
 ## U2: menu, Home, Library, reel window, palette
 

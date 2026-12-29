@@ -53,8 +53,8 @@ function VariantCard({ v, name }: { v: Variant; name: string }) {
         <div className="flex items-center gap-2">
           <Icon size={16} className="text-accent" />
           <span className="font-medium text-text">{name}</span>
-          <span className="text-xs text-muted">{v.model}</span>
-          <span className="ml-auto text-xs text-muted">
+          <span className="text-sm text-muted">{v.model}</span>
+          <span className="ml-auto text-sm text-muted">
             {v.elapsed_s}s · {v.frames} frames
             {Number(v.tokens?.cost_usd) > 0 ? ` · $${v.tokens.cost_usd}` : " · $0"}
           </span>
@@ -62,10 +62,10 @@ function VariantCard({ v, name }: { v: Variant; name: string }) {
         <p className="text-sm leading-relaxed text-subtext">{v.summary || "—"}</p>
         <div className="flex flex-wrap gap-1.5">
           {v.tags.map((t) => (
-            <span key={t} className="rounded-md bg-surface0 px-1.5 py-0.5 text-xs text-subtext">{t}</span>
+            <span key={t} className="rounded-md bg-surface0 px-1.5 py-0.5 text-sm text-subtext">{t}</span>
           ))}
         </div>
-        <ol className="space-y-1 text-xs text-subtext">
+        <ol className="space-y-1 text-sm text-subtext">
           {v.facts.map((f, i) => (
             <li key={i} className="flex gap-2">
               <span className="text-muted">{i + 1}.</span>
@@ -84,8 +84,8 @@ function Diff({ result }: { result: CompareResult }) {
   if (!d?.a || !d?.b) return null;
   const col = (title: string, items: string[], tone: string) => (
     <div className="min-w-0 flex-1">
-      <div className={`mb-1.5 text-xs font-medium ${tone}`}>{title} ({items.length})</div>
-      <ul className="space-y-1 text-xs text-subtext">
+      <div className={`mb-1.5 text-sm font-medium ${tone}`}>{title} ({items.length})</div>
+      <ul className="space-y-1 text-sm text-subtext">
         {items.map((t, i) => <li key={i}>· {t}</li>)}
         {items.length === 0 && <li className="text-muted">none</li>}
       </ul>
@@ -174,12 +174,12 @@ export default function ComparePage({ embedded = false }: { embedded?: boolean }
             ))}
           </Select>
           <ModelSelect profiles={profiles} value={pair[0]} onChange={(v) => setPair([v, pair[1]])} />
-          <span className="text-xs text-muted">vs</span>
+          <span className="text-sm text-muted">vs</span>
           <ModelSelect profiles={profiles} value={pair[1]} onChange={(v) => setPair([pair[0], v])} />
           <Button onClick={runOne} disabled={busy || !reelId || pair[0] === pair[1]}>
             <Play size={14} /> {busy ? "Running both…" : "Compare this reel"}
           </Button>
-          <span className="text-xs text-muted">~35s — Claude is the slow half</span>
+          <span className="text-sm text-muted">~35s — Claude is the slow half</span>
         </CardContent>
       </Card>
 
@@ -192,7 +192,7 @@ export default function ComparePage({ embedded = false }: { embedded?: boolean }
         <>
           <Card className="mb-4">
             <CardContent className="pt-5">
-              <div className="mb-2 flex justify-end gap-6 text-xs font-medium text-muted">
+              <div className="mb-2 flex justify-end gap-6 text-sm font-medium text-muted">
                 <span>{names[0]}</span><span>{names[1]}</span>
               </div>
               <Metric label="facts" a={va.facts.length} b={vb.facts.length} better="high" />
@@ -216,7 +216,7 @@ export default function ComparePage({ embedded = false }: { embedded?: boolean }
         <CardContent className="pt-5">
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <span className="text-sm font-medium text-text">Scoreboard</span>
-            <span className="text-xs text-muted">
+            <span className="text-sm text-muted">
               {board?.reels_compared ?? 0} reel(s) compared
               {board?.avg_disagreement != null &&
                 ` · ${Math.round(board.avg_disagreement * 100)}% of claims disputed`}
@@ -231,7 +231,7 @@ export default function ComparePage({ embedded = false }: { embedded?: boolean }
                 aria-label="Reels to compare"
                 className="w-20"
               />
-              <span className="text-xs text-muted">
+              <span className="text-sm text-muted">
                 ≈ ${(n * 0.39).toFixed(2)} of Claude quota
               </span>
               {batch?.running ? (
@@ -252,14 +252,14 @@ export default function ComparePage({ embedded = false }: { embedded?: boolean }
                   style={{ width: `${Math.round((batch.done / Math.max(1, batch.total)) * 100)}%` }}
                 />
               </div>
-              <div className="mt-1 text-xs text-muted">{batch.current || "starting…"}</div>
+              <div className="mt-1 text-sm text-muted">{batch.current || "starting…"}</div>
             </div>
           )}
 
           {board && board.backends.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="text-left text-xs uppercase text-muted">
+                <thead className="text-left text-sm uppercase text-muted">
                   <tr>
                     <th className="py-1 pr-3 font-medium">Backend</th>
                     <th className="py-1 pr-3 font-medium">Reels</th>
@@ -278,7 +278,7 @@ export default function ComparePage({ embedded = false }: { embedded?: boolean }
                     <tr key={b.backend} className="border-t border-surface0">
                       <td className="py-1.5 pr-3">
                         <div className="text-text">{b.backend}</div>
-                        <div className="text-xs text-muted">{b.model}</div>
+                        <div className="text-sm text-muted">{b.model}</div>
                       </td>
                       <td className="py-1.5 pr-3 text-subtext">{b.reels}</td>
                       <td className="py-1.5 pr-3 text-subtext">{b.avg_facts}</td>
@@ -306,7 +306,7 @@ export default function ComparePage({ embedded = false }: { embedded?: boolean }
             </EmptyState>
           )}
           {board && board.backends.length > 0 && (
-            <p className="mt-3 text-xs leading-5 text-muted">
+            <p className="mt-3 text-sm leading-5 text-muted">
               <span className="text-subtext">What the cost column means.</span>{" "}
               <code className="rounded bg-surface0 px-1">claude-cli</code> is the CLI's own
               <code className="ml-1 rounded bg-surface0 px-1">total_cost_usd</code> — what that
@@ -318,7 +318,7 @@ export default function ComparePage({ embedded = false }: { embedded?: boolean }
             </p>
           )}
           {batch?.errors?.length ? (
-            <p className="mt-2 text-xs text-red">{batch.errors.length} error(s): {batch.errors[0]}</p>
+            <p className="mt-2 text-sm text-red">{batch.errors.length} error(s): {batch.errors[0]}</p>
           ) : null}
         </CardContent>
       </Card>

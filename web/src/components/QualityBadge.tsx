@@ -13,7 +13,7 @@ const STYLE: Record<string, { label: string; cls: string }> = {
 export function QualityBadge({ quality, why, size = "sm" }: { quality?: string; why?: string; size?: "xs" | "sm" }) {
   const s = STYLE[quality ?? ""];
   if (!s) return null;
-  const pad = size === "xs" ? "px-1.5 py-0.5 text-xs" : "px-2 py-0.5 text-xs";
+  const pad = size === "xs" ? "px-1.5 py-0.5 text-sm" : "px-2 py-0.5 text-sm";
   return (
     <span className={`inline-flex items-center whitespace-nowrap rounded font-medium font-sans ${pad} ${s.cls}`}
       title={`${s.label} record: ${why ?? ""}`}>

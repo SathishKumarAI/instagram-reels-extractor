@@ -54,7 +54,7 @@ export default function KnowledgePage() {
                   <Link
                     key={r.id}
                     to={`/reels?focus=${r.id}`}
-                    className="rounded-md bg-surface0 px-2 py-1 text-xs text-subtext hover:text-text"
+                    className="rounded-md bg-surface0 px-2 py-1 text-sm text-subtext hover:text-text"
                     title={r.title}
                   >
                     {(r.title || r.id).slice(0, 24)}

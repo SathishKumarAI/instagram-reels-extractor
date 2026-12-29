@@ -19,6 +19,6 @@ export const CARD_DETAILS = "reels-card-details";
 export const DETAILS = ["simple", "full"] as const;
 export type Details = (typeof DETAILS)[number];
 
-/** Reader text size, a zoom factor; never under 1: the paper already has 12 px labels, the floor. */
+/** Reader text size, a zoom factor; never under 1: the paper already has 14 px labels, the floor. */
 export const READER_SIZE = "reels-reader-size";
 export const READER_SIZES = ["1", "1.1", "1.2", "1.35"] as const;

@@ -44,7 +44,7 @@ export function BottomBar() {
     <nav aria-label="Main" className="flex shrink-0 border-t border-surface0 bg-mantle md:hidden">
       {NAV.map(({ to, label, icon: Icon }) => (
         <Link key={to} to={to} aria-current={active === to ? "page" : undefined}
-          className={cn("flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold", RING,
+          className={cn("flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-sm font-semibold", RING,
             active === to ? "text-accent" : "text-subtext hover:text-text")}>
           <Icon size={20} aria-hidden />
           <span className="truncate">{label}</span>

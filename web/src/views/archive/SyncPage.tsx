@@ -41,7 +41,7 @@ function LogTail({ lines }: { lines: string[] }) {
     <div
       ref={box}
       onScroll={onScroll}
-      className="h-80 overflow-y-auto rounded-lg bg-crust p-3 font-mono text-xs leading-5 text-subtext"
+      className="h-80 overflow-y-auto rounded-lg bg-crust p-3 font-mono text-sm leading-5 text-subtext"
     >
       {lines.length === 0 && <div className="text-muted">no run.log yet — start a sync</div>}
       {lines.map((l, i) => (
@@ -96,7 +96,7 @@ function Pipeline({ s }: { s: SyncStatus }) {
                 {STAGE_LABEL[st] ?? st}
               </span>
             </div>
-            <div className="mt-1 text-xs text-muted">{STAGE_HINT[st] ?? ""}</div>
+            <div className="mt-1 text-sm text-muted">{STAGE_HINT[st] ?? ""}</div>
             {state === "current" && total ? (
               <div className="mt-2">
                 <div className="h-1.5 overflow-hidden rounded-full bg-surface0">
@@ -105,7 +105,7 @@ function Pipeline({ s }: { s: SyncStatus }) {
                     style={{ width: `${Math.round(((done ?? 0) / total) * 100)}%` }}
                   />
                 </div>
-                <div className="mt-1 text-xs text-accent">
+                <div className="mt-1 text-sm text-accent">
                   {done}/{total}
                 </div>
               </div>
@@ -123,7 +123,7 @@ function SourceTable({ s }: { s: SyncStatus }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
-        <thead className="text-left text-xs uppercase text-muted">
+        <thead className="text-left text-sm uppercase text-muted">
           <tr>
             <th className="py-1 pr-3 font-medium">Source</th>
             <th className="py-1 pr-3 font-medium">Seen</th>
@@ -138,7 +138,7 @@ function SourceTable({ s }: { s: SyncStatus }) {
             <tr key={r.name} className="border-t border-surface0">
               <td className="py-1.5 pr-3">
                 <div className="text-text">{r.name}</div>
-                {r.error && <div className="text-xs text-red">{r.error}</div>}
+                {r.error && <div className="text-sm text-red">{r.error}</div>}
               </td>
               <td className="py-1.5 pr-3 text-subtext">{r.current}</td>
               <td className="py-1.5 pr-3 text-subtext">{r.new || "—"}</td>
@@ -148,7 +148,7 @@ function SourceTable({ s }: { s: SyncStatus }) {
               <td className={`py-1.5 pr-3 ${r.failed ? "text-peach" : "text-muted"}`}>
                 {r.failed || "—"}
               </td>
-              <td className="py-1.5 text-xs text-muted">{r.last_run ?? "—"}</td>
+              <td className="py-1.5 text-sm text-muted">{r.last_run ?? "—"}</td>
             </tr>
           ))}
         </tbody>
@@ -208,7 +208,7 @@ export default function SyncPage({ model }: { model?: [string, (b: string) => vo
         </>}
         actions={
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-sm ${
               live ? "bg-green/15 text-green" : "bg-surface0 text-muted"
             }`}
           >
@@ -230,12 +230,12 @@ export default function SyncPage({ model }: { model?: [string, (b: string) => vo
             profiles={profiles}
             disabled={live}
           />
-          <span className="text-xs text-muted">
+          <span className="text-sm text-muted">
             {totals.ingested} ingested · {totals.failed} dead-lettered · {totals.errors} source
             error(s)
             {report?.summary ? ` · last run ${report.summary.clean}/${report.summary.total_reels} clean` : ""}
           </span>
-          {(err || s?.error) && <span className="text-xs text-red">{err || s?.error}</span>}
+          {(err || s?.error) && <span className="text-sm text-red">{err || s?.error}</span>}
         </CardContent>
       </Card>
 
@@ -257,7 +257,7 @@ export default function SyncPage({ model }: { model?: [string, (b: string) => vo
             <div className="mb-3 text-sm font-medium text-text">Per source — last run</div>
             <SourceTable s={s ?? ({} as SyncStatus)} />
             {report?.stages && (
-              <div className="mt-4 flex flex-wrap gap-2 text-xs">
+              <div className="mt-4 flex flex-wrap gap-2 text-sm">
                 {Object.entries(report.stages).map(([stage, counts]) => (
                   <span key={stage} className="rounded-md bg-surface0 px-2 py-1 text-subtext">
                     {stage}: {counts.ok ?? 0} ok

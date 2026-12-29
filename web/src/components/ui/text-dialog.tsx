@@ -48,7 +48,7 @@ export function TextDialog({ title, label, initial = "", saveLabel = "Save", all
       <Input id="text-dialog-field" value={value} autoComplete="off"
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); save(); } }} />
-      {hint && <p className="mt-2 text-xs text-subtext">{hint}</p>}
+      {hint && <p className="mt-2 text-sm text-subtext">{hint}</p>}
     </Shell>
   );
 }

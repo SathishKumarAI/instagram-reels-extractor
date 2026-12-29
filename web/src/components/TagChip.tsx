@@ -63,7 +63,7 @@ export function CollectionChip({
   size?: "sm" | "md";
 }) {
   const accent = accentFor(name);
-  const pad = size === "md" ? "px-2.5 py-1 text-sm" : "px-2 py-0.5 text-xs";
+  const pad = size === "md" ? "px-2.5 py-1 text-sm" : "px-2 py-0.5 text-sm";
   return (
     <button
       onClick={onClick}
@@ -96,7 +96,7 @@ export function TagChip({
 }) {
   const top = collections.slice(0, 2);
   const accent = top.length ? accentFor(top[0].name) : "mauve";
-  const pad = size === "md" ? "px-2.5 py-1 text-sm" : "px-2 py-0.5 text-xs";
+  const pad = size === "md" ? "px-2.5 py-1 text-sm" : "px-2 py-0.5 text-sm";
   const label =
     title ??
     (collections.length
@@ -132,7 +132,7 @@ export function TagChip({
 export function CollectionLegend({ names }: { names: string[] }) {
   if (!names.length) return null;
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
       <span>collections:</span>
       {names.map((n) => (
         <span key={n} className="inline-flex items-center gap-1.5">

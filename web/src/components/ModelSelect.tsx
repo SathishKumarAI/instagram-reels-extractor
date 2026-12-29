@@ -69,7 +69,7 @@ export function ModelSelect({
         </Select>
       </div>
       {sel && (
-        <div className="text-xs text-muted">
+        <div className="text-sm text-muted">
           {sel.model || sel.kind}{sel.notes ? ` · ${sel.notes}` : ""}
           {sel.kind === "local" ? " · $0, stays on this machine" : " · billed to your Claude quota"}
         </div>

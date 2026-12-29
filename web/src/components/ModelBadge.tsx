@@ -26,7 +26,7 @@ export function ModelBadge({
 }) {
   const chip = backendChip(backend);
   if (!chip) return null;
-  const pad = size === "xs" ? "px-1.5 py-0.5 text-xs" : "px-2 py-0.5 text-xs";
+  const pad = size === "xs" ? "px-1.5 py-0.5 text-sm" : "px-2 py-0.5 text-sm";
   return (
     <span
       className={`inline-flex items-center gap-1 whitespace-nowrap rounded font-medium ${pad} ${chip.cls}`}
