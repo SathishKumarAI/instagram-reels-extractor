@@ -14,7 +14,7 @@ Reels, Table, Board, Reader, Tags and Search pages are archived under `views/arc
 | The table: columns, heading sort, bulk bar, virtual rows | `TableView.tsx` |
 | Which Board column a reel is in, what a move writes | `board.ts` |
 | The board: columns by status or category, drag and Move to | `BoardView.tsx` |
-| The reading view: index, Previous, Next, text size (the paper is `../ReaderPage.tsx` Paper) | `ReaderView.tsx` |
+| The reading view: index, Previous, Next, text size (the paper is `../archive/ReaderPage.tsx` Paper) | `ReaderView.tsx` |
 
 Shared parts: the filter bar and the text search hits are in `components/library/`, the reel
 window in `components/reel/`. A new filter touches `filters.ts` (field and test) and
