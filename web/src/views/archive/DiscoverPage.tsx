@@ -19,7 +19,7 @@ function CandidateCard({ c, onAct }: { c: Candidate; onAct: (a: string) => void 
   return (
     <Card className="overflow-hidden">
       <CardContent className="space-y-2 pt-4">
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex items-center gap-2 text-sm">
           <CollectionDot name={c.collection || ""} />
           <span className={accent}>{c.collection || "unmatched"}</span>
           <span className="text-muted">{(c.score * 100).toFixed(0)}% match</span>
@@ -33,10 +33,10 @@ function CandidateCard({ c, onAct }: { c: Candidate; onAct: (a: string) => void 
           </a>
         </div>
         <div className="text-sm font-medium text-text">@{c.author || "unknown"}</div>
-        <p className="line-clamp-4 text-xs leading-relaxed text-subtext">
+        <p className="line-clamp-4 text-sm leading-relaxed text-subtext">
           {c.caption || <span className="text-muted">no caption</span>}
         </p>
-        <div className="text-xs text-muted">{c.why || c.source}</div>
+        <div className="text-sm text-muted">{c.why || c.source}</div>
         <div className="flex gap-2 pt-1">
           <Button size="sm" onClick={() => onAct("accept")}><Check size={13} /> Save</Button>
           <Button variant="ghost" size="sm" onClick={() => onAct("reject")}>
@@ -98,7 +98,7 @@ export default function DiscoverPage() {
           each collection locally. Nothing is downloaded until you press Save.
         </>}
         actions={status?.running && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-green/15 px-2 py-0.5 text-xs text-green">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-green/15 px-2 py-0.5 text-sm text-green">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green" /> harvesting
           </span>
         )}
@@ -109,7 +109,7 @@ export default function DiscoverPage() {
           <Button onClick={run} disabled={status?.running}>
             <Play size={14} /> {status?.running ? "Running…" : "Find candidates"}
           </Button>
-          <label className="flex items-center gap-2 text-xs text-muted">
+          <label className="flex items-center gap-2 text-sm text-muted">
             request budget
             <Input
               type="number"
@@ -120,17 +120,17 @@ export default function DiscoverPage() {
               className="w-20"
             />
           </label>
-          <span className="text-xs text-muted">
+          <span className="text-sm text-muted">
             ~3s between calls · the run stops on the first HTTP 429
           </span>
           {s && !status?.running && (
-            <span className="text-xs text-subtext">
+            <span className="text-sm text-subtext">
               last run: {s.found} found · {s.kept} kept · {s.requests_used}/{s.request_budget} requests
               {s.stopped_early ? ` · stopped: ${s.stopped_early}` : ""}
             </span>
           )}
-          {(err || status?.error) && <span className="text-xs text-red">{err || status?.error}</span>}
-          {note && <span className="text-xs text-green">{note}</span>}
+          {(err || status?.error) && <span className="text-sm text-red">{err || status?.error}</span>}
+          {note && <span className="text-sm text-green">{note}</span>}
         </CardContent>
       </Card>
 

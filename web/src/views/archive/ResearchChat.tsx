@@ -59,9 +59,9 @@ export default function ResearchChat() {
               <div className="whitespace-pre-wrap">{t.content}</div>
               {t.answer?.citations && t.answer.citations.length > 0 && (
                 <div className="space-y-1.5 border-t border-surface0 pt-2">
-                  <div className="text-xs uppercase tracking-wide text-muted">Sources</div>
+                  <div className="text-sm uppercase tracking-wide text-muted">Sources</div>
                   {t.answer.citations.map((c) => (
-                    <div key={c.reel_id} className="flex items-start gap-2 text-xs">
+                    <div key={c.reel_id} className="flex items-start gap-2 text-sm">
                       <Badge variant="score">{c.score.toFixed(2)}</Badge>
                       <a href={c.url} target="_blank" className="flex items-center gap-1 text-blue hover:underline">
                         {c.title.slice(0, 48)} <ExternalLink size={11} />

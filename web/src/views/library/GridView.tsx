@@ -68,7 +68,7 @@ export function GridCard({ reel: r, details, hideThumbs, onOpen, onFlag, onFilte
           {(r.collections ?? []).length > 0 && <div className="flex flex-wrap gap-1">{r.collections.map((c) => <CollectionChip key={c} name={c} onClick={() => onFilter({ collection: c })} />)}</div>}
           {(r.hand_tags ?? []).length > 0 && <div className="flex flex-wrap gap-1">{r.hand_tags.map((t) => <HandTagChip key={t} tag={t} size="xs" onClick={() => onFilter({ hand_tag: t })} />)}</div>}
           {r.tags.length > 0 && <div className="flex flex-wrap gap-1">{r.tags.slice(0, 4).map((t) => (
-            <button key={t} type="button" onClick={() => onFilter({ tag: t })} className={cn("rounded bg-surface0 px-1.5 py-0.5 text-xs text-subtext hover:text-text", RING)}>#{t}</button>))}</div>}
+            <button key={t} type="button" onClick={() => onFilter({ tag: t })} className={cn("rounded bg-surface0 px-1.5 py-0.5 text-sm text-subtext hover:text-text", RING)}>#{t}</button>))}</div>}
           <div className="flex gap-3 text-subtext">
             <span className="inline-flex items-center gap-1"><Heart size={12} aria-hidden />{fmtNum(r.likes)}<span className="sr-only"> likes</span></span>
             <span className="inline-flex items-center gap-1"><MessageCircle size={12} aria-hidden />{fmtNum(r.comments)}<span className="sr-only"> comments</span></span>

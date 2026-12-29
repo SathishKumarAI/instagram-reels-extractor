@@ -176,7 +176,7 @@ export default function TablePage() {
                 <td className="max-w-[16rem] p-2">
                   <div className="flex flex-wrap gap-1">
                     {r.tags.slice(0, 3).map((t) => (
-                      <span key={t} className="rounded bg-surface0 px-1 text-xs text-subtext">#{t}</span>
+                      <span key={t} className="rounded bg-surface0 px-1 text-sm text-subtext">#{t}</span>
                     ))}
                   </div>
                 </td>

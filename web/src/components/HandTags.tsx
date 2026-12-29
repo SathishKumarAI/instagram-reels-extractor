@@ -14,7 +14,7 @@ export const handTagCls =
   "inline-flex items-center gap-1 rounded border border-dashed border-overlay0 bg-transparent text-text";
 
 export function HandTagChip({ tag, onClick, size = "sm" }: { tag: string; onClick?: () => void; size?: "xs" | "sm" }) {
-  const pad = size === "xs" ? "px-1.5 py-0.5 text-xs" : "px-2 py-0.5 text-sm";
+  const pad = size === "xs" ? "px-1.5 py-0.5 text-sm" : "px-2 py-0.5 text-sm";
   return (
     <button type="button" title="your tag" onClick={onClick} className={`${handTagCls} ${pad} hover:border-text`}>
       {tag}

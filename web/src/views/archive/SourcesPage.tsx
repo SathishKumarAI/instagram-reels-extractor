@@ -60,13 +60,13 @@ function SyncPanel({ backend, setBackend }: { backend: string; setBackend: (b: s
         <div className="flex items-center gap-2 text-sm font-medium text-text">
           <RefreshCw size={16} /> Sync now — pull latest reels
         </div>
-        <div className="text-xs text-muted">Model for this run:</div>
+        <div className="text-sm text-muted">Model for this run:</div>
         <ModelSelect value={backend} onChange={setBackend} profiles={profiles} disabled={running} />
         <div className="flex items-center gap-3">
           <Button onClick={start} disabled={running}>
             <Play size={14} /> {running ? "Syncing…" : "Sync now"}
           </Button>
-          {status && <span className="text-xs text-muted">{status}</span>}
+          {status && <span className="text-sm text-muted">{status}</span>}
         </div>
       </CardContent>
     </Card>
@@ -104,7 +104,7 @@ export function QuickAddReel() {
           />
           <Button onClick={go} disabled={busy || !url.trim()}>{busy ? "Adding…" : "Add"}</Button>
         </div>
-        {msg && <p role={err ? "alert" : undefined} className={`text-xs ${err ? "text-red" : "text-muted"}`}>{msg}</p>}
+        {msg && <p role={err ? "alert" : undefined} className={`text-sm ${err ? "text-red" : "text-muted"}`}>{msg}</p>}
       </CardContent>
     </Card>
   );
@@ -129,7 +129,7 @@ export function ImportExport() {
         <div className="flex items-center gap-2 text-sm font-medium text-text">
           <Upload size={16} /> Import saved reels, no login
         </div>
-        <p className="text-xs text-muted">
+        <p className="text-sm text-muted">
           In Instagram: Accounts Centre, Your information and permissions, Download your
           information. Pick Saved, format JSON. Upload the ZIP you get by email.
         </p>
@@ -139,12 +139,12 @@ export function ImportExport() {
             accept=".zip,.json,application/zip,application/json"
             disabled={busy}
             onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }}
-            className="text-xs text-muted file:mr-3 file:rounded-md file:border-0 file:bg-surface0 file:px-3 file:py-1.5 file:text-text"
+            className="text-sm text-muted file:mr-3 file:rounded-md file:border-0 file:bg-surface0 file:px-3 file:py-1.5 file:text-text"
             aria-label="Instagram data export file"
           />
         </label>
-        {busy && <p className="text-xs text-muted">Reading export…</p>}
-        {msg && <p role={err ? "alert" : undefined} className={`text-xs ${err ? "text-red" : "text-muted"}`}>{msg}</p>}
+        {busy && <p className="text-sm text-muted">Reading export…</p>}
+        {msg && <p role={err ? "alert" : undefined} className={`text-sm ${err ? "text-red" : "text-muted"}`}>{msg}</p>}
       </CardContent>
     </Card>
   );
@@ -278,16 +278,16 @@ export default function SourcesPage({ backend: chosen }: { backend?: string } = 
                   <span className="font-medium text-text">{s.name}</span>
                   <Badge variant="genre">{s.type}</Badge>
                   {s.reels != null && (
-                    <span className="text-xs text-muted">{s.reels} reels</span>
+                    <span className="text-sm text-muted">{s.reels} reels</span>
                   )}
                   {s.last_run && (
-                    <span className="text-xs text-muted">· synced {s.last_run}</span>
+                    <span className="text-sm text-muted">· synced {s.last_run}</span>
                   )}
                 </div>
-                <div className="truncate text-xs text-muted">{s.url}</div>
+                <div className="truncate text-sm text-muted">{s.url}</div>
               </div>
               {syncMsg[s.name] && (
-                <span className="shrink-0 text-xs text-muted">{syncMsg[s.name]}</span>
+                <span className="shrink-0 text-sm text-muted">{syncMsg[s.name]}</span>
               )}
               <Button
                 variant="ghost"

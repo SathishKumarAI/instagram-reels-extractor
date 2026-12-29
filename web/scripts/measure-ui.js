@@ -10,7 +10,7 @@
 // colour under the photo. AA is 4.5:1, or 3:1 for large text (24 px, or 18.66 px
 // bold). Disabled controls are exempt, as WCAG says.
 (() => {
-  const MIN_PX = 12;
+  const MIN_PX = 14;
   const SAMPLES = 15;
 
   const parse = (c) => {
@@ -141,15 +141,16 @@
   return JSON.stringify({
     path: location.pathname,
     theme: de.getAttribute("data-theme") || "mocha",
+    minPx: MIN_PX,
     textElements: textCount,
     fields: fieldCount,
-    under12px: small.length,
+    underMinPx: small.length,
     belowAA: lowContrast.length,
     interactive: interactive.length,
     unnamed: unnamed.length,
     scroll: { scrollWidth: de.scrollWidth, clientWidth: de.clientWidth, mainScrollWidth: main ? main.scrollWidth : null, sideways: de.scrollWidth > de.clientWidth || mainWide },
     samples: {
-      under12px: group(small, (x) => x.px + x.el.replace(/ ".*/, "")),
+      underMinPx: group(small, (x) => x.px + x.el.replace(/ ".*/, "")),
       belowAA: group(lowContrast, (x) => x.fg + x.bg),
       unnamed: unnamed.slice(0, 5),
     },

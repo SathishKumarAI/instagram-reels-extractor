@@ -50,7 +50,7 @@ export function SearchHits({ q, onOpen, onCollection, onHits }: {
               {(h.collections ?? []).map((c) => (
                 <CollectionChip key={c} name={c} onClick={(e) => { e.stopPropagation(); onCollection(c); }} />
               ))}
-              <span className="ml-auto text-xs text-muted">{h.score.toFixed(2)}</span>
+              <span className="ml-auto text-sm text-muted">{h.score.toFixed(2)}</span>
             </div>
             <p className="line-clamp-2 text-sm text-subtext">{h.text}</p>
           </div>

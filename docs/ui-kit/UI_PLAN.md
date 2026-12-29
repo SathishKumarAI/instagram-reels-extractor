@@ -77,7 +77,7 @@ No 404 route: an unknown path renders the shell with an empty `main` and the tit
 | `PageHeader` (subtitle, actions), `Select`, `EmptyState` (empty, loading, error line), `StatTile` | `components/ui/` | U4 primitives |
 | `Button` (default, ghost, outline; h-9, h-8, icon), `Input` (h-10), `Card`, `Badge` | `components/ui/` | Below the kit's 44 px |
 | `ModelBadge`, `QualityBadge`, `CollectionChip`, `TagChip`, `CollectionLegend`, `CollectionDot`, `HandTags`, `HandTagChip`, `ModelSelect`, `VariantActions`, `DeadLetterList`, `WhatsNew` | `components/` | App parts the kit's reel window reuses |
-| `measure-ui.js`: 12 px floor, WCAG AA, unnamed controls, sideways scroll | `web/scripts/measure-ui.js` | The acceptance probe for every increment below |
+| `measure-ui.js`: 14 px floor (Q12; 12 px until 2026-12-28), WCAG AA, unnamed controls, sideways scroll | `web/scripts/measure-ui.js` | The acceptance probe for every increment below |
 
 ### The kit's `new-components/` (in the zip, not in the repo)
 
@@ -507,7 +507,7 @@ The owner accepted all 16 recommended answers on 2026-12-28, in chat. U1 applies
 | Q9 | The kit's "Date added" does not exist in the data. | Show "Date posted" now; add G4 later | Accepted 2026-12-28 |
 | Q10 | Card details: kit card, or today's full card? | A "Card details: Simple / Full" switch, Simple by default | Accepted 2026-12-28 |
 | Q11 | Sample mode in the browser (fetch shim) or a sample library on the server? | Browser shim, dev only. It cannot touch `data/` or `output/` | Accepted 2026-12-28 |
-| Q12 | Sizes: body 15 px, small 14 px, 44 px controls everywhere? | Yes, with dense Table rows at 40 px on a fine pointer; raise the `measure-ui.js` floor to 14 px in U5 | Accepted 2026-12-28 |
+| Q12 | Sizes: body 15 px, small 14 px, 44 px controls everywhere? | Yes, with dense Table rows at 40 px on a fine pointer; raise the `measure-ui.js` floor to 14 px in U5 | Accepted 2026-12-28. Done 2026-12-28 (`feat/ui-text-floor-14`): every `text-xs` is `text-sm`, `MIN_PX = 14`, 0 under 14 px on 52 addresses x 6 palettes x 3 widths |
 | Q13 | Collections the app owns (Add to collection, New collection)? | "Coming soon" in U2; a backend package after U2 (G1) | Accepted 2026-12-28 |
 | Q14 | Undo for tag merge and delete, and Delete reel with trash? | Keep the confirm dialog now; undo and trash wait for G6, G7 | Accepted 2026-12-28 |
 | Q15 | The Account page? | Do not build it: no hosted mode. Listed as waiting | Accepted 2026-12-28 |
