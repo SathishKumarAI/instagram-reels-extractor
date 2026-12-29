@@ -5,6 +5,7 @@ its own README; follow the link.
 
 | Change | File |
 |---|---|
+| The package version string | `__init__.py` `__version__` |
 | The reel record every stage passes along | `models.py` |
 | A config key, or its default | `config.py` |
 | Stage order: ingest, extract, structure, render | `pipeline.py` |
