@@ -8,6 +8,8 @@ Update this when you STOP working, not when you start.
   U5: main chunk 586.09 kB to 177.79 kB; the 13 old pages are archived under `/archive/<name>`,
   old addresses redirect, Settings > Archived pages is the back door (owner, 2026-12-28).
   Next: the 14 px floor (1,700 elements under 14 px, all in archived parts), then U6 to U9.
+- **PR #15 merged 2026-12-28:** `ocr.order_detections` puts each frame's OCR lines in
+  reading order. Not measured: easyocr cannot import on this box. `extract.ocr` stays `false`.
 - **Trap:** Vite reads `vite.config.js` before `vite.config.ts`. When the `.ts` changes, commit
   the new `.js` too. A stale `.js` sent sample-mode `/api` calls to port 8000 (found in U5).
 - **v0.1.0 tagged 2026-12-28** on `main` after PRs #20 to #27 (192 tests). PR #15
